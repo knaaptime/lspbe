@@ -1,0 +1,4 @@
+# Code lines fit the page: the site's column holds about 80 characters.
+line-length = 80
+# Ruff formats the code cells of a Quarto chapter as it does Markdown's.
+extension = { qmd = "markdown" }

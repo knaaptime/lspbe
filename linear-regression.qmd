@@ -6,13 +6,16 @@ Everything we have covered so far is an example of a simple linear model. A *lin
 import bayesplain as bp
 import pandas as pd
 
-harpo = pd.read_csv('data/harpo.csv')
-harpo['bernadette'] = (harpo['tutor'] == 'Bernadette').astype(int)
+harpo = pd.read_csv("data/harpo.csv")
+harpo["bernadette"] = (harpo["tutor"] == "Bernadette").astype(int)
 
-pd.DataFrame({
-    'compare_means()': bp.compare_means('grade', by = 'tutor', data = harpo, equal_var = True).to_dict(),
-    'regression()': bp.regression('bernadette', 'grade', data = harpo).to_dict()
-}).loc[['point_median', 'interval_low', 'interval_high', 'probability_of_direction']]
+means = bp.compare_means("grade", by="tutor", data=harpo, equal_var=True)
+slope = bp.regression("bernadette", "grade", data=harpo)
+
+posteriors = pd.DataFrame(
+    {"compare_means()": means.to_dict(), "regression()": slope.to_dict()}
+)
+posteriors.loc[["point_median", "interval_low", "interval_high"]]
 ```
 
 With one such predictor for each drug after the first, the weights are the differences between drugs that [`compare_groups()`](comparing-several-means.qmd#sec-groups-posterior) estimates, and [partial pooling](comparing-several-means.qmd#sec-partial-pooling) draws the drugs' averages from a common distribution. The [robust model](comparing-two-means.qmd#sec-robust-model) is a linear model whose errors follow a $t$ distribution. For a table of counts, the model describes the logarithm of the expected count, and the weight on a combination of row and column is the log odds ratio that [`contingency()`](categorical-data.qmd#sec-small-table-posterior) estimates.
@@ -26,7 +29,7 @@ Since the basic ideas in regression are closely tied to correlation, we'll retur
 ```{python}
 import pandas as pd
 
-file = 'data/parenthood.csv'
+file = "data/parenthood.csv"
 df = pd.read_csv(file)
 
 df.head()
@@ -43,8 +46,8 @@ We drew some scatterplots to help us examine the relationship between the amount
 import seaborn as sns
 from matplotlib import pyplot as plt
 
-ax = sns.scatterplot(data=df, x='danielle_sleep', y='danielle_grump')
-ax.set(xlabel='My sleep (hours)', ylabel='My grumpiness (0-100)')
+ax = sns.scatterplot(data=df, x="danielle_sleep", y="danielle_grump")
+ax.set(xlabel="My sleep (hours)", ylabel="My grumpiness (0-100)")
 
 plt.show()
 ```
@@ -58,12 +61,27 @@ The actual scatterplot that we draw is the one shown in @fig-sleepycorrelation, 
 #| fig-cap: |
 #|   The panel to the left shows the sleep-grumpiness scatterplot from @fig-sleepycorrelation with the best fitting regression line drawn over the top. Not surprisingly, the line goes through the middle of the data. In contrast, the panel to the right shows the same data, but with a very poor choice of regression line drawn over the top.
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), sharex=True, sharey=True)
-sns.regplot(data=df, x='danielle_sleep', y='danielle_grump', ci=None, line_kws={'color': 'C1'}, ax=axes[0])
-sns.scatterplot(data=df, x='danielle_sleep', y='danielle_grump', ax=axes[1])
-axes[1].axline((5, 65), slope=-3, color='C1', linewidth=2)
+sns.regplot(
+    data=df,
+    x="danielle_sleep",
+    y="danielle_grump",
+    ci=None,
+    line_kws={"color": "C1"},
+    ax=axes[0],
+)
+sns.scatterplot(data=df, x="danielle_sleep", y="danielle_grump", ax=axes[1])
+axes[1].axline((5, 65), slope=-3, color="C1", linewidth=2)
 
-for ax, title in zip(axes, ['The best-fitting regression line', 'Not the best-fitting regression line!']):
-    ax.set(title=title, xlabel='My sleep (hours)', ylabel='My grumpiness (0-100)')
+for ax, title in zip(
+    axes,
+    [
+        "The best-fitting regression line",
+        "Not the best-fitting regression line!",
+    ],
+):
+    ax.set(
+        title=title, xlabel="My sleep (hours)", ylabel="My grumpiness (0-100)"
+    )
 
 plt.show()
 ```
@@ -124,16 +142,29 @@ At this point, we now have a concrete definition for what counts as our "best" c
 #|   A depiction of the residuals associated with the best fitting regression line (left panel), and the residuals associated with a poor regression line (right panel). The residuals are much smaller for the good regression line. Again, this is no surprise given that the good line is the one that goes right through the middle of the data.
 import numpy as np
 
-slope, intercept = np.polyfit(df['danielle_sleep'], df['danielle_grump'], 1)
-lines = {'The best-fitting regression line': intercept + slope * df['danielle_sleep'],
-         'Not the best-fitting regression line!': 80 - 3 * df['danielle_sleep']}
+slope, intercept = np.polyfit(df["danielle_sleep"], df["danielle_grump"], 1)
+lines = {
+    "The best-fitting regression line": intercept
+    + slope * df["danielle_sleep"],
+    "Not the best-fitting regression line!": 80 - 3 * df["danielle_sleep"],
+}
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
 for ax, (title, fitted) in zip(axes, lines.items()):
-    ax.vlines(df['danielle_sleep'], fitted, df['danielle_grump'], color='gray', linewidth=0.8)
-    sns.scatterplot(data=df, x='danielle_sleep', y='danielle_grump', ax=ax)
-    sns.lineplot(x=df['danielle_sleep'], y=fitted, color='C1', linewidth=2, ax=ax)
-    ax.set(title=title, xlabel='My sleep (hours)', ylabel='My grumpiness (0-100)')
+    ax.vlines(
+        df["danielle_sleep"],
+        fitted,
+        df["danielle_grump"],
+        color="gray",
+        linewidth=0.8,
+    )
+    sns.scatterplot(data=df, x="danielle_sleep", y="danielle_grump", ax=ax)
+    sns.lineplot(
+        x=df["danielle_sleep"], y=fitted, color="C1", linewidth=2, ax=ax
+    )
+    ax.set(
+        title=title, xlabel="My sleep (hours)", ylabel="My grumpiness (0-100)"
+    )
 
 plt.show()
 ```
@@ -145,7 +176,7 @@ How much less grumpy is Danielle on days with more sleep? The `regression()` fun
 ```{python}
 import bayesplain as bp
 
-sleep = bp.regression('danielle_sleep', 'danielle_grump', data = df)
+sleep = bp.regression("danielle_sleep", "danielle_grump", data=df)
 sleep.summary()
 ```
 
@@ -160,7 +191,7 @@ As always, there are several different ways we could go about calculating a line
 ```{python}
 import pingouin as pg
 
-mod1 = pg.linear_regression(df['danielle_sleep'], df['danielle_grump'])
+mod1 = pg.linear_regression(df["danielle_sleep"], df["danielle_grump"])
 ```
 
 ```{python}
@@ -176,10 +207,10 @@ $$
 
 ### Warning!!!
 
-Remember, it's critical that you put the variables in the right order. If you reverse the predictor and outcome variables, `pinguoin` will happily calculate a result for you, but it will not be the one you are looking for. If instead, we had written `pg.linear_regression(df['danielle_grump'], df['danielle_sleep'])`, we would get the following:
+Remember, it's critical that you put the variables in the right order. If you reverse the predictor and outcome variables, `pinguoin` will happily calculate a result for you, but it will not be the one you are looking for. If instead, we had written `pg.linear_regression(df['danielle_grump'], df["danielle_sleep"])`, we would get the following:
 
 ```{python}
-modx = pg.linear_regression(df['danielle_grump'], df['danielle_sleep'])
+modx = pg.linear_regression(df["danielle_grump"], df["danielle_sleep"])
 modx.round(2)
 ```
 
@@ -210,20 +241,28 @@ How does Danielle's grumpiness depend on Danielle's sleep once the baby's sleep 
 
 ```{python}
 #| include: false
-import logging, warnings
+import logging
+import warnings
+
 import pymc
-logging.getLogger('pymc').setLevel(logging.ERROR)
-warnings.filterwarnings('ignore', category = FutureWarning)
+
+logging.getLogger("pymc").setLevel(logging.ERROR)
+warnings.filterwarnings("ignore", category=FutureWarning)
 ```
 
 ```{python}
 import bambi as bmb
 import arviz as az
 
-both_fit = bmb.Model('danielle_grump ~ danielle_sleep + baby_sleep', df).fit(
-    draws = 2000, tune = 1000, chains = 4, random_seed = 2027, progressbar = False)
-az.summary(both_fit, var_names = ['Intercept', 'danielle_sleep', 'baby_sleep'], ci_prob = 0.95,
-           round_to = 2)
+both_fit = bmb.Model("danielle_grump ~ danielle_sleep + baby_sleep", df).fit(
+    draws=2000, tune=1000, chains=4, random_seed=2027, progressbar=False
+)
+az.summary(
+    both_fit,
+    var_names=["Intercept", "danielle_sleep", "baby_sleep"],
+    ci_prob=0.95,
+    round_to=2,
+)
 ```
 
 Among days on which the baby slept the same amount, each hour of Danielle's sleep goes with grumpiness 8.94 points lower, with a 95% credible interval from 7.86 to 10.07 points. Among days on which Danielle slept the same amount, each hour of the baby's sleep goes with a change of 0.01 points, with an interval from $-0.53$ to $0.56$, so a change of more than about half a point per hour in either direction is improbable. The least-squares fit that follows is the frequentist twin.
@@ -233,16 +272,18 @@ Among days on which the baby slept the same amount, each hour of Danielle's slee
 Doing multiple linear regression in `pingouin` is just as easy as adding some more predictor variables, like this:
 
 ```{python}
-mod2 = pg.linear_regression(df[['danielle_sleep', 'baby_sleep']], df['danielle_grump'])
+mod2 = pg.linear_regression(
+    df[["danielle_sleep", "baby_sleep"]], df["danielle_grump"]
+)
 ```
 
-Still, there is one thing to watch out for. If you look carefully at the command above, you will notice that not only have we added a new predictor (`baby_sleep`), we have also added some extra brackets. While before our predictor variable was `['danielle_sleep']`, now we have `[['danielle_sleep', 'baby_sleep']]`. Why the extra set of `[]`?
+Still, there is one thing to watch out for. If you look carefully at the command above, you will notice that not only have we added a new predictor (`baby_sleep`), we have also added some extra brackets. While before our predictor variable was `["danielle_sleep"]`, now we have `[["danielle_sleep", "baby_sleep"]]`. Why the extra set of `[]`?
 
-This is because we are using the brackets in two different ways. When we wrote `['danielle_sleep']`, the square brackets meant "select the column in the `pandas` dataframe with the header 'danielle_sleep'". But now we are giving `pingouin` a _list_ of columns to select, and `list` objects are _also_ defined by square brackets in Python. To keep things clear, another way to achieve the same result would be to define the list of predictor variables outside the call to `pingouin`:
+This is because we are using the brackets in two different ways. When we wrote `["danielle_sleep"]`, the square brackets meant "select the column in the `pandas` dataframe with the header 'danielle_sleep'". But now we are giving `pingouin` a _list_ of columns to select, and `list` objects are _also_ defined by square brackets in Python. To keep things clear, another way to achieve the same result would be to define the list of predictor variables outside the call to `pingouin`:
 
 ```{python}
-predictors = ['danielle_sleep', 'baby_sleep']
-outcome = 'danielle_grump'
+predictors = ["danielle_sleep", "baby_sleep"]
+outcome = "danielle_grump"
 
 mod2 = pg.linear_regression(df[predictors], df[outcome])
 ```
@@ -250,8 +291,8 @@ mod2 = pg.linear_regression(df[predictors], df[outcome])
 You could even do all the work outside of `pinguoin`, like this:
 
 ```{python}
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 mod2 = pg.linear_regression(predictors, outcome)
 ```
@@ -271,14 +312,16 @@ The coefficient associated with danielle_sleep is quite large, suggesting that I
 #| fig-cap: |
 #|   A 3D visualisation of a multiple regression model. There are two predictors in the model, `danielle_sleep` and `baby_sleep`; the outcome variable is `danielle_grump`. Together, these three variables form a 3D space: each observation (blue dots) is a point in this space. In much the same way that a simple linear regression model forms a line in 2D space, this multiple regression model forms a plane in 3D space. When we estimate the regression coefficients, what we're trying to do is find a plane that is as close to all the blue dots as possible.
 # the plane of predicted grumpiness over a grid of both predictors
-intercept, b_danielle, b_baby = mod2['coef']
+intercept, b_danielle, b_baby = mod2["coef"]
 danielle, baby = np.meshgrid(np.linspace(4, 10, 20), np.linspace(3, 13, 20))
 plane = intercept + b_danielle * danielle + b_baby * baby
 
-fig, ax = plt.subplots(figsize=(7, 6), subplot_kw={'projection': '3d'})
-ax.plot_surface(danielle, baby, plane, color='C1', alpha=0.3)
-ax.scatter(df['danielle_sleep'], df['baby_sleep'], df['danielle_grump'], color='C0')
-ax.set(xlabel='danielle_sleep', ylabel='baby_sleep', zlabel='danielle_grump')
+fig, ax = plt.subplots(figsize=(7, 6), subplot_kw={"projection": "3d"})
+ax.plot_surface(danielle, baby, plane, color="C1", alpha=0.3)
+ax.scatter(
+    df["danielle_sleep"], df["baby_sleep"], df["danielle_grump"], color="C0"
+)
+ax.set(xlabel="danielle_sleep", ylabel="baby_sleep", zlabel="danielle_grump")
 ax.view_init(15, 120)
 ax.set_box_aspect(None, zoom=0.85)
 
@@ -314,8 +357,8 @@ $$
 While we're here, let's calculate these values in Python. Just to make my Python commands look a bit more similar to the mathematical equations, I'll create variables `X` and `Y`:
 
 ```{python}
-X = df['danielle_sleep'] # the predictor
-Y = df['danielle_grump'] # the outcome
+X = df["danielle_sleep"]  # the predictor
+Y = df["danielle_grump"]  # the outcome
 ```
 
 First, lets just examine the output for the simple model that uses only a single predictor:
@@ -334,7 +377,7 @@ Y_pred = -8.94 * X + 125.97
 Okay, now that we've got a variable which stores the regression model predictions for how grumpy I will be on any given day, let's calculate our sum of squared residuals. We would do that using the following command:
 
 ```{python}
-SS_resid = sum( (Y - Y_pred)**2 )
+SS_resid = sum((Y - Y_pred) ** 2)
 SS_resid
 ```
 
@@ -342,7 +385,8 @@ Wonderful. A big number that doesn't mean very much. Still, let's forge boldly o
 
 ```{python}
 import numpy as np
-SS_tot = sum( (Y - np.mean(Y))**2 )
+
+SS_tot = sum((Y - np.mean(Y)) ** 2)
 SS_tot
 ```
 
@@ -357,7 +401,7 @@ $$
 and equally simple to calculate in Python:
 
 ```{python}
-R2 = 1- (SS_resid / SS_tot)
+R2 = 1 - (SS_resid / SS_tot)
 R2
 ```
 
@@ -373,7 +417,7 @@ At this point we can revisit my earlier claim that regression, in this very simp
 
 ```{python}
 r = X.corr(Y)  # calculate the correlation
-r**2    # print the squared correlation
+r**2  # print the squared correlation
 ```
 
 Yep, same number. In other words, running a Pearson correlation is more or less equivalent to running a linear regression model that uses only one predictor variable.
@@ -456,8 +500,8 @@ import numpy as np
 from scipy import stats as st
 
 # your predictor and outcome variables (aka, "the data")
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 # model the data, and store the model information in a variable called "mod"
 mod = pg.linear_regression(predictors, outcome)
@@ -471,7 +515,7 @@ res = mod.residuals_
 
 # calculate the residual, the model, and the total sums of squares
 SS_res = np.sum(np.square(res))
-SS_tot = sum( (Y - np.mean(Y))**2 )
+SS_tot = sum((Y - np.mean(Y)) ** 2)
 SS_mod = SS_tot - SS_res
 
 # get the degrees of freedom for the model and the residuals
@@ -489,7 +533,7 @@ F = MS_mod / MS_res
 p = st.f.sf(F, df_mod, df_res)
 
 # display the results
-pd.Series({'F': F, 'p': p})
+pd.Series({"F": F, "p": p})
 ```
 
 ### An F-test function {#sec-ftestfunction}
@@ -502,7 +546,7 @@ def regression_f(predictors, outcome):
     Y = outcome
     res = mod.residuals_
     SS_res = np.sum(np.square(res))
-    SS_tot = sum( (Y - np.mean(Y))**2 )
+    SS_tot = sum((Y - np.mean(Y)) ** 2)
     SS_mod = SS_tot - SS_res
     df_mod = mod.df_model_
     df_res = mod.df_resid_
@@ -510,14 +554,14 @@ def regression_f(predictors, outcome):
     MS_res = SS_res / df_res
     F = MS_mod / MS_res
     p = st.f.sf(F, df_mod, df_res)
-    return(F, p)
+    return (F, p)
 ```
 
 Once we have run the function, all we need to do is plug in our values, and `regression_f` does the rest:
 
 ```{python}
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 regression_f(predictors, outcome)
 ```
@@ -527,8 +571,8 @@ regression_f(predictors, outcome)
 The $F$-test that we've just introduced is useful for checking that the model as a whole is performing better than chance. This is important: if your regression model doesn't produce a significant result for the $F$-test then you probably don't have a very good regression model (or, quite possibly, you don't have very good data). However, while failing this test is a pretty strong indicator that the model has problems, *passing* the test (i.e., rejecting the null) doesn't imply that the model is good! Why is that, you might be wondering? The answer to that can be found by looking at the coefficients for the multiple linear regression model we calculated earlier:
 
 ```{python}
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 mod2 = pg.linear_regression(predictors, outcome)
 mod2.round(2)
@@ -569,7 +613,7 @@ If we add our [F-test results](#sec-ftestfunction) to the mix:
 
 ```{python}
 f = regression_f(predictors, outcome)
-pd.Series({'F': f[0].round(2), 'p': f[1]})
+pd.Series({"F": f[0].round(2), "p": f[1]})
 ```
 
 we have everything we need to evaluate our model. In this case, the model performs significantly better than you'd expect by chance ($F(2,97) = 215.2$, $p<.001$), which isn't all that surprising: the $R^2 = .816$ value indicates that the regression model accounts for 81.6\% of the variability in the outcome measure. However, when we look back up at the $t$-tests for each of the individual coefficients, we have pretty strong evidence that the `baby_sleep` variable has no significant effect; all the work is being done by the `danielle_sleep` variable. Taken together, these results suggest that `mod2` is actually the wrong model for the data: you'd probably be better off dropping the `baby_sleep` predictor entirely. In other words, the `mod1` model that we started with is the better model.
@@ -582,7 +626,7 @@ we have everything we need to evaluate our model. In this case, the model perfor
 How strongly are Danielle's sleep and grumpiness correlated? The `correlation()` function of `bayesplain` gives the posterior for Pearson's correlation, under a prior that is flat over the correlation's whole range, from $-1$ to $1$, the summary's "uninformed — width 1":
 
 ```{python}
-bp.correlation('danielle_sleep', 'danielle_grump', data = df).summary()
+bp.correlation("danielle_sleep", "danielle_grump", data=df).summary()
 ```
 
 The correlation is $-0.90$, with a 95% credible interval from $-0.93$ to $-0.86$, close to the Fisher $z$ confidence interval of the frequentist twin in the summary's last row, the Pearson test described next.
@@ -592,8 +636,8 @@ The correlation is $-0.90$, with a 95% credible interval from $-0.93$ to $-0.86$
 I don't want to spend too much time on this, but it's worth very briefly returning to the point I made earlier, that Pearson correlations are basically the same thing as linear regressions with only a single predictor added to the model. What this means is that the hypothesis tests that I just described in a regression context can also be applied to correlation coefficients. To see this, let's just revist our `mod1` model:
 
 ```{python}
-X = df['danielle_sleep'] # the predictor
-Y = df['danielle_grump'] # the outcome
+X = df["danielle_sleep"]  # the predictor
+Y = df["danielle_grump"]  # the outcome
 mod1 = pg.linear_regression(X, Y)
 mod1.round(2)
 ```
@@ -601,7 +645,7 @@ mod1.round(2)
 The important thing to note here is the $t$ test associated with the predictor, in which we get a result of $t(98) = -20.85$, $p<.001$. Now let's compare this to the output of the `corr` function from `pinguoin`, which runs a hypothesis test to see if the observed correlation between two variables is significantly different from 0.
 
 ```{python}
-pg.corr(X,Y)
+pg.corr(X, Y)
 ```
 
 Now, just like the $F$-test from earlier, `pingouin` unfortunately doesn't calculate a $t$-statistic for us automatically when running a correlation. But the formula for the $t$-statistic of a Pearson correlation is just
@@ -616,7 +660,7 @@ so, with the output from `pg.corr(X,Y)` above, it's not too difficult to find $t
 ```{python}
 from math import sqrt
 
-t = -0.903384*sqrt((100-2) / (1-(-0.903384)**2))
+t = -0.903384 * sqrt((100 - 2) / (1 - (-0.903384) ** 2))
 t
 ```
 
@@ -637,7 +681,7 @@ and you get a nice correlation matrix, but no p-values.
 On the other hand... a somewhat less hardline view might be to argue we've encountered this situation before, back when we talked about *post hoc tests* in ANOVA. When running post hoc tests, we didn't have any specific comparisons in mind, so what we did was apply a correction (e.g., Bonferroni, Holm, etc) in order to avoid the possibility of an inflated Type I error rate. From this perspective, it's okay to run hypothesis tests on all your pairwise correlations, but you must treat them as post hoc analyses, and if so you need to apply a correction for multiple comparisons. `rcorr`, also from `pingouin`, lets you do this. You can use the `padjust` argument to specify what kind of correction you would like to apply; here I have chosen a Bonferroni correction:
 
 ```{python}
-df.rcorr(padjust = 'bonf')
+df.rcorr(padjust="bonf")
 ```
 
 The little stars indicate the "significance level": one star for $p<0.05$, two stars for $p<0.01$, and three stars for $p<0.001$.
@@ -659,8 +703,9 @@ $$
 where $\mbox{SE}(\hat{b})$ is the standard error of the regression coefficient, and $t_{crit}$ is the relevant critical value of the appropriate $t$ distribution. For instance, if it's a 95% confidence interval that we want, then the critical value is the 97.5th quantile of a $t$ distribution with $N-K-1$ degrees of freedom. In other words, this is basically the same approach to calculating confidence intervals that we've used throughout. `pingouin` reports these intervals already: the `CI2.5` and `CI97.5` columns of `linear_regression()` hold the 95% confidence interval for each coefficient. So, suppose I want 99% confidence intervals for the coefficients in `mod2`. The `alpha` argument sets the level, so I could do this using the following command:
 
 ```{python}
-pg.linear_regression(df[['danielle_sleep', 'baby_sleep']], df['danielle_grump'],
-                     alpha = 0.01).round(3)
+pg.linear_regression(
+    df[["danielle_sleep", "baby_sleep"]], df["danielle_grump"], alpha=0.01
+).round(3)
 ```
 
 Simple enough.
@@ -679,13 +724,13 @@ Still, let's give it a try on the `parenthood` data.
 from scipy import stats
 import pingouin as pg
 
-df['danielle_sleep_standard'] = stats.zscore(df['danielle_sleep'])
-df['baby_sleep_standard'] = stats.zscore(df['baby_sleep'])
-df['danielle_grump_standard'] = stats.zscore(df['danielle_grump'])
+df["danielle_sleep_standard"] = stats.zscore(df["danielle_sleep"])
+df["baby_sleep_standard"] = stats.zscore(df["baby_sleep"])
+df["danielle_grump_standard"] = stats.zscore(df["danielle_grump"])
 
 
-predictors = df[['danielle_sleep_standard', 'baby_sleep_standard']]
-outcome = df['danielle_grump_standard']
+predictors = df[["danielle_sleep_standard", "baby_sleep_standard"]]
+outcome = df["danielle_grump_standard"]
 
 mod3 = pg.linear_regression(predictors, outcome)
 mod3.round(4)
@@ -741,15 +786,15 @@ where $\hat\sigma$ in this context is the estimated population standard deviatio
 ```{python}
 import statsmodels.api as sm
 
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 ## fit regression model
 predictors = sm.add_constant(predictors)
 mod = sm.OLS(outcome, predictors)
 est = mod.fit()
 
-#obtain standardized residuals
+# obtain standardized residuals
 influence = est.get_influence()
 res_standard = influence.resid_studentized_internal
 ```
@@ -788,17 +833,36 @@ The first kind of unusual observation is an **_outlier_**. The definition of an 
 #| code-fold: true
 #| fig-cap: |
 #|   An illustration of outliers. The orange line plots the regression line estimated when the anomalous (red) data point is included, and the dotted line shows the residual for the outlier. The blue line shows the regression line that would have been estimated without the anomalous observation included. The outlier has an unusual value on the outcome (y axis location) but not the predictor (x axis location), and lies a long way from the regression line.
-points = pd.DataFrame({'x': [1, 1.3, 1.8, 1.9, 2.3, 2.4, 2.6, 2.8, 3.6, 4],
-                       'y': [1.5, 1.4, 1.9, 1.7, 2.1, 2.6, 2.8, 2.4, 2.6, 2.8]})
+points = pd.DataFrame(
+    {
+        "x": [1, 1.3, 1.8, 1.9, 2.3, 2.4, 2.6, 2.8, 3.6, 4],
+        "y": [1.5, 1.4, 1.9, 1.7, 2.1, 2.6, 2.8, 2.4, 2.6, 2.8],
+    }
+)
+
 
 def plot_anomaly(x, typical, anomalous, ax):
-    """Fit a line with the point at x typical (blue), then anomalous (orange)."""
-    for y, color in [(typical, 'C0'), (anomalous, 'C1')]:
-        data = pd.concat([points, pd.DataFrame({'x': [x], 'y': [y]})])
-        sns.regplot(data=data, x='x', y='y', ci=None, color=color, scatter=(y == typical), ax=ax)
-    slope, intercept = np.polyfit(data['x'], data['y'], 1)
-    ax.plot([x, x], [anomalous, intercept + slope * x], color='red', linestyle='dotted')
-    ax.plot(x, anomalous, 'o', color='red')
+    """Fit a line with the point at x typical (blue) and anomalous (orange)."""
+    for y, color in [(typical, "C0"), (anomalous, "C1")]:
+        data = pd.concat([points, pd.DataFrame({"x": [x], "y": [y]})])
+        sns.regplot(
+            data=data,
+            x="x",
+            y="y",
+            ci=None,
+            color=color,
+            scatter=(y == typical),
+            ax=ax,
+        )
+    slope, intercept = np.polyfit(data["x"], data["y"], 1)
+    ax.plot(
+        [x, x],
+        [anomalous, intercept + slope * x],
+        color="red",
+        linestyle="dotted",
+    )
+    ax.plot(x, anomalous, "o", color="red")
+
 
 fig, ax = plt.subplots()
 plot_anomaly(2.4, 2.3, 4, ax)
@@ -819,8 +883,8 @@ The second way in which an observation can be unusual is if it has high **_lever
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
 plot_anomaly(8, 5.1, 4.7, axes[0])
 plot_anomaly(8, 5.1, 1.5, axes[1])
-axes[0].set_title('A: high leverage')
-axes[1].set_title('B: high influence')
+axes[0].set_title("A: high leverage")
+axes[1].set_title("B: high influence")
 
 plt.show()
 ```
@@ -848,17 +912,17 @@ Again, if you want to quantify Cook's distance, this can be done using `statsmod
 #|   A visualization of Cook's distance as a means for identifying the influence of each data point. Panel B is the same as panel B in @fig-leverage-influence above. The orange line shows the effect on the entire regression line of sinking the final point from 5.1 to 1.5 (the red dot). Panel A shows Cook's distance for the data set in which the data point at x = 8 is 1.5. The dashed lines show two possible cutoff points for a "large" Cook's distance: either 1 or 4/N, in which N is the number of data points.
 import statsmodels.api as sm
 
-data = pd.concat([points, pd.DataFrame({'x': [8], 'y': [1.5]})])
-model = sm.OLS(data['y'], sm.add_constant(data['x'])).fit()
+data = pd.concat([points, pd.DataFrame({"x": [8], "y": [1.5]})])
+model = sm.OLS(data["y"], sm.add_constant(data["x"])).fit()
 cooks = model.get_influence().cooks_distance[0]
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
-sns.scatterplot(x=data['x'], y=cooks, ax=axes[0])
+sns.scatterplot(x=data["x"], y=cooks, ax=axes[0])
 for cutoff in [1, 4 / len(data)]:
-    axes[0].axhline(cutoff, color='gray', linestyle='--')
+    axes[0].axhline(cutoff, color="gray", linestyle="--")
 plot_anomaly(8, 5.1, 1.5, axes[1])
-axes[0].set(title='A', ylabel="Cook's distance")
-axes[1].set(title='B')
+axes[0].set(title="A", ylabel="Cook's distance")
+axes[1].set(title="B")
 
 plt.show()
 ```
@@ -875,11 +939,11 @@ First, let's get back to the original sleep data, and remind ourselves of what o
 import pandas as pd
 import pingouin as pg
 
-file = 'data/parenthood.csv'
+file = "data/parenthood.csv"
 df = pd.read_csv(file)
 
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 mod2 = pg.linear_regression(predictors, outcome)
 mod2.round(2)
@@ -892,8 +956,8 @@ df_2 = df.drop(63)
 ```
 
 ```{python}
-predictors = df_2[['danielle_sleep', 'baby_sleep']]
-outcome = df_2['danielle_grump']
+predictors = df_2[["danielle_sleep", "baby_sleep"]]
+outcome = df_2["danielle_grump"]
 
 mod3 = pg.linear_regression(predictors, outcome)
 mod3.round(2)
@@ -915,13 +979,13 @@ import pandas as pd
 import pingouin as pg
 import seaborn as sns
 
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 mod2 = pg.linear_regression(predictors, outcome)
-res = pd.DataFrame({'Residuals': mod2.residuals_})
+res = pd.DataFrame({"Residuals": mod2.residuals_})
 
-sns.histplot(data=res, x='Residuals')
+sns.histplot(data=res, x="Residuals")
 
 plt.show()
 ```
@@ -929,7 +993,7 @@ plt.show()
 The resulting plot is shown in @fig-res-hist, and as you can see the plot looks pretty damn close to normal, almost unnaturally so. I could also run a Shapiro-Wilk test to check, using the `normality` function from `pingouin`:
 
 ```{python}
-sw = pg.normality(res, method = 'shapiro')
+sw = pg.normality(res, method="shapiro")
 sw.round(2)
 ```
 
@@ -943,7 +1007,7 @@ The W value of .99, at this sample size, is non-significant ($p$ = .82), again s
 import statsmodels.api as sm
 
 
-sm.qqplot(res['Residuals'], line = 's')
+sm.qqplot(res["Residuals"], line="s")
 sns.despine()
 ```
 
@@ -954,13 +1018,13 @@ A little note: Q-Q plots are often created by plotting the quantiles of the _sta
 ```{python}
 #| fig-alt: "Two QQ plots, of ordinary and standardized residuals, with the same pattern on different scales."
 #| code-fold: true
-res_standard = pd.DataFrame(res_standard, columns=['Standardized_Residuals'])
+res_standard = pd.DataFrame(res_standard, columns=["Standardized_Residuals"])
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-sm.qqplot(res['Residuals'], line='s', ax=axes[0])
-sm.qqplot(res_standard['Standardized_Residuals'], line='s', ax=axes[1])
-axes[0].set_title('Ordinary residuals')
-axes[1].set_title('Standardized residuals')
+sm.qqplot(res["Residuals"], line="s", ax=axes[0])
+sm.qqplot(res_standard["Standardized_Residuals"], line="s", ax=axes[1])
+axes[0].set_title("Ordinary residuals")
+axes[1].set_title("Standardized residuals")
 plt.show()
 ```
 
@@ -978,9 +1042,15 @@ outcome variable, as illustrated in @fig-fitted_v_observed.
 #| fig-cap: |
 #|   Plot of the fitted values against the observed values of the outcome variable. A straight line is what we’re hoping to see here. This looks pretty good, suggesting that there’s nothing grossly wrong, but there could be hidden subtle issues.
 mod2 = pg.linear_regression(predictors, outcome, as_dataframe=False)
-df_res_pred = pd.DataFrame({'observed': outcome, 'fitted': mod2['pred'], 'residuals': mod2['residuals']})
+df_res_pred = pd.DataFrame(
+    {
+        "observed": outcome,
+        "fitted": mod2["pred"],
+        "residuals": mod2["residuals"],
+    }
+)
 
-sns.scatterplot(data=df_res_pred, x='fitted', y='observed')
+sns.scatterplot(data=df_res_pred, x="fitted", y="observed")
 
 plt.show()
 ```
@@ -995,16 +1065,18 @@ In any case, in order to get a more detailed picture it’s often more informati
 #| code-fold: true
 #| fig-cap: |
 #|   Scatterplots of the residuals when a linear regression is fit separately for either ``danielle_sleep`` as a predictor (panel A) or ``baby_sleep`` as a predictor (panel B). Panel C plots the residuals for the overall fit of the model including both predictors. The dotted horizontal line represents the fitted regression model. If a linear model is appropriate for our data, then the points should lie evenly above and below the dotted line, the whole way along the x-axis. The red line shows a locally-weighted smoothing of the regression line. Too much curvature in this line would suggest that maybe a straight line is not the best model for our data. But how much curvature is too much?
-smooth = {'lowess': True, 'line_kws': {'color': 'red'}}
+smooth = {"lowess": True, "line_kws": {"color": "red"}}
 
 fig, axes = plt.subplots(1, 3, figsize=(10, 3.5), sharey=True)
-sns.residplot(data=df, x='danielle_sleep', y='danielle_grump', ax=axes[0], **smooth)
-sns.residplot(data=df, x='baby_sleep', y='danielle_grump', ax=axes[1], **smooth)
-sns.regplot(data=df_res_pred, x='fitted', y='residuals', ax=axes[2], **smooth)
-axes[2].axhline(0, color='.6', linestyle='dotted')
+sns.residplot(
+    data=df, x="danielle_sleep", y="danielle_grump", ax=axes[0], **smooth
+)
+sns.residplot(data=df, x="baby_sleep", y="danielle_grump", ax=axes[1], **smooth)
+sns.regplot(data=df_res_pred, x="fitted", y="residuals", ax=axes[2], **smooth)
+axes[2].axhline(0, color=".6", linestyle="dotted")
 
-for ax, panel in zip(axes, 'ABC'):
-    ax.set(title=panel, ylabel='residual')
+for ax, panel in zip(axes, "ABC"):
+    ax.set(title=panel, ylabel="residual")
 
 plt.show()
 ```
@@ -1013,10 +1085,13 @@ One method for testing the degree of curvature is known as Tukey's test for nona
 
 ```{python}
 # square the fitted values for our model, and add them to our dataframe
-df['Tukey'] = mod2['pred']**2
+df["Tukey"] = mod2["pred"] ** 2
 
-#re-run the model, with squared fitted values added as predictor (here I have called them "Tukey")
-mod_curve_check = pg.linear_regression(df[['danielle_sleep', 'baby_sleep', 'Tukey']], df['danielle_grump'])
+# re-run the model, with squared fitted values added as predictor (here I have
+# called them "Tukey")
+mod_curve_check = pg.linear_regression(
+    df[["danielle_sleep", "baby_sleep", "Tukey"]], df["danielle_grump"]
+)
 mod_curve_check.round(3)
 ```
 
@@ -1038,13 +1113,13 @@ for all values of $\lambda$ except $\lambda = 0$. When $\lambda = 0$ we just tak
 #|   Distribution for the raw ``danielle_sleep`` data (panel A) and the distribution same data after a Box-Cox transformation (panel B). In this case, the transformation has not had much of an effect, as the data were reasonably normally-distributed to begin with.
 from scipy.stats import boxcox
 
-df['danielle_sleep_transformed'], best_lambda = boxcox(df['danielle_sleep'])
+df["danielle_sleep_transformed"], best_lambda = boxcox(df["danielle_sleep"])
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
-sns.kdeplot(data=df, x='danielle_sleep', fill=True, ax=axes[0])
-sns.kdeplot(data=df, x='danielle_sleep_transformed', fill=True, ax=axes[1])
-axes[0].set_title('A')
-axes[1].set_title('B')
+sns.kdeplot(data=df, x="danielle_sleep", fill=True, ax=axes[0])
+sns.kdeplot(data=df, x="danielle_sleep_transformed", fill=True, ax=axes[1])
+axes[0].set_title("A")
+axes[1].set_title("B")
 
 plt.show()
 ```
@@ -1069,17 +1144,29 @@ As far as I know (and admittedly, that's not so far), there is no ready-made pac
 #|   Plot of the fitted values (model predictions) against the square root of the abs standardised residuals. This plot is used to diagnose violations of homogeneity of variance. If the variance is really constant, then the line through the middle should be horizontal and flat.
 mod2 = pg.linear_regression(predictors, outcome, as_dataframe=False)
 
-# Thanks to Ivan Savov (https://github.com/ivanistheone) for contributing this solution for getting the standardized residuals
-SS_resid = np.sum(mod2["residuals"]**2)
-n = len(mod2['residuals'])
+# Thanks to Ivan Savov (https://github.com/ivanistheone) for contributing this
+# solution for getting the standardized residuals
+SS_resid = np.sum(mod2["residuals"] ** 2)
+n = len(mod2["residuals"])
 p = len(list(predictors))
 sigmahat = np.sqrt(abs(SS_resid / (n - p - 1)))
-stand_res = mod2['residuals'] / sigmahat
+stand_res = mod2["residuals"] / sigmahat
 
-df_slplot = pd.DataFrame({'fitted': mod2['pred'], 'sqrt_abs_stand_res': np.sqrt(np.abs(stand_res))})
+df_slplot = pd.DataFrame(
+    {"fitted": mod2["pred"], "sqrt_abs_stand_res": np.sqrt(np.abs(stand_res))}
+)
 
-ax = sns.regplot(data=df_slplot, x='fitted', y='sqrt_abs_stand_res', lowess=True, line_kws={'color': 'red'})
-ax.set(xlabel='Fitted values', ylabel=r'$\sqrt{|\mathrm{standardized\ residuals}|}$')
+ax = sns.regplot(
+    data=df_slplot,
+    x="fitted",
+    y="sqrt_abs_stand_res",
+    lowess=True,
+    line_kws={"color": "red"},
+)
+ax.set(
+    xlabel="Fitted values",
+    ylabel=r"$\sqrt{|\mathrm{standardized\ residuals}|}$",
+)
 
 plt.show()
 ```
@@ -1091,11 +1178,11 @@ import statsmodels.formula.api as smf
 import statsmodels.stats.api as sms
 
 # fit our regression model using statsmodels
-fit = smf.ols('danielle_grump ~ danielle_sleep+baby_sleep', data=df).fit()
+fit = smf.ols("danielle_grump ~ danielle_sleep+baby_sleep", data=df).fit()
 
-bptest=sms.diagnostic.het_breuschpagan(fit.resid, fit.model.exog)
+bptest = sms.diagnostic.het_breuschpagan(fit.resid, fit.model.exog)
 
-pd.Series({'Lagrange multiplier statistic': bptest[0], 'p': bptest[1]})
+pd.Series({"Lagrange multiplier statistic": bptest[0], "p": bptest[1]})
 ```
 
 We see that our original impression was right: there’s no violations of homogeneity of variance in this data.
@@ -1105,8 +1192,8 @@ It’s a bit beyond the scope of this chapter to talk too much about how to deal
 Again, this goes beyond what we can do with `pingouin`, but `statmodels` can get us there. Before I show you how, let's just re-assure ourselves that both `pingouin` and `statsmodels` are doing the same basic calculations when we fit our regression models. We'll start by re-running our multiple regression with `pingouin`, but I'll bump up the number of decimal places that we round our answer to, so that it is easier to compare with the `statsmodels` output:
 
 ```{python}
-predictors = df[['danielle_sleep', 'baby_sleep']]
-outcome = df['danielle_grump']
+predictors = df[["danielle_sleep", "baby_sleep"]]
+outcome = df["danielle_grump"]
 
 mod2 = pg.linear_regression(predictors, outcome)
 mod2.round(4)
@@ -1115,7 +1202,7 @@ mod2.round(4)
 Next, we'll fit the same model, but using `statsmodels` instead:
 
 ```{python}
-smf.ols('danielle_grump ~ danielle_sleep+baby_sleep', data=df).fit().summary()
+smf.ols("danielle_grump ~ danielle_sleep+baby_sleep", data=df).fit().summary()
 ```
 
 Of course, `statsmodels` gives us way more information than `pingouin`, but if you hunt around in the output for the key things we are used to talking about (the coefficients for `danielle_sleep` and `baby_sleep`, the t-values, the $R^2$ and adjusted $R^2$, etc.) it's all pretty much the same, right?
@@ -1125,7 +1212,9 @@ Good. Now, we'll re-fit our regression model, but ask `statmodels` to take the p
 [^sandwich]: Again, a footnote that should be read only by the two readers of this book that love linear algebra (mmmm... I love the smell of matrix computations in the morning; smells like... nerd). In these estimators, the covariance matrix for $b$ is given by $(X^T X)^{-1}\  X^T \Sigma X \ (X^T X)^{-1}$. See, it's a "sandwich"? Assuming you think that  $(X^T X)^{-1} = \text{"bread"}$ and  $X^T \Sigma X = \text{"filling"}$, that is. Which of course everyone does, right? In any case, the usual estimator is what you get when you set $\Sigma = \hat\sigma^2 I$. But there are others. For instance, the corrected version that I learned originally uses $\Sigma = \text{diag}(\epsilon_i^2)$ [@White1980]. `statsmodels` gives you a choice of four different sandwich estimators you can use, but not (at least that I can find today on June 21 2023) a lot of information on what they actually are, or references for where they come from, so if you _really_ need this information, you'll have to do your own digging. Sorry.
 
 ```{python}
-smf.ols('danielle_grump ~ danielle_sleep+baby_sleep', data=df).fit(cov_type='HC1').summary()
+smf.ols("danielle_grump ~ danielle_sleep+baby_sleep", data=df).fit(
+    cov_type="HC1"
+).summary()
 ```
 
 Not surprisingly, the $z$-values are pretty similar to the $t$-values that we saw when we fit our basic, non-robust regression, because the homogeneity of variance assumption wasn’t violated in our data anyway. But if it had been, we might have seen some more substantial differences.
@@ -1143,9 +1232,13 @@ where $R^2_{(-k)}$ refers to $R$-squared value you would get if you ran a regres
 First, we need a dataframe with our predictor variables as columns, plus a column with a constant value representing the model intercept:
 
 ```{python}
-matrix = pd.DataFrame({'Intercept': [1]*len(df['danielle_sleep']),
-                       'danielle_sleep': df['danielle_sleep'], 
-                       'baby_sleep': df['baby_sleep']})
+matrix = pd.DataFrame(
+    {
+        "Intercept": [1] * len(df["danielle_sleep"]),
+        "danielle_sleep": df["danielle_sleep"],
+        "baby_sleep": df["baby_sleep"],
+    }
+)
 matrix.head()
 ```
 
@@ -1155,8 +1248,10 @@ Then, we can calculate the VIF for each predictor and put the results in a dataf
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 vif = pd.DataFrame()
-vif['VIF'] = [variance_inflation_factor(matrix.values, i) for i in range(matrix.shape[1])]
-vif['variable'] = matrix.columns
+vif["VIF"] = [
+    variance_inflation_factor(matrix.values, i) for i in range(matrix.shape[1])
+]
+vif["variable"] = matrix.columns
 vif
 ```
 
@@ -1171,8 +1266,8 @@ df.corr()
 We have some fairly large correlations between some of our predictor variables! When we run the regression model and look at the VIF values, we see that the collinearity is causing a lot of uncertainty about the coefficients. First, we'll add the ``day`` column and the ``danielle_grump`` column to our ``matrix`` dataframe...
 
 ```{python}
-matrix['danielle_grump'] = df['danielle_grump']
-matrix['day'] = df['day']
+matrix["danielle_grump"] = df["danielle_grump"]
+matrix["day"] = df["day"]
 
 
 matrix.head()
@@ -1182,8 +1277,10 @@ and then, we'll look at the VIFs...
 
 ```{python}
 vif = pd.DataFrame()
-vif['VIF'] = [variance_inflation_factor(matrix.values, i) for i in range(matrix.shape[1])]
-vif['variable'] = matrix.columns
+vif["VIF"] = [
+    variance_inflation_factor(matrix.values, i) for i in range(matrix.shape[1])
+]
+vif["variable"] = matrix.columns
 vif
 ```
 
@@ -1216,7 +1313,9 @@ The smaller the AIC value, the better the model performance is.[^AIC_calc] If we
 Okay, let’s have a look at how this works in practice. In this example I’ll keep it simple and use only the basic backward elimination approach. That is, start with the complete regression model, including all possible predictors. Then, at each “step” we try all possible ways of removing one of the variables, and whichever of these is best (in terms of lowest AIC value) is accepted. This becomes our new regression model; and we then try all possible deletions from the new model, again choosing the option with lowest AIC. This process continues until we end up with a model that has a lower AIC value than any of the other possible models that you could produce by deleting one of its predictors. Let’s see this in action. First, I need to define the model from which the process starts.
 
 ```{python}
-mod_full = smf.ols('danielle_grump ~ danielle_sleep + baby_sleep + day', data=df)
+mod_full = smf.ols(
+    "danielle_grump ~ danielle_sleep + baby_sleep + day", data=df
+)
 ```
 
 We can get `statsmodels` to fit the model and return a summary, which will include the AIC value.
@@ -1234,37 +1333,39 @@ mod_full.fit().aic
 Now that we know how to extract only the AIC value for each model, it's not hard to loop through all the possible models, each one removing one predictor from the full model, and compare the AIC values:
 
 ```{python}
-mod_full = smf.ols('danielle_grump ~ danielle_sleep + baby_sleep + day', data=df)
-mod_no_day = smf.ols('danielle_grump ~ danielle_sleep + baby_sleep', data=df)
-mod_no_baby = smf.ols('danielle_grump ~ danielle_sleep + day', data=df)
-mod_no_danielle = smf.ols('danielle_grump ~ baby_sleep + day', data=df)
+mod_full = smf.ols(
+    "danielle_grump ~ danielle_sleep + baby_sleep + day", data=df
+)
+mod_no_day = smf.ols("danielle_grump ~ danielle_sleep + baby_sleep", data=df)
+mod_no_baby = smf.ols("danielle_grump ~ danielle_sleep + day", data=df)
+mod_no_danielle = smf.ols("danielle_grump ~ baby_sleep + day", data=df)
 
 models = [mod_full, mod_no_day, mod_no_baby, mod_no_danielle]
-names = ['Full Model', 'No Day', 'No Baby', 'No Danielle']
+names = ["Full Model", "No Day", "No Baby", "No Danielle"]
 
 aics = []
 for n, model in enumerate(models):
     aics.append(round(models[n].fit().aic, 2))
 
-df_aics = pd.DataFrame({'Model': names, 'AIC': aics})
+df_aics = pd.DataFrame({"Model": names, "AIC": aics})
 df_aics
 ```
 
 Of these models, the one in which we removed ``baby_sleep`` as a predictor has the lowest AIC, so it seems like removing this predictor is probably a good idea. This shouldn't be surprising, really, given all the other checks we have already done on these data. But let's proceed. Now, we can do the same thing again, but comparing only models without ``baby_sleep``:
 
 ```{python}
-mod_full = smf.ols('danielle_grump ~ danielle_sleep + day', data=df)
-mod_no_day = smf.ols('danielle_grump ~ danielle_sleep', data=df)
-mod_no_danielle = smf.ols('danielle_grump ~ day', data=df)
+mod_full = smf.ols("danielle_grump ~ danielle_sleep + day", data=df)
+mod_no_day = smf.ols("danielle_grump ~ danielle_sleep", data=df)
+mod_no_danielle = smf.ols("danielle_grump ~ day", data=df)
 
 models = [mod_full, mod_no_day, mod_no_danielle]
-names = ['Full Model', 'No Day', 'No Danielle']
+names = ["Full Model", "No Day", "No Danielle"]
 
 aics = []
 for n, model in enumerate(models):
     aics.append(round(models[n].fit().aic, 2))
 
-df_aics = pd.DataFrame({'Model': names, 'AIC': aics})
+df_aics = pd.DataFrame({"Model": names, "AIC": aics})
 df_aics
 ```
 
@@ -1288,13 +1389,14 @@ An alternative to using automated model selection procedures is for the research
 
 ```{python}
 def get_aic(model_name, model):
-    return model_name + ' AIC: ' + str(round(model.fit().aic, 2))
+    return model_name + " AIC: " + str(round(model.fit().aic, 2))
 
-M0 = smf.ols('danielle_grump ~ danielle_sleep + day', data=df)
-M1 = smf.ols('danielle_grump ~ danielle_sleep + day + baby_sleep', data=df)
+
+M0 = smf.ols("danielle_grump ~ danielle_sleep + day", data=df)
+M1 = smf.ols("danielle_grump ~ danielle_sleep + day + baby_sleep", data=df)
 
 models = [M0, M1]
-names = ['M0', 'M1']
+names = ["M0", "M1"]
 
 aics = []
 for n, model in enumerate(models):
@@ -1311,15 +1413,31 @@ By the way, I mentioned before that ``statsmodels`` gives us both AIC and BIC au
 
 ```{python}
 def get_aic_bic(model_name, model):
-    aic = model.fit().summary().tables[0].as_text().split('\n')[7].split('AIC:')[1].strip()
-    bic = model.fit().summary().tables[0].as_text().split('\n')[8].split('BIC:')[1].strip()
-    output = model_name + ' AIC: ' + aic + ' BIC: ' + bic
+    aic = (
+        model.fit()
+        .summary()
+        .tables[0]
+        .as_text()
+        .split("\n")[7]
+        .split("AIC:")[1]
+        .strip()
+    )
+    bic = (
+        model.fit()
+        .summary()
+        .tables[0]
+        .as_text()
+        .split("\n")[8]
+        .split("BIC:")[1]
+        .strip()
+    )
+    output = model_name + " AIC: " + aic + " BIC: " + bic
     return output
 ```
 
 ```{python}
 models = [M0, M1]
-names = ['M0', 'M1']
+names = ["M0", "M1"]
 
 ics = []
 for n, model in enumerate(models):
@@ -1356,7 +1474,7 @@ from statsmodels.stats.anova import anova_lm
 M0 = M0.fit()
 M1 = M1.fit()
 
-anova_lm(M0,M1)
+anova_lm(M0, M1)
 ```
 
 Since we have $p>.05$ we retain the null hypothesis (`M0`).  This approach to regression, in which we add all of our covariates into a null model, and then *add* the variables of interest into an alternative model, and then compare the two models in hypothesis testing framework, is often referred to as **_hierarchical regression_**.
@@ -1366,14 +1484,18 @@ Since we have $p>.05$ we retain the null hypothesis (`M0`).  This approach to re
 Does the baby's sleep improve predictions of Danielle's grumpiness? AIC estimates how well a model would predict new data. Leave-one-out cross-validation, a Bayesian counterpart, measures how well a model fitted to all but one observation predicts the observation left out. ArviZ approximates it from a single fit, using the log-likelihood that `compute_log_likelihood()` adds to a Bambi fit, the log of the probability the model gives each observation:
 
 ```{python}
-settings = dict(draws = 2000, tune = 1000, chains = 4, random_seed = 2027,
-                progressbar = False)
+settings = dict(
+    draws=2000, tune=1000, chains=4, random_seed=2027, progressbar=False
+)
 fits = {}
-for formula in ['danielle_grump ~ danielle_sleep', 'danielle_grump ~ danielle_sleep + baby_sleep']:
+for formula in [
+    "danielle_grump ~ danielle_sleep",
+    "danielle_grump ~ danielle_sleep + baby_sleep",
+]:
     model = bmb.Model(formula, df)
     fit = model.fit(**settings)
     model.compute_log_likelihood(fit)
-    fits[formula.split('~ ')[1]] = fit
+    fits[formula.split("~ ")[1]] = fit
 az.compare(fits)
 ```
 
@@ -1387,8 +1509,8 @@ How much higher is the median rent in a tract with a higher median income? The t
 import bayesplain as bp
 
 tracts = bp.datasets.load_tracts()
-tracts['income_k'] = tracts['median_income'] / 1000
-bp.regression('income_k', 'median_rent', data = tracts).summary()
+tracts["income_k"] = tracts["median_income"] / 1000
+bp.regression("income_k", "median_rent", data=tracts).summary()
 ```
 
 Across the 2,412 tracts, each \$1,000 of median household income goes with \$12.0 more in median monthly contract rent, with a 95% credible interval from \$11.6 to \$12.4. A planner estimating how rents might differ in neighborhoods with different incomes can use the slope with its interval; as the summary's note says, it describes how rent moves with income across tracts, not what would happen to rents if incomes rose. Forty tracts report rents top-coded at \$3,501, the survey's highest published value, so their true rents may be higher still.

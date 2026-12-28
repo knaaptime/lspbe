@@ -33,11 +33,16 @@ from scipy import stats
 share = np.linspace(0, 1, 501)
 posterior = stats.beta(1 + 57, 1 + 43).pdf(share)
 
-ax = sns.lineplot(x=100 * share, y=posterior, color='black')
+ax = sns.lineplot(x=100 * share, y=posterior, color="black")
 ax.fill_between(100 * share, posterior, where=share >= 0.5, alpha=0.4)
-ax.axhline(1, color='gray', linestyle='--')
-ax.set(xlabel="cost-burdened share of the city's renters (percent)", ylabel='probability density',
-       xlim=(0, 100), ylim=(0, None), yticks=[])
+ax.axhline(1, color="gray", linestyle="--")
+ax.set(
+    xlabel="cost-burdened share of the city's renters (percent)",
+    ylabel="probability density",
+    xlim=(0, 100),
+    ylim=(0, None),
+    yticks=[],
+)
 
 plt.show()
 ```
@@ -55,9 +60,20 @@ A frequentist begins with a *null hypothesis*, a claim that the data might contr
 count = np.arange(101)
 extreme = np.abs(count - 50) >= 7
 
-ax = sns.barplot(x=count, y=stats.binom.pmf(count, 100, 0.5), hue=extreme, legend=False,
-                 palette={False: 'lightgray', True: 'C1'}, native_scale=True, dodge=False)
-ax.set(xlabel='cost-burdened renters in a sample of 100', ylabel='probability', xlim=(25, 75))
+ax = sns.barplot(
+    x=count,
+    y=stats.binom.pmf(count, 100, 0.5),
+    hue=extreme,
+    legend=False,
+    palette={False: "lightgray", True: "C1"},
+    native_scale=True,
+    dodge=False,
+)
+ax.set(
+    xlabel="cost-burdened renters in a sample of 100",
+    ylabel="probability",
+    xlim=(25, 75),
+)
 
 plt.show()
 ```
@@ -71,14 +87,21 @@ Once rounded, the estimates and the endpoints of the intervals in @tbl-survey-tw
 import bayesplain as bp
 
 survey = bp.estimate_proportion(57, 100, threshold=0.5).to_dict()
-pd.DataFrame({
-    'Bayesian': [f"{survey['point_median']:.0%}",
-                 f"{survey['interval_low']:.0%} to {survey['interval_high']:.0%}, credible",
-                 f"probability {survey['probability_above_reference']:.2f}"],
-    'Frequentist': [f"{57 / 100:.0%}",
-                    f"{survey['ci_low']:.0%} to {survey['ci_high']:.0%}, confidence",
-                    f"p = {survey['p_value']:.2f}, not significant"]},
-    index=['Estimate of the share', '95% interval', 'More than half?'])
+pd.DataFrame(
+    {
+        "Bayesian": [
+            f"{survey['point_median']:.0%}",
+            f"{survey['interval_low']:.0%} to {survey['interval_high']:.0%}, credible",
+            f"probability {survey['probability_above_reference']:.2f}",
+        ],
+        "Frequentist": [
+            f"{57 / 100:.0%}",
+            f"{survey['ci_low']:.0%} to {survey['ci_high']:.0%}, confidence",
+            f"p = {survey['p_value']:.2f}, not significant",
+        ],
+    },
+    index=["Estimate of the share", "95% interval", "More than half?"],
+)
 ```
 
 In the last row of the table the two analyses seem to disagree, but part of the difference comes from the counting. The *p*-value counts extreme results in both directions; if we count only the surveys with 57 or more cost-burdened renters, the probability is 0.10, close to the posterior probability of 0.08 that the city has no majority. The rest of the difference is in the meaning: the *p*-value describes surveys given an evenly split city, whereas the posterior probability, the number a council member needs, describes the city given our survey.

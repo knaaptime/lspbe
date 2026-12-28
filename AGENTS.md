@@ -27,6 +27,11 @@ decisions behind it are recorded in Eli's wiki at
   table needs no Styler or markdown conversion. A captioned one is labeled
   `tbl-`, with its `tbl-cap` quoted on one line, because a caption in a `|`
   block breaks the table.
+- **Code cells are formatted with ruff.** Run `pixi run format` before
+  rendering; `ruff.toml` holds the settings (lines of 80 characters, which fit
+  the page). Inline code in the prose follows the same style by hand:
+  `paired=True`, double quotes. A cell whose spacing is the lesson sits between
+  `<!-- fmt: off -->` and `<!-- fmt: on -->`.
 - **`_freeze/` is committed, and the site is built from it.** After editing a
   chapter, run `pixi run render` and commit its `_freeze/` folder with it. Never
   render outside pixi: `tools/require-pixi.ts` stops it, because the results

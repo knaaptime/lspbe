@@ -98,12 +98,14 @@ rng = np.random.default_rng(42)
 x = np.linspace(40, 160, 200)
 
 fig, axes = plt.subplots(1, 3, figsize=(10, 3), sharex=True)
-sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=axes[0])
+sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color="black", ax=axes[0])
 sns.histplot(rng.normal(100, 15, 100), binwidth=5, ax=axes[1])
 sns.histplot(rng.normal(100, 15, 10000), binwidth=5, ax=axes[2])
 
-for ax, title in zip(axes, ['A: population', 'B: 100 observations', 'C: 10,000 observations']):
-    ax.set(title=title, xlabel='IQ score', ylabel='', yticks=[])
+for ax, title in zip(
+    axes, ["A: population", "B: 100 observations", "C: 10,000 observations"]
+):
+    ax.set(title=title, xlabel="IQ score", ylabel="", yticks=[])
 
 plt.show()
 ```
@@ -123,20 +125,22 @@ A sample statistic estimates a population parameter. Bayes' rule turns the estim
 import bayesplain as bp
 
 collisions = bp.datasets.load_collisions()
-alcohol = bp.estimate_proportion(int(collisions['alcohol_involved'].sum()), len(collisions))
+alcohol = bp.estimate_proportion(
+    int(collisions["alcohol_involved"].sum()), len(collisions)
+)
 alcohol.summary()
 ```
 
 The posterior median, 8.72 percent, is the estimate, and the 95% highest-density interval ranges from 8.22 to 9.23 percent: given these collisions and a flat prior, the share of collisions involving alcohol lies in that interval with probability 0.95. Any interval that contains a quantity with a stated posterior probability is a *credible interval*, and the highest-density interval, `bayesplain`'s default, is the credible interval that contains the most probable values. The row beneath the posterior is its frequentist twin, the sample proportion with its Wilson confidence interval, which with 12,000 collisions nearly coincides with the credible interval.
 
-A posterior for a population mean works the same way. We draw a sample of 20 scores from the IQ population of the previous section, whose mean is 100 and standard deviation 15, and pass `threshold = 100`, the population's true mean, so that the summary also reports the probability that the mean exceeds 100:
+A posterior for a population mean works the same way. We draw a sample of 20 scores from the IQ population of the previous section, whose mean is 100 and standard deviation 15, and pass `threshold=100`, the population's true mean, so that the summary also reports the probability that the mean exceeds 100:
 
 ```{python}
 import numpy as np
 
 rng = np.random.default_rng(5)
 iq = np.round(rng.normal(100, 15, 20))
-iq_mean = bp.estimate_mean(iq, threshold = 100)
+iq_mean = bp.estimate_mean(iq, threshold=100)
 iq_mean.summary()
 ```
 
@@ -145,8 +149,9 @@ The sample's mean is 97.2 and its standard deviation 14.3. The posterior median 
 Because a prior is an assumption, we refit the posterior under other priors to see how far they would move the result: the flat prior, two normal priors centered on 100 with standard deviations of 8 and 2, and a normal prior centered on 110 with a standard deviation of 4. The last column is the probability that the mean exceeds 100:
 
 ```{python}
-iq_mean.sensitivity(priors = ['reference', (100, 8), (100, 2), (110, 4)])[
-    ['interval_low', 'interval_high', 'probability_above_reference']]
+iq_mean.sensitivity(priors=["reference", (100, 8), (100, 2), (110, 4)])[
+    ["interval_low", "interval_high", "probability_above_reference"]
+]
 ```
 
 The priors centered on 100 narrow the interval, the prior with a standard deviation of 2 to 95.9 to 102.6, and raise the probability that the mean exceeds 100 to at most 0.32. The prior centered on 110 moves the interval to 97.2 to 108.3 and the probability to 0.84, which reverses the conclusion. The check thus answers the charge that priors make a result subjective: it shows the assumptions on which a conclusion depends, so an analyst who reports the check lets a reader judge those assumptions.
@@ -185,10 +190,15 @@ import seaborn as sns
 from bayesplain import priors
 
 share = np.linspace(0.001, 0.999, 500)
-curves = pd.DataFrame({f'{name}, Beta({prior.a:g}, {prior.b:g})': prior.dist().pdf(share)
-                       for name, prior in priors.PROPORTION_PRIORS.items()}, index=share)
+curves = pd.DataFrame(
+    {
+        f"{name}, Beta({prior.a:g}, {prior.b:g})": prior.dist().pdf(share)
+        for name, prior in priors.PROPORTION_PRIORS.items()
+    },
+    index=share,
+)
 ax = sns.lineplot(data=curves)
-ax.set(xlabel='proportion', ylabel='prior density', ylim=(0, 5))
+ax.set(xlabel="proportion", ylabel="prior density", ylim=(0, 5))
 
 plt.show()
 ```
@@ -210,10 +220,15 @@ where $\lambda$ is the rate, $a$ acts like events, and $b$ acts like exposure co
 #| fig-cap: |
 #|   The two presets for a rate, $\lambda$, each drawn relative to its height at a rate of 1, since the area under each is infinite. `jeffreys` rises without limit at 0, so the vertical axis is cut at 3.
 rate = np.linspace(0.05, 5, 500)
-curves = pd.DataFrame({f'{name}, $a$ = {prior.shape:g}': rate ** (prior.shape - 1)
-                       for name, prior in priors.RATE_PRIORS.items()}, index=rate)
+curves = pd.DataFrame(
+    {
+        f"{name}, $a$ = {prior.shape:g}": rate ** (prior.shape - 1)
+        for name, prior in priors.RATE_PRIORS.items()
+    },
+    index=rate,
+)
 ax = sns.lineplot(data=curves)
-ax.set(xlabel='rate', ylabel='relative plausibility', ylim=(0, 3))
+ax.set(xlabel="rate", ylabel="relative plausibility", ylim=(0, 3))
 
 plt.show()
 ```
@@ -229,11 +244,16 @@ By default, an average or a slope takes the reference prior, flat over every val
 from scipy import stats
 
 iq_scale = np.linspace(60, 140, 500)
-curves = pd.DataFrame({f'prior = ({mean}, {sd})': stats.norm(mean, sd).pdf(iq_scale)
-                       for mean, sd in [(100, 8), (100, 2), (110, 4)]}, index=iq_scale)
+curves = pd.DataFrame(
+    {
+        f"prior = ({mean}, {sd})": stats.norm(mean, sd).pdf(iq_scale)
+        for mean, sd in [(100, 8), (100, 2), (110, 4)]
+    },
+    index=iq_scale,
+)
 ax = sns.lineplot(data=curves, dashes=False)
-ax.axhline(0.005, color='gray', linestyle='--', label='reference, flat')
-ax.set(xlabel='mean IQ', ylabel='prior density')
+ax.axhline(0.005, color="gray", linestyle="--", label="reference, flat")
+ax.set(xlabel="mean IQ", ylabel="prior density")
 ax.legend()
 
 plt.show()
@@ -248,17 +268,22 @@ A correlation takes a stretched Beta prior, a Beta distribution stretched from 0
 #| fig-cap: |
 #|   The four presets for a correlation, stretched Beta distributions over $-1$ to 1. `generous` rises without limit at $-1$ and 1, so the vertical axis is cut at 2.
 rho = np.linspace(-0.999, 0.999, 500)
-curves = pd.DataFrame({f'{name}, width {prior.kappa:g}': prior.dist().pdf(rho)
-                       for name, prior in priors.CORRELATION_PRIORS.items()}, index=rho)
+curves = pd.DataFrame(
+    {
+        f"{name}, width {prior.kappa:g}": prior.dist().pdf(rho)
+        for name, prior in priors.CORRELATION_PRIORS.items()
+    },
+    index=rho,
+)
 ax = sns.lineplot(data=curves)
-ax.set(xlabel='correlation', ylabel='prior density', ylim=(0, 2))
+ax.set(xlabel="correlation", ylabel="prior density", ylim=(0, 2))
 
 plt.show()
 ```
 
 ### Stating a prior of your own
 
-We can also state a prior in the data's own units. For a proportion, `prior = (a, b)` takes the Beta's two counts directly, and `bp.priors.from_previous_study()` turns an earlier study's $s$ successes in $n$ trials into Beta($1 + s$, $1 + n - s$), the flat prior updated by that study, as in [planning a study by its precision](#sec-precision-planning). For a rate, `bp.priors.from_previous_period()` turns an earlier period's events and exposure into the `jeffreys` prior updated by that period. For an average or a slope, `prior = (mean, sd)` gives a normal prior its center and standard deviation. Whatever the prior, `.sensitivity()` measures how far other priors would move a result, as in the IQ example, and `plot('prior_posterior')` draws a result's prior beside its posterior.
+We can also state a prior in the data's own units. For a proportion, `prior=(a, b)` takes the Beta's two counts directly, and `bp.priors.from_previous_study()` turns an earlier study's $s$ successes in $n$ trials into Beta($1 + s$, $1 + n - s$), the flat prior updated by that study, as in [planning a study by its precision](#sec-precision-planning). For a rate, `bp.priors.from_previous_period()` turns an earlier period's events and exposure into the `jeffreys` prior updated by that period. For an average or a slope, `prior=(mean, sd)` gives a normal prior its center and standard deviation. Whatever the prior, `.sensitivity()` measures how far other priors would move a result, as in the IQ example, and `plot("prior_posterior")` draws a result's prior beside its posterior.
 
 ### The prior and the sample size
 
@@ -270,19 +295,33 @@ Data swamp a Beta prior once they far outnumber its $a + b$ observations. @fig-p
 #| code-fold: true
 #| fig-cap: |
 #|   The `skeptical` prior, Beta(10, 10), and the posteriors that the skeptical and the flat priors give for the share of collisions involving alcohol, after the first 20 (left) and the first 2,000 (right) collisions in a random order. After 2,000 collisions the two posteriors nearly coincide near 0.09, far from the prior's center at 0.5.
-shuffled = collisions['alcohol_involved'].sample(frac=1, random_state=2).reset_index(drop=True)
-skeptical = priors.PROPORTION_PRIORS['skeptical']
+shuffled = (
+    collisions["alcohol_involved"]
+    .sample(frac=1, random_state=2)
+    .reset_index(drop=True)
+)
+skeptical = priors.PROPORTION_PRIORS["skeptical"]
 share = np.linspace(0.001, 0.999, 1000)
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
 for ax, n in zip(axes, [20, 2000]):
     s = int(shuffled[:n].sum())
     curves = pd.DataFrame(
-        {'skeptical prior': skeptical.dist().pdf(share),
-         'posterior, skeptical prior': stats.beta(skeptical.a + s, skeptical.b + n - s).pdf(share),
-         'posterior, flat prior': stats.beta(1 + s, 1 + n - s).pdf(share)}, index=share)
+        {
+            "skeptical prior": skeptical.dist().pdf(share),
+            "posterior, skeptical prior": stats.beta(
+                skeptical.a + s, skeptical.b + n - s
+            ).pdf(share),
+            "posterior, flat prior": stats.beta(1 + s, 1 + n - s).pdf(share),
+        },
+        index=share,
+    )
     sns.lineplot(data=curves, legend=(n == 2000), ax=ax)
-    ax.set(title=f'{s} of {n:,} collisions', xlabel='share involving alcohol', ylabel='density')
+    ax.set(
+        title=f"{s} of {n:,} collisions",
+        xlabel="share involving alcohol",
+        ylabel="density",
+    )
 
 plt.show()
 ```
@@ -302,15 +341,21 @@ Let's take a look at how close our estimates of the true population distribution
 import numpy as np
 import statistics
 
-IQ_10 = np.random.normal(loc=100,scale=15,size=10)
-IQ_100 = np.random.normal(loc=100,scale=15,size=100)
-IQ_10000 = np.random.normal(loc=100,scale=15,size=10000)
+IQ_10 = np.random.normal(loc=100, scale=15, size=10)
+IQ_100 = np.random.normal(loc=100, scale=15, size=100)
+IQ_10000 = np.random.normal(loc=100, scale=15, size=10000)
 
 import pandas as pd
 
-pd.DataFrame({"mean": [statistics.mean(x) for x in (IQ_10, IQ_100, IQ_10000)],
-              "standard deviation": [statistics.stdev(x) for x in (IQ_10, IQ_100, IQ_10000)]},
-             index = ["10 samples", "100 samples", "10,000 samples"])
+pd.DataFrame(
+    {
+        "mean": [statistics.mean(x) for x in (IQ_10, IQ_100, IQ_10000)],
+        "standard deviation": [
+            statistics.stdev(x) for x in (IQ_10, IQ_100, IQ_10000)
+        ],
+    },
+    index=["10 samples", "100 samples", "10,000 samples"],
+)
 ```
 
 I feel a bit silly saying this, but the thing I want you to take away from this is that large samples generally give you better information. I feel silly saying it because it's so bloody obvious that it shouldn't need to be said. In fact, it's such an obvious point that when Jacob Bernoulli -- one of the founders of probability theory -- formalised this idea back in 1713, he was kind of a jerk about it. Here's how he described the fact that we all share this intuition [@Stigler1986]:
@@ -332,10 +377,16 @@ import bayesplain as bp
 from bayesplain import teach
 
 collisions = bp.datasets.load_collisions()
-shuffled = collisions['alcohol_involved'].sample(frac = 1, random_state = 2).reset_index(drop = True)
-updates = teach.sequential(shuffled[:2000], step = 100, label = 'share involving alcohol')
+shuffled = (
+    collisions["alcohol_involved"]
+    .sample(frac=1, random_state=2)
+    .reset_index(drop=True)
+)
+updates = teach.sequential(
+    shuffled[:2000], step=100, label="share involving alcohol"
+)
 ax = updates.plot()
-ax.axhline(collisions['alcohol_involved'].mean(), linestyle = '--', color = 'gray')
+ax.axhline(collisions["alcohol_involved"].mean(), linestyle="--", color="gray")
 ```
 
 The 95% credible interval narrows from 10.9 percentage points after 100 collisions to 2.5 points after 2,000, when the interval contains the share among all 12,000 collisions. Taking the law of large numbers for a statement about the population, given the sample, is the confusion Clayton calls Bernoulli's Fallacy, after the same Bernoulli [@Clayton2021], which the [opening chapter](case-for-a-bayesian-edition.qmd#sec-bernoullis-fallacy) describes.
@@ -359,17 +410,21 @@ With this in mind, let's abandon the idea that our studies will have sample size
 import numpy as np
 import statistics
 
-IQ_1 = np.random.normal(loc=100,scale=15,size=5).astype(int)
+IQ_1 = np.random.normal(loc=100, scale=15, size=5).astype(int)
 import pandas as pd
 
-pd.Series({"simulated data": IQ_1, "mean of simulated data": statistics.mean(IQ_1)})
+pd.Series(
+    {"simulated data": IQ_1, "mean of simulated data": statistics.mean(IQ_1)}
+)
 ```
 
 Because we are sampling at random from the normal distribution, the mean of the simulated data will change every time we run the code. In fact, this number will likely change every time I update this book, since the code will run again, and pick five new values from the normal distribution. Depending on the luck of the draw, the mean may be closer or further from the true mean of 100. Now imagine that I decided to **_replicate_** the experiment. That is, I repeat the procedure as closely as possible: I randomly sample 5 new people and measure their IQ. Again, Python allows me to simulate the results of this procedure:
 
 ```{python}
-IQ_2 = np.random.normal(loc=100,scale=15,size=5).astype(int)
-pd.Series({"simulated data": IQ_2, "mean of simulated data": statistics.mean(IQ_2)})
+IQ_2 = np.random.normal(loc=100, scale=15, size=5).astype(int)
+pd.Series(
+    {"simulated data": IQ_2, "mean of simulated data": statistics.mean(IQ_2)}
+)
 ```
 
 If I repeat the experiment 10 times, I can generate a whole series of simulated experiments, each showing the results of five "people" participating in my "experiment", like so:
@@ -377,23 +432,26 @@ If I repeat the experiment 10 times, I can generate a whole series of simulated 
 ```{python}
 #| code-fold: true
 import pandas as pd
-df = pd.DataFrame(
-    {'Person 1': np.random.normal(loc=100,scale=15,size=10).astype(int),
-     'Person 2': np.random.normal(loc=100,scale=15,size=10).astype(int),
-     'Person 3': np.random.normal(loc=100,scale=15,size=10).astype(int),
-     'Person 4': np.random.normal(loc=100,scale=15,size=10).astype(int),
-     'Person 5': np.random.normal(loc=100,scale=15,size=10).astype(int),
-    }) 
 
-df['Sample Mean']=df.mean(axis=1)
-df.index=['Replication '+str(i+1) for i in range(df.shape[0])]
+df = pd.DataFrame(
+    {
+        "Person 1": np.random.normal(loc=100, scale=15, size=10).astype(int),
+        "Person 2": np.random.normal(loc=100, scale=15, size=10).astype(int),
+        "Person 3": np.random.normal(loc=100, scale=15, size=10).astype(int),
+        "Person 4": np.random.normal(loc=100, scale=15, size=10).astype(int),
+        "Person 5": np.random.normal(loc=100, scale=15, size=10).astype(int),
+    }
+)
+
+df["Sample Mean"] = df.mean(axis=1)
+df.index = ["Replication " + str(i + 1) for i in range(df.shape[0])]
 df
 ```
 
 Now suppose that I decided to keep going in this fashion, replicating this "five IQ scores" experiment over and over again. Every time I replicate the experiment I write down the sample mean. Over time, I'd be amassing a new data set, in which every experiment generates a single data point. The first 10 observations from my data set are the sample means listed in the table below, so my data set starts out like this:
 
 ```{python}
-list(df['Sample Mean'])
+list(df["Sample Mean"])
 ```
 
 What if I continued like this for 10,000 replications, and then drew a histogram? Using the magical powers of Python that's exactly what I did, and you can see the results in @fig-iq_samp_dist. As this picture illustrates, the average of 5 IQ scores is usually between 90 and 110. But more importantly, what it highlights is that if we replicate an experiment over and over again, what we end up with is a *distribution* of sample means! This distribution has a special name in statistics: it's called the **_sampling distribution of the mean_**.
@@ -410,9 +468,9 @@ x = np.linspace(40, 160, 200)
 # the mean of each of 10,000 samples of 5 people
 sample_means = rng.normal(100, 15, size=(10000, 5)).mean(axis=1)
 
-ax = sns.histplot(sample_means, stat='density')
-sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=ax)
-ax.set(xlabel='IQ score', ylabel='', yticks=[])
+ax = sns.histplot(sample_means, stat="density")
+sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color="black", ax=ax)
+ax.set(xlabel="IQ score", ylabel="", yticks=[])
 
 plt.show()
 ```
@@ -436,9 +494,9 @@ Doing this over and over again would give me a very different sampling distribut
 # the highest score in each of 10,000 samples of 5 people
 sample_maxes = rng.normal(100, 15, size=(10000, 5)).max(axis=1)
 
-ax = sns.histplot(sample_maxes, stat='density')
-sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=ax)
-ax.set(xlabel='IQ score', ylabel='', yticks=[])
+ax = sns.histplot(sample_maxes, stat="density")
+sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color="black", ax=ax)
+ax.set(xlabel="IQ score", ylabel="", yticks=[])
 
 plt.show()
 ```
@@ -454,11 +512,11 @@ At this point I hope you have a pretty good sense of what sampling distributions
 #| fig-cap: |
 #|   An illustration of how the sampling distribution of the mean depends on sample size. In each panel, I generated 10,000 samples of IQ data, and calculated the mean IQ observed within each of these data sets. The histograms in these plots show the distribution of these means (i.e., the sampling distribution of the mean). Each individual IQ score was drawn from a normal distribution with mean 100 and standard deviation 15, which is shown as the solid black line. In panel A, each data set contained only a single observation, so the mean of each sample is just one person’s IQ score. As a consequence, the sampling distribution of the mean is of course identical to the population distribution of IQ scores. However, when we raise the sample size to 2, the mean of any one sample tends to be closer to the population mean than one person’s IQ score, and so the histogram (i.e., the sampling distribution) is a bit narrower than the population distribution (panel B). By the time we raise the sample size to 10 (panel C), we can see that the distribution of sample means tend to be fairly tightly clustered around the true population mean.
 fig, axes = plt.subplots(1, 3, figsize=(10, 3), sharex=True, sharey=True)
-for ax, panel, n in zip(axes, 'ABC', [1, 2, 10]):
+for ax, panel, n in zip(axes, "ABC", [1, 2, 10]):
     sample_means = rng.normal(100, 15, size=(10000, n)).mean(axis=1)
-    sns.histplot(sample_means, stat='density', binwidth=3, ax=ax)
-    sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=ax)
-    ax.set(title=f'{panel}: N = {n}', xlabel='IQ score', ylabel='', yticks=[])
+    sns.histplot(sample_means, stat="density", binwidth=3, ax=ax)
+    sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color="black", ax=ax)
+    ax.set(title=f"{panel}: N = {n}", xlabel="IQ score", ylabel="", yticks=[])
 
 plt.show()
 ```
@@ -468,7 +526,8 @@ Okay, so that's one part of the story. However, there's something I've been glos
 ```{python}
 #| code-fold: true
 def plotSamples(n):
-    # the mean of each of 50,000 samples of size n from a "ramped" beta distribution
+    # the mean of each of 50,000 samples of size n from a "ramped" beta
+    # distribution
     rng = np.random.default_rng(n)
     sample_means = rng.beta(2, 1, size=(50000, n)).mean(axis=1)
 
@@ -476,9 +535,10 @@ def plotSamples(n):
     mean, sd = stats.beta(2, 1).mean(), stats.beta(2, 1).std() / np.sqrt(n)
     x = np.linspace(0, 1.3, 200)
 
-    ax = sns.histplot(sample_means, stat='density', bins=60)
-    sns.lineplot(x=x, y=stats.norm.pdf(x, mean, sd), color='black', ax=ax)
-    ax.set(title=f'Sample size = {n}', xlim=(0, 1.3), ylabel='', yticks=[])
+    ax = sns.histplot(sample_means, stat="density", bins=60)
+    sns.lineplot(x=x, y=stats.norm.pdf(x, mean, sd), color="black", ax=ax)
+    ax.set(title=f"Sample size = {n}", xlim=(0, 1.3), ylabel="", yticks=[])
+
 
 plt.show()
 ```
@@ -571,8 +631,8 @@ This time around, our sample is *just* large enough for us to be able to observe
 sample_sds = rng.normal(100, 15, size=(10000, 2)).std(axis=1, ddof=1)
 
 ax = sns.histplot(sample_sds, binwidth=3)
-ax.axvline(15, color='black', linestyle='dashed')
-ax.set(xlabel='sample standard deviation', ylabel='', yticks=[])
+ax.axvline(15, color="black", linestyle="dashed")
+ax.set(xlabel="sample standard deviation", ylabel="", yticks=[])
 
 plt.show()
 ```
@@ -589,22 +649,33 @@ Now let's extend the simulation. Instead of restricting ourselves to the situati
 #| code-fold: true
 #| fig-cap: |
 #|   An illustration of the fact that the sample mean is an unbiased estimator of the population mean (panel a), but the sample standard deviation is a biased estimator of the population standard deviation (panel b). To generate the figure, I generated 10,000 simulated data sets with 1 observation each, 10,000 more with 2 observations, and so on up to a sample size of 10. Each data set consisted of fake IQ data: that is, the data were normally distributed with a true population mean of 100 and standard deviation 15. *On average*, the sample means turn out to be 100, regardless of sample size (panel a). However, the sample standard deviations turn out to be systematically too small (panel b), especially for small sample sizes.
-# average the sample mean and the sample standard deviation over 10,000 data sets
-# of each size; with one observation, the sample standard deviation is 0
+# average the sample mean and the sample standard deviation over 10,000 data
+# sets of each size; with one observation, the sample standard deviation is 0
 rows = []
 for n in range(1, 11):
     scores = rng.normal(100, 15, size=(10000, n))
-    rows.append({'N': n, 'mean': scores.mean(axis=1).mean(),
-                 'sd': scores.std(axis=1, ddof=min(n - 1, 1)).mean()})
+    rows.append(
+        {
+            "N": n,
+            "mean": scores.mean(axis=1).mean(),
+            "sd": scores.std(axis=1, ddof=min(n - 1, 1)).mean(),
+        }
+    )
 averages = pd.DataFrame(rows)
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
-sns.lineplot(data=averages, x='N', y='mean', marker='o', ax=axes[0])
-sns.lineplot(data=averages, x='N', y='sd', marker='o', ax=axes[1])
-axes[0].axhline(100, color='black', linestyle='dashed')
-axes[1].axhline(15, color='black', linestyle='dashed')
-axes[0].set(title='A: sample means', ylabel='average sample mean', ylim=(0, 120))
-axes[1].set(title='B: sample standard deviations', ylabel='average sample sd', ylim=(0, 17))
+sns.lineplot(data=averages, x="N", y="mean", marker="o", ax=axes[0])
+sns.lineplot(data=averages, x="N", y="sd", marker="o", ax=axes[1])
+axes[0].axhline(100, color="black", linestyle="dashed")
+axes[1].axhline(15, color="black", linestyle="dashed")
+axes[0].set(
+    title="A: sample means", ylabel="average sample mean", ylim=(0, 120)
+)
+axes[1].set(
+    title="B: sample standard deviations",
+    ylabel="average sample sd",
+    ylim=(0, 17),
+)
 
 plt.show()
 ```
@@ -653,7 +724,8 @@ Armed with an understanding of sampling distributions, constructing a confidence
 
 ```{python}
 from scipy.stats import norm
-list(norm.ppf([.025, 0.975]))
+
+list(norm.ppf([0.025, 0.975]))
 ```
 
 Okay, so I lied earlier on. The more correct answer is that there is a 95\% chance that a normally-distributed quantity will fall within 1.96 standard deviations of the true mean. Next, recall that the standard deviation of the sampling distribution is referred to as the standard error, and the standard error of the mean is written as SEM. When we put all these pieces together, we learn that there is a 95\% probability that the sample mean $\bar{X}$ that we have actually observed lies within 1.96 standard errors of the population mean. Mathematically, we write this as:
@@ -677,7 +749,7 @@ $$
 Of course, there's nothing special about the number 1.96: it just happens to be the multiplier you need to use if you want a 95\% confidence interval. If I'd wanted a 70\% confidence interval, I could have used the `norm.ppf` function to calculate the 15th and 85th quantiles:
 
 ```{python}
-list(norm.ppf([.15, .85]))
+list(norm.ppf([0.15, 0.85]))
 ```
 
 and so the formula for $\mbox{CI}_{70}$ would be the same as the formula for $\mbox{CI}_{95}$ except that we'd use 1.04 as our magic number rather than 1.96.
@@ -688,16 +760,18 @@ As usual, I lied. The formula that I've given above for the 95\% confidence inte
 
 ```{python}
 from scipy.stats import t
-N = 10000   # suppose our sample size is 10,000
-list(t.ppf([.025, 0.975], df = N-1))
+
+N = 10000  # suppose our sample size is 10,000
+list(t.ppf([0.025, 0.975], df=N - 1))
 ```
 
 But when $N$ is small, we get a much bigger number when we use the $t$ distribution:
 
 ```{python}
 from scipy.stats import t
-N = 10   # suppose our sample size is 10
-list(t.ppf([.025, 0.975], df = N-1))
+
+N = 10  # suppose our sample size is 10
+list(t.ppf([0.025, 0.975], df=N - 1))
 ```
 
 There's nothing too mysterious about what's happening here. Bigger values mean that the confidence interval is wider, indicating that we're more uncertain about what the true value of $\mu$ actually is. When we use the $t$ distribution instead of the normal distribution, we get bigger numbers, indicating that we have more uncertainty. And why do we have that extra uncertainty? Well, because our estimate of the population standard deviation $\hat\sigma$ might be wrong! If it's wrong, it implies that we're a bit less sure about what our sampling distribution of the mean actually looks like... and this uncertainty ends up getting reflected in a wider confidence interval.  
@@ -724,16 +798,31 @@ studies = []
 for n in [10, 25]:
     scores = rng.normal(100, 15, size=(50, n))
     margin = sem(scores, axis=1) * t.ppf(0.975, n - 1)
-    studies.append(pd.DataFrame({'sample size': n, 'replication': range(50),
-                                 'mean': scores.mean(axis=1), 'margin': margin}))
+    studies.append(
+        pd.DataFrame(
+            {
+                "sample size": n,
+                "replication": range(50),
+                "mean": scores.mean(axis=1),
+                "margin": margin,
+            }
+        )
+    )
 studies = pd.concat(studies)
-studies['captured'] = (studies['mean'] - 100).abs() <= studies['margin']
+studies["captured"] = (studies["mean"] - 100).abs() <= studies["margin"]
 
-grid = sns.FacetGrid(studies, col='sample size', hue='captured', hue_order=[True, False], height=3.2, aspect=1.5)
-grid.map(plt.errorbar, 'replication', 'mean', 'margin', fmt='o', markersize=3)
+grid = sns.FacetGrid(
+    studies,
+    col="sample size",
+    hue="captured",
+    hue_order=[True, False],
+    height=3.2,
+    aspect=1.5,
+)
+grid.map(plt.errorbar, "replication", "mean", "margin", fmt="o", markersize=3)
 grid.refline(y=100)
-grid.set(xticks=[], ylabel='IQ score')
-for ax, title in zip(grid.axes.flat, ['A: 10 people', 'B: 25 people']):
+grid.set(xticks=[], ylabel="IQ score")
+for ax, title in zip(grid.axes.flat, ["A: 10 people", "B: 25 people"]):
     ax.set_title(title)
 
 plt.show()
@@ -763,10 +852,14 @@ contains = dict.fromkeys(["confidence interval", *priors], 0)
 for _ in range(1000):
     sample = rng.normal(100, 15, 10)
     for name, prior in priors.items():
-        result = bp.estimate_mean(sample, prior = prior).to_dict()
-        contains[name] += result['interval_low'] <= 100 <= result['interval_high']
+        result = bp.estimate_mean(sample, prior=prior).to_dict()
+        contains[name] += (
+            result["interval_low"] <= 100 <= result["interval_high"]
+        )
         if prior == "reference":
-            contains["confidence interval"] += result['ci_low'] <= 100 <= result['ci_high']
+            contains["confidence interval"] += (
+                result["ci_low"] <= 100 <= result["ci_high"]
+            )
 
 pd.Series(contains) / 1000
 ```
@@ -776,7 +869,7 @@ Under the flat prior the credible interval and the confidence interval are the s
 With an informative prior the two intervals differ: a normal prior centered on the true mean with a standard deviation of 5 produces credible intervals that contain 100 in 98.3 percent of the samples, while a normal prior with the same standard deviation centered on 115 produces intervals that contain 100 in only 43.0 percent. A credible interval uses the prior, so its frequency of containing the truth over repeated samples depends on whether the prior was right. For the first five of the [20 IQ scores](#sec-posterior-estimate) above, a single small sample, the credible interval under the prior centered on 100 ranges from 91.2 to 106.9, and the confidence interval from 79.3 to 115.5:
 
 ```{python}
-small = bp.estimate_mean(iq[:5], prior = (100, 5), threshold = 100)
+small = bp.estimate_mean(iq[:5], prior=(100, 5), threshold=100)
 small.summary()
 ```
 
@@ -787,19 +880,19 @@ To produce the confidence intervals for the plots of simulated IQ data above, I 
 
 ```{python}
 # Sample data:
-data = range(1,25)
+data = range(1, 25)
 
 # Method 1:
 import numpy as np
-import scipy.stats as st
-ci_1 = t.interval(confidence=0.95, 
-                  df=len(data)-1, 
-                  loc=np.mean(data), 
-                  scale=sem(data))
+
+ci_1 = t.interval(
+    confidence=0.95, df=len(data) - 1, loc=np.mean(data), scale=sem(data)
+)
 
 
 # Method 2:
 import statsmodels.stats.api as sms
+
 ci_2 = sms.DescrStatsW(data).tconfint_mean()
 
 # Compare the methods
@@ -814,6 +907,7 @@ There are many different ways you can draw graphs that show confidence intervals
 
 ```{python}
 import seaborn as sns
+
 tips = sns.load_dataset("tips")
 tips.head()
 ```
@@ -825,7 +919,14 @@ To compare the mean total bill for lunches and dinners for smokers and non-smoke
 #| code-fold: true
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
 sns.pointplot(data=tips, x="time", y="total_bill", hue="smoker", ax=axes[0])
-sns.pointplot(data=tips, x="time", y="total_bill", hue="smoker", errorbar=('ci', 40), ax=axes[1])
+sns.pointplot(
+    data=tips,
+    x="time",
+    y="total_bill",
+    hue="smoker",
+    errorbar=("ci", 40),
+    ax=axes[1],
+)
 axes[0].set_title("95% confidence interval")
 axes[1].set_title("40% confidence interval")
 
@@ -861,7 +962,7 @@ plt.show()
 The size a study needs follows from the precision its estimate must reach. Suppose a city wants a 95% credible interval 10 percentage points wide for the share of its renters who are cost burdened, and expects the share to be near 15 percent. The function `precision_planning()` finds the number of renters to survey:
 
 ```{python}
-bp.precision_planning(target_width = 0.10, expected_rate = 0.15)
+bp.precision_planning(target_width=0.10, expected_rate=0.15)
 ```
 
 Under a flat prior the survey needs about 195 renters, close to the frequentist twin's answer, the sample size at which a 95% confidence interval for a share near 15 percent is 10 points wide: $1.96^2 \times 0.15 \times 0.85 / 0.05^2 \approx 196$. A prior changes that number, according to whether the prior agrees with the expected share and how much information the prior holds:
@@ -870,12 +971,19 @@ Under a flat prior the survey needs about 195 renters, close to the frequentist 
 plans = {
     "flat prior": "uninformed",
     "agrees with 15 percent, worth 20 renters": (3, 17),
-    "agrees with 15 percent, worth 100 renters": bp.priors.from_previous_study(successes = 15, n = 100),
+    "agrees with 15 percent, worth 100 renters": bp.priors.from_previous_study(
+        successes=15, n=100
+    ),
     "centered on 0.5, worth 20 renters": (10, 10),
 }
-pd.Series({name: bp.precision_planning(target_width = 0.10, expected_rate = 0.15,
-                                       prior = prior).required_n
-           for name, prior in plans.items()})
+pd.Series(
+    {
+        name: bp.precision_planning(
+            target_width=0.10, expected_rate=0.15, prior=prior
+        ).required_n
+        for name, prior in plans.items()
+    }
+)
 ```
 
 A prior shortens the survey only when the prior agrees with what the data will show, and then by about the number of renters the prior is worth: about 21 renters for the prior worth 20, and about 100 for the prior from an earlier survey of 100 renters, 15 of them burdened. The prior centered on 0.5 from [the probability chapter](probability.qmd#sec-prior-assumption), also worth 20 renters, lengthens the survey to about 207 renters, because that prior pulls the posterior toward the middle of the range, where a share is hardest to pin down. The saving also depends on the prior being right, as the 43.0 percent coverage of the misplaced prior in [the previous section](#sec-coverage) showed.

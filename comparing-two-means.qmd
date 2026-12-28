@@ -14,6 +14,7 @@ To introduce the idea behind the $z$-test, let's use a simple example. A friend 
 
 ```{python}
 import pandas as pd
+
 df = pd.read_csv("data/zeppo.csv")
 df.head()
 ```
@@ -21,7 +22,7 @@ df.head()
 and calculate the mean:
 
 ```{python}
-df['grades'].mean()
+df["grades"].mean()
 ```
 
 Hm. It *might* be that the psychology students are scoring a bit higher than normal: that sample mean of $\bar{X} = 72.3$ is a fair bit higher than the hypothesised population mean of $\mu = 67.5$, but on the other hand, a sample size of $N = 20$ isn't all that big. Maybe it's pure chance. 
@@ -43,9 +44,9 @@ import scipy.stats as stats
 from matplotlib import pyplot as plt
 
 x = np.linspace(39, 96, 200)
-ax = sns.histplot(df['grades'], stat='density')
-sns.lineplot(x=x, y=stats.norm.pdf(x, 67.5, 9.5), color='black', ax=ax)
-ax.set(xlabel='grade', ylabel='', yticks=[])
+ax = sns.histplot(df["grades"], stat="density")
+sns.lineplot(x=x, y=stats.norm.pdf(x, 67.5, 9.5), color="black", ax=ax)
+ax.set(xlabel="grade", ylabel="", yticks=[])
 
 plt.show()
 ```
@@ -57,7 +58,7 @@ How high is the psychology students' average grade, and how probable is it that 
 ```{python}
 import bayesplain as bp
 
-grades = bp.estimate_mean(df['grades'], threshold = 67.5)
+grades = bp.estimate_mean(df["grades"], threshold=67.5)
 grades.summary()
 ```
 
@@ -99,17 +100,25 @@ def plot_hypotheses(panels):
     x = np.linspace(-4, 6, 400)
     for ax, (hypothesis, populations) in zip(axes, panels.items()):
         for label, mean, sd in populations:
-            sns.lineplot(x=x, y=stats.norm.pdf(x, mean, sd), color='black', ax=ax)
-            ax.text(mean, stats.norm.pdf(0, 0, sd) + 0.01, label, ha='center')
+            sns.lineplot(
+                x=x, y=stats.norm.pdf(x, mean, sd), color="black", ax=ax
+            )
+            ax.text(mean, stats.norm.pdf(0, 0, sd) + 0.01, label, ha="center")
         ax.set(title=hypothesis, xticks=[], yticks=[], ylim=(0, 0.47))
     return axes
 
-axes = plot_hypotheses({
-    'null hypothesis': [(r'$\mu = \mu_0,\ \sigma = \sigma_0$', 0, 1)],
-    'alternative hypothesis': [(r'$\mu \neq \mu_0,\ \sigma = \sigma_0$', 2, 1)]})
+
+axes = plot_hypotheses(
+    {
+        "null hypothesis": [(r"$\mu = \mu_0,\ \sigma = \sigma_0$", 0, 1)],
+        "alternative hypothesis": [
+            (r"$\mu \neq \mu_0,\ \sigma = \sigma_0$", 2, 1)
+        ],
+    }
+)
 for ax in axes:
-    ax.axvline(0, ymax=0.85, color='gray', linestyle='--')
-    ax.set_xticks([0], [r'$\mu_0$'])
+    ax.axvline(0, ymax=0.85, color="gray", linestyle="--")
+    ax.set_xticks([0], [r"$\mu_0$"])
 
 plt.show()
 ```
@@ -170,12 +179,14 @@ $$
 #|   Rejection regions for the two-sided z-test (left) and the one-sided z-test (right).
 x = np.linspace(-3.5, 3.5, 500)
 fig, axes = plt.subplots(1, 2, figsize=(10, 3), sharey=True)
-for ax, title, critical in zip(axes, ['two-sided test', 'one-sided test'], [[-1.96, 1.96], [1.64]]):
-    sns.lineplot(x=x, y=stats.norm.pdf(x), color='black', ax=ax)
+for ax, title, critical in zip(
+    axes, ["two-sided test", "one-sided test"], [[-1.96, 1.96], [1.64]]
+):
+    sns.lineplot(x=x, y=stats.norm.pdf(x), color="black", ax=ax)
     for value in critical:
         tail = x[x < value] if value < 0 else x[x > value]
-        ax.fill_between(tail, stats.norm.pdf(tail), color='C0', alpha=0.6)
-    ax.set(title=title, xlabel='value of $z$', xticks=critical, yticks=[])
+        ax.fill_between(tail, stats.norm.pdf(tail), color="C0", alpha=0.6)
+    ax.set(title=title, xlabel="value of $z$", xticks=critical, yticks=[])
 
 plt.show()
 ```
@@ -197,7 +208,7 @@ which in turn meant that researchers could calculate their $z$-statistic by hand
 Now, as I mentioned earlier, the $z$-test is almost never used in practice. However, the test is so incredibly simple that it's really easy to do one manually. Let's go back to the data from Dr Zeppo's class. Having loaded the `grades` data, the first thing I need to do is calculate the sample mean:
 
 ```{python}
-sample_mean = df['grades'].mean()
+sample_mean = df["grades"].mean()
 sample_mean
 ```
 
@@ -211,7 +222,7 @@ mu_null = 67.5
 Let's also create a variable for the sample size. We could count up the number of observations ourselves, and type `N = 20` at the command prompt, but counting is tedious and repetitive. Let's get Python to do the tedious repetitive bit by using the `len()` function, which tells us how many elements there are in a vector:
 
 ```{python}
-N = len(df['grades'])
+N = len(df["grades"])
 N
 ```
 
@@ -219,6 +230,7 @@ Next, let's calculate the (true) standard error of the mean:
 
 ```{python}
 import math
+
 sem_true = sd_true / math.sqrt(N)
 sem_true
 ```
@@ -238,6 +250,7 @@ However, what if you want an exact $p$-value? Well, back in the day, the tables 
 
 ```{python}
 from statistics import NormalDist
+
 lower_area = NormalDist().cdf(-z_score)
 lower_area
 ```
@@ -270,7 +283,7 @@ In view of the stupidity of assuming that $\sigma$ is known, let's see if we can
 After some thought, I decided that it might not be safe to assume that the psychology student grades necessarily have the same standard deviation as the other students in Dr Zeppo's class. After all, if I'm entertaining the hypothesis that they don't have the same mean, then why should I believe that they absolutely have the same standard deviation? In view of this, I should really stop assuming that I know the true value of $\sigma$. This violates the assumptions of my $z$-test, so in one sense I'm back to square one. However, it's not like I'm completely bereft of options. After all, I've still got my raw data, and those raw data give me an *estimate* of the population standard deviation:
 
 ```{python}
-df['grades'].std()
+df["grades"].std()
 ```
 
 In other words, while I can't say that I know that $\sigma = 9.5$, I *can* say that $\hat\sigma = 9.52$. 
@@ -283,12 +296,15 @@ Okay, cool. The obvious thing that you might think to do is run a $z$-test, but 
 #| code-fold: true
 #| fig-cap: |
 #|   Graphical illustration of the null and alternative hypotheses assumed by the (two sided) one sample $t$-test. Note the similarity to the $z$-test. The null hypothesis is that the population mean $\mu$ is equal to some specified value $\mu_0$, and the alternative hypothesis is that it is not. Like the $z$-test, we assume that the data are normally distributed; but we do not assume that the population standard deviation $\sigma$ is known in advance.
-axes = plot_hypotheses({
-    'null hypothesis': [(r'$\mu = \mu_0,\ \sigma = \,?$', 0, 1)],
-    'alternative hypothesis': [(r'$\mu \neq \mu_0,\ \sigma = \,?$', 2, 1)]})
+axes = plot_hypotheses(
+    {
+        "null hypothesis": [(r"$\mu = \mu_0,\ \sigma = \,?$", 0, 1)],
+        "alternative hypothesis": [(r"$\mu \neq \mu_0,\ \sigma = \,?$", 2, 1)],
+    }
+)
 for ax in axes:
-    ax.axvline(0, ymax=0.85, color='gray', linestyle='--')
-    ax.set_xticks([0], [r'$\mu_0$'])
+    ax.axvline(0, ymax=0.85, color="gray", linestyle="--")
+    ax.set_xticks([0], [r"$\mu_0$"])
 
 plt.show()
 ```
@@ -312,9 +328,13 @@ The only thing that has changed in the equation is that instead of using the kno
 x = np.linspace(-4, 4, 200)
 fig, axes = plt.subplots(1, 2, figsize=(10, 3), sharey=True)
 for ax, degrees in zip(axes, [2, 10]):
-    curves = pd.DataFrame({'$t$': stats.t.pdf(x, degrees), 'normal': stats.norm.pdf(x)}, index=x)
-    sns.lineplot(data=curves, palette=['black', 'gray'], legend=(degrees == 10), ax=ax)
-    ax.set(title=f'$df = {degrees}$', yticks=[])
+    curves = pd.DataFrame(
+        {"$t$": stats.t.pdf(x, degrees), "normal": stats.norm.pdf(x)}, index=x
+    )
+    sns.lineplot(
+        data=curves, palette=["black", "gray"], legend=(degrees == 10), ax=ax
+    )
+    ax.set(title=f"$df = {degrees}$", yticks=[])
 
 plt.show()
 ```
@@ -329,7 +349,8 @@ To run a one-sample $t$-test with `scipy`, use the `ttest_1samp` method. It's pr
 
 ```{python}
 from scipy.stats import ttest_1samp
-t, p = ttest_1samp(a = df['grades'], popmean = 67.5)
+
+t, p = ttest_1samp(a=df["grades"], popmean=67.5)
 t, p
 ```
 
@@ -344,10 +365,10 @@ As you will have already noticed, `ttest_1samp()` does not give us all the infor
 First, off: degrees of freedom. In this case, that is not so difficult, because the degrees of freedom for a one-sample t-test is just $N-1$, so we can easily find that ourselves. We also already know how to find the sample mean of our data:
 
 ```{python}
-N = len(df['grades'])
-degfree = N-1
-sample_mean = df['grades'].mean()
-pd.Series({'sample mean': sample_mean, 'degrees of freedom': degfree})
+N = len(df["grades"])
+degfree = N - 1
+sample_mean = df["grades"].mean()
+pd.Series({"sample mean": sample_mean, "degrees of freedom": degfree})
 ```
 
 Now at least we have the bare minimum of what is necessary to report our results. Still, it would be sweet if we could get those confidence intervals as well. `scipy` actually has all the tools we need, and why these are not just built into the `ttest_1samp()` method is beyond me. To find the confidence interval, we need to:
@@ -363,11 +384,13 @@ We discussed confidence intervals [earlier](estimation.qmd#sec-ci), and now is n
 from scipy import stats
 
 confidence_level = 0.95
-degrees_freedom = len(df['grades'])-1
-sample_mean = df['grades'].mean()
-sample_standard_error = df['grades'].sem()
+degrees_freedom = len(df["grades"]) - 1
+sample_mean = df["grades"].mean()
+sample_standard_error = df["grades"].sem()
 
-confidence_interval = stats.t.interval(confidence_level, degrees_freedom, sample_mean, sample_standard_error)
+confidence_interval = stats.t.interval(
+    confidence_level, degrees_freedom, sample_mean, sample_standard_error
+)
 confidence_interval
 ```
 
@@ -389,7 +412,8 @@ np.seterr(all="ignore")
 
 ```{python}
 from pingouin import ttest
-ttest(df['grades'], 67.5).round(2)
+
+ttest(df["grades"], 67.5).round(2)
 ```
 
 Well. That was easy! All we need to do is feed the `ttest()` function from `pingouin` with the data and the population mean under the null hypothesis, and `pingouin` does the rest. We get a nice table with the $t$-value, the degrees of freedom, the $p$-value, 95% confidence interval, effect size (Cohen's $d$), and a power estimate. BF10 refers to the "bayes factor", which we met in the section on [Bayes factors](hypothesis-testing.qmd#sec-bayes-factors).
@@ -424,14 +448,22 @@ As we can see, there's a single data frame with two variables, `grade` and `tuto
 
 ```{python}
 harpo_summary = pd.DataFrame(
-    {'students': ['Anastasia\'s students','Bernadette\'s students'],
-     'mean': [df.loc[df['tutor'] == 'Anastasia']['grade'].mean().round(2), 
-             df.loc[df['tutor'] == 'Bernadette']['grade'].mean().round(2)],
-     'std dev': [df.loc[df['tutor'] == 'Anastasia']['grade'].std(), 
-                df.loc[df['tutor'] == 'Bernadette']['grade'].std()],
-     'N': [len(df.loc[df['tutor'] == 'Anastasia']),
-           len(df.loc[df['tutor'] == 'Bernadette'])]
-    })
+    {
+        "students": ["Anastasia's students", "Bernadette's students"],
+        "mean": [
+            df.loc[df["tutor"] == "Anastasia"]["grade"].mean().round(2),
+            df.loc[df["tutor"] == "Bernadette"]["grade"].mean().round(2),
+        ],
+        "std dev": [
+            df.loc[df["tutor"] == "Anastasia"]["grade"].std(),
+            df.loc[df["tutor"] == "Bernadette"]["grade"].std(),
+        ],
+        "N": [
+            len(df.loc[df["tutor"] == "Anastasia"]),
+            len(df.loc[df["tutor"] == "Bernadette"]),
+        ],
+    }
+)
 harpo_summary
 ```
 
@@ -443,8 +475,10 @@ To give you a more detailed sense of what's going on here, I've plotted histogra
 #| code-fold: true
 #| fig-cap: |
 #|   Histogram showing the overall distribution of grades for students in Anastasia and Bernadette's classes
-grid = sns.displot(data=df, x='grade', col='tutor', binwidth=5, height=3, aspect=1.4)
-grid.set_titles('{col_name}')
+grid = sns.displot(
+    data=df, x="grade", col="tutor", binwidth=5, height=3, aspect=1.4
+)
+grid.set_titles("{col_name}")
 
 plt.show()
 ```
@@ -457,7 +491,7 @@ plt.show()
 #| code-fold: true
 #| fig-cap: |
 #|   Plot showing the mean grade for the students in Anastasia's and Bernadette's tutorials. Error bars depict 95% confidence intervals around the mean. On the basis of visual inspection, it does look like there's a real difference between the groups, though it's hard to say for sure.
-sns.pointplot(data=df, x='tutor', y='grade', linestyle='none', capsize=0.1)
+sns.pointplot(data=df, x="tutor", y="grade", linestyle="none", capsize=0.1)
 
 plt.show()
 ```
@@ -469,13 +503,13 @@ How much lower, if at all, are the grades of Bernadette's students than the grad
 ```{python}
 import bayesplain as bp
 
-bp.compare_means('grade', by = 'tutor', data = df).summary()
+bp.compare_means("grade", by="tutor", data=df).summary()
 ```
 
-Bernadette's students average 5.5 points lower, with a 95% credible interval from 11.3 points lower to 0.1 points higher, and the probability that Anastasia's students average higher is 0.97. By default `compare_means()` lets the two groups have different standard deviations, the assumption of the [Welch test](#sec-welchttest), so the Welch test is the frequentist twin in the summary's last row, with a *p*-value of 0.054. With `equal_var = True` the function assumes a common standard deviation, the assumption of the Student test:
+Bernadette's students average 5.5 points lower, with a 95% credible interval from 11.3 points lower to 0.1 points higher, and the probability that Anastasia's students average higher is 0.97. By default `compare_means()` lets the two groups have different standard deviations, the assumption of the [Welch test](#sec-welchttest), so the Welch test is the frequentist twin in the summary's last row, with a *p*-value of 0.054. With `equal_var=True` the function assumes a common standard deviation, the assumption of the Student test:
 
 ```{python}
-bp.compare_means('grade', by = 'tutor', data = df, equal_var = True).summary()
+bp.compare_means("grade", by="tutor", data=df, equal_var=True).summary()
 ```
 
 Assuming a common standard deviation barely changes either analysis: the interval's upper end moves from 0.1 points above zero to 0.2 points below zero, and the probability that Anastasia's students average higher from 0.97 to 0.98, while the *p*-value moves from 0.054 to 0.043. A verdict drawn at a conventional line, zero for the interval and 0.05 for the *p*-value, reverses on this small change, from "not significant" to "significant". The Student test described next is the frequentist twin of this second analysis.
@@ -499,9 +533,12 @@ $$
 #| code-fold: true
 #| fig-cap: |
 #|   Graphical illustration of the null and alternative hypotheses assumed by the Student $t$-test. The null hypothesis assumes that both groups have the same mean $\mu$, whereas the alternative assumes that they have different means $\mu_1$ and $\mu_2$. Notice that it is assumed that the population distributions are normal, and that, although the alternative hypothesis allows the group to have different means, it assumes they have the same standard deviation
-plot_hypotheses({
-    'null hypothesis': [(r'$\mu$', 0, 1)],
-    'alternative hypothesis': [(r'$\mu_1$', 0, 1), (r'$\mu_2$', 2, 1)]})
+plot_hypotheses(
+    {
+        "null hypothesis": [(r"$\mu$", 0, 1)],
+        "alternative hypothesis": [(r"$\mu_1$", 0, 1), (r"$\mu_2$", 2, 1)],
+    }
+)
 
 plt.show()
 ```
@@ -593,8 +630,11 @@ So let's give it a try. An important point here, and one that can cause a lot of
 
 ```{python}
 Harpo_wide = pd.DataFrame(
-                {'Anastasia': df.loc[df['tutor'] == 'Anastasia']['grade'],
-                 'Bernadette': df.loc[df['tutor'] == 'Bernadette']['grade']})
+    {
+        "Anastasia": df.loc[df["tutor"] == "Anastasia"]["grade"],
+        "Bernadette": df.loc[df["tutor"] == "Bernadette"]["grade"],
+    }
+)
 
 Harpo_wide.head()
 ```
@@ -604,10 +644,10 @@ Now, you will have noticed right away that this new dataframe has a bunch of thi
 ```{python}
 from pingouin import ttest
 
-ttest(Harpo_wide['Anastasia'], Harpo_wide['Bernadette'], correction = False)
+ttest(Harpo_wide["Anastasia"], Harpo_wide["Bernadette"], correction=False)
 ```
 
-You probably noticed that in addition to telling `ttest()` which means I wanted to compare, I also added the argument `correction = False` to the command. This wasn't strictly necessary in this case, because by default this argument is set to `True`. By saying `correction = False`, what we're really doing is telling Python to use the *Student* independent samples $t$-test, and not the *Welch* independent samples $t$-test. More on this later, when we get to [Welch](#sec-welchttest). For now, let's just get the descriptive statistics for Anastasia and Bernadette's students so we can report our results:
+You probably noticed that in addition to telling `ttest()` which means I wanted to compare, I also added the argument `correction=False` to the command. This wasn't strictly necessary in this case, because by default this argument is set to `True`. By saying `correction=False`, what we're really doing is telling Python to use the *Student* independent samples $t$-test, and not the *Welch* independent samples $t$-test. More on this later, when we get to [Welch](#sec-welchttest). For now, let's just get the descriptive statistics for Anastasia and Bernadette's students so we can report our results:
 
 ```{python}
 Harpo_wide.describe()
@@ -683,21 +723,24 @@ $$
 #| code-fold: true
 #| fig-cap: |
 #|   Graphical illustration of the null and alternative hypotheses assumed by the Welch $t$-test. Like the Student test we assume that both samples are drawn from a normal population; but the alternative hypothesis no longer requires the two populations to have equal variance.
-plot_hypotheses({
-    'null hypothesis': [(r'$\mu$', 0, 1), ('', 0, 1.45)],
-    'alternative hypothesis': [(r'$\mu_1$', 0, 1), (r'$\mu_2$', 2, 1.45)]})
+plot_hypotheses(
+    {
+        "null hypothesis": [(r"$\mu$", 0, 1), ("", 0, 1.45)],
+        "alternative hypothesis": [(r"$\mu_1$", 0, 1), (r"$\mu_2$", 2, 1.45)],
+    }
+)
 
 plt.show()
 ```
 
 ### Doing the test in Python
 
-To run a Welch test in Python is pretty easy. All you have to do is not bother telling Python to assume equal variances. That is, the command is exactly the same as for the Student test, but where `correction = True`. In fact, in this case, you could just leave the `correction` argument off entirely, because Anastasia and Bernadette had different numbers of students, and in cases where the $t$-test is comparing two unequal-sized samples, `pingouin` assumes unequal variance and does a Welch test by default, which is why we had to force it to do a Student test above by setting `correction` to `False`.
+To run a Welch test in Python is pretty easy. All you have to do is not bother telling Python to assume equal variances. That is, the command is exactly the same as for the Student test, but where `correction=True`. In fact, in this case, you could just leave the `correction` argument off entirely, because Anastasia and Bernadette had different numbers of students, and in cases where the $t$-test is comparing two unequal-sized samples, `pingouin` assumes unequal variance and does a Welch test by default, which is why we had to force it to do a Student test above by setting `correction` to `False`.
 
 ```{python}
 from pingouin import ttest
 
-ttest(Harpo_wide['Anastasia'], Harpo_wide['Bernadette'], correction = True)
+ttest(Harpo_wide["Anastasia"], Harpo_wide["Bernadette"], correction=True)
 ```
 
 Not too difficult, right? Not surprisingly, the output has exactly the same format as it did last time too: a test statistic $t$, and a $p$-value. So that's all pretty easy. 
@@ -719,6 +762,7 @@ The data set that we'll use this time comes from Dr Chico's class.[^note11] In h
 
 ```{python}
 import pandas as pd
+
 df = pd.read_csv("data/chico.csv")
 ```
 
@@ -742,15 +786,20 @@ we see that this impression seems to be supported. Across all 20 students[^note1
 #| code-fold: true
 #| fig-cap: |
 #|   Mean grade for test 1 and test 2, with associated 95% confidence intervals (panel a). Scatterplot showing the individual grades for test 1 and test 2 (panel b). Histogram showing the improvement made by each student in Dr Chico’s class (panel c). In panel c, notice that almost the entire distribution is above zero: the vast majority of students did improve their performance from the first test to the second one
-fig, axes = plt.subplots(1, 3, figsize=(10, 3.5), layout='constrained')
-sns.pointplot(data=df[['grade_test1', 'grade_test2']], linestyle='none', capsize=0.1, ax=axes[0])
-sns.scatterplot(data=df, x='grade_test1', y='grade_test2', ax=axes[1])
-sns.histplot(df['grade_test2'] - df['grade_test1'], binwidth=0.5, ax=axes[2])
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.5), layout="constrained")
+sns.pointplot(
+    data=df[["grade_test1", "grade_test2"]],
+    linestyle="none",
+    capsize=0.1,
+    ax=axes[0],
+)
+sns.scatterplot(data=df, x="grade_test1", y="grade_test2", ax=axes[1])
+sns.histplot(df["grade_test2"] - df["grade_test1"], binwidth=0.5, ax=axes[2])
 
-axes[0].set(title='A', ylabel='mean grade')
-axes[1].set(title='B')
-axes[1].axline((55, 55), slope=1, color='gray', linestyle='--')
-axes[2].set(title='C', xlabel='improvement')
+axes[0].set(title="A", ylabel="mean grade")
+axes[1].set(title="B")
+axes[1].axline((55, 55), slope=1, color="gray", linestyle="--")
+axes[2].set(title="C", xlabel="improvement")
 
 plt.show()
 ```
@@ -762,10 +811,10 @@ Nevertheless, this impression is wrong. To see why, take a look at the scatterpl
 In this plot, each dot corresponds to the two grades for a given student: if their grade for test 1 ($x$ co-ordinate) equals their grade for test 2 ($y$ co-ordinate), then the dot falls on the line. Points falling above the line are the students that performed better on the second test. Critically, almost all of the data points fall above the diagonal line: almost all of the students *do* seem to have improved their grade, if only by a small amount. This suggests that we should be looking at the *improvement* made by each student from one test to the next, and treating that as our raw data. To do this, we'll need to create a new variable for the `improvement` that each student makes, and add it to the data frame containing the `chico.csv` data. The easiest way to do this is as follows:
 
 ```{python}
-df['improvement'] = df['grade_test2']-df['grade_test1']
+df["improvement"] = df["grade_test2"] - df["grade_test1"]
 ```
 
-Notice that I assigned the output to a variable called `df['improvement]`. That has the effect of creating a new column called `improvement` inside the `chico` data frame. Now that we've created and stored this `improvement` variable, we can draw a histogram showing the distribution of these improvement scores, shown in @fig-pairedta panel C. 
+Notice that I assigned the output to a variable called `df["improvement"]`. That has the effect of creating a new column called `improvement` inside the `chico` data frame. Now that we've created and stored this `improvement` variable, we can draw a histogram showing the distribution of these improvement scores, shown in @fig-pairedta panel C. 
 
 
 When we look at histogram, it's very clear that there *is* a real improvement here. The vast majority of the students scored higher on the test 2 than on test 1, reflected in the fact that almost the entire histogram is above zero. In fact, if we use `scipy.stats.t.interval()` to compute a confidence interval for the population mean of this new variable,
@@ -774,29 +823,36 @@ When we look at histogram, it's very clear that there *is* a real improvement he
 import numpy as np
 from scipy import stats
 
-data = df['improvement']
+data = df["improvement"]
 
-stats.t.interval(confidence=0.95, df=len(data)-1, loc=np.mean(data), scale=stats.sem(data))
+stats.t.interval(
+    confidence=0.95, df=len(data) - 1, loc=np.mean(data), scale=stats.sem(data)
+)
 ```
 
 we see that its 95\% confidence interval extends from 0.95\% to 1.86\%. So you can see, qualitatively, what's going on: there is a real "within student" improvement (everyone improves by about 1\%), but it is very small when set against the quite large "between student" differences (student grades vary by about 20\% or so).
 
 ### The posterior for an improvement {#sec-paired-means-posterior}
 
-How much did the students improve on average? With `paired = True`, `compare_means()` analyzes each student's two grades together:
+How much did the students improve on average? With `paired=True`, `compare_means()` analyzes each student's two grades together:
 
 ```{python}
 import bayesplain as bp
 
-bp.compare_means(df['grade_test1'], df['grade_test2'], paired = True,
-                 labels = ['test 1', 'test 2']).summary()
+bp.compare_means(
+    df["grade_test1"],
+    df["grade_test2"],
+    paired=True,
+    labels=["test 1", "test 2"],
+).summary()
 ```
 
 The average improvement is 1.4 points, with a 95% credible interval from 0.95 to 1.86 points that matches the confidence interval above; only the posterior, though, assigns the population-wide average improvement a 95% probability of lying in that range. The probability that the average improvement is positive exceeds 0.999. Ignoring the pairing discards most of that information:
 
 ```{python}
-bp.compare_means(df['grade_test1'], df['grade_test2'],
-                 labels = ['test 1', 'test 2']).summary()
+bp.compare_means(
+    df["grade_test1"], df["grade_test2"], labels=["test 1", "test 2"]
+).summary()
 ```
 
 Treated as two independent groups, the same grades give an interval from 2.8 points lower to 5.7 points higher, and a probability of only 0.745 that the second test's average is higher. Pairing removes the large differences between students, which both of a student's grades share, and leaves the small, consistent improvement. The paired-samples $t$-test described next is the frequentist twin of the first analysis.
@@ -841,7 +897,7 @@ How do you do a paired samples $t$-test in Python? One possibility is to follow 
 ```{python}
 from pingouin import ttest
 
-ttest(df['improvement'], 0)
+ttest(df["improvement"], 0)
 ```
 
 However, suppose you're lazy and you don't want to go to all the effort of creating a new variable. Or perhaps you just want to keep the difference between one-sample and paired-samples tests clear in your head. In that case, you can do:
@@ -849,7 +905,7 @@ However, suppose you're lazy and you don't want to go to all the effort of creat
 ```{python}
 from pingouin import ttest
 
-ttest(df['grade_test2'], df['grade_test1'], paired=True)
+ttest(df["grade_test2"], df["grade_test1"], paired=True)
 ```
 
 Either way, you'll get the same $t$-value, and the same $p$-value, which is strangely comforting, actually.  Not only that, but the result confirms our intuition. There’s an average improvement of 1.4% from test 1 to test 2, and this is significantly different from 0 ($t$(19) = 6.48, $p$ < .001). In fact, $p$ is quite a bit less than one, since the $p$-value has been given in scientific notation. The exact $p$-value is $3.32 \times 10^{-6}$, that is, $p$ = 0.0000033.
@@ -858,7 +914,7 @@ Either way, you'll get the same $t$-value, and the same $p$-value, which is stra
 
 A posterior needs no one-sided version, because the probability that an average lies above a value, or that one average exceeds another, is part of every summary: 0.98 that the psychology students average above 67.5, 0.97 that Anastasia's students average higher, and above 0.999 that Dr Chico's students improved on average. Under the flat prior these analyses use, each probability is one minus the matching one-sided *p*-value; Dr Zeppo's one-sided test below gives 0.018, which is 1 − 0.982. A one-sided test is the frequentist way of asking about one direction.
 
-When introducing the theory of null hypothesis tests, I mentioned that there are some situations [when it's appropriate to specify a *one-sided* test](hypothesis-testing.qmd#sec-one-two-sided). So far, all of the $t$-tests have been two-sided tests. For instance, when we specified a one sample $t$-test for the grades in Dr Zeppo's class, the null hypothesis was that the true mean was 67.5\%. The alternative hypothesis was that the true mean was greater than *or* less than 67.5\%. Suppose we were only interested in finding out if the true mean is greater than 67.5\%, and have no interest whatsoever in testing to find out if the true mean is lower than 67.5\%. If so, our null hypothesis would be that the true mean is 67.5\% or less, and the alternative hypothesis would be that the true mean is greater than 67.5\%. The `ttest()` function lets you do this, by specifying the `alternative` argument. If you set `alternative = 'greater'`, it means that you're testing to see if the true mean is larger than `mu`. If you set `alternative = 'less'`, then you're testing to see if the true mean is smaller than `mu`. To see how it would work for Dr Zeppo's class, let's compare the results of the two-sided test we did before with the results of a one-sided test, where the alternative hypothesis is set to "greater":
+When introducing the theory of null hypothesis tests, I mentioned that there are some situations [when it's appropriate to specify a *one-sided* test](hypothesis-testing.qmd#sec-one-two-sided). So far, all of the $t$-tests have been two-sided tests. For instance, when we specified a one sample $t$-test for the grades in Dr Zeppo's class, the null hypothesis was that the true mean was 67.5\%. The alternative hypothesis was that the true mean was greater than *or* less than 67.5\%. Suppose we were only interested in finding out if the true mean is greater than 67.5\%, and have no interest whatsoever in testing to find out if the true mean is lower than 67.5\%. If so, our null hypothesis would be that the true mean is 67.5\% or less, and the alternative hypothesis would be that the true mean is greater than 67.5\%. The `ttest()` function lets you do this, by specifying the `alternative` argument. If you set `alternative="greater"`, it means that you're testing to see if the true mean is larger than `mu`. If you set `alternative="less"`, then you're testing to see if the true mean is smaller than `mu`. To see how it would work for Dr Zeppo's class, let's compare the results of the two-sided test we did before with the results of a one-sided test, where the alternative hypothesis is set to "greater":
 
 ```{python}
 from pingouin import ttest
@@ -866,12 +922,12 @@ from pingouin import ttest
 df = pd.read_csv("data/zeppo.csv")
 
 # two-sided test
-ttest(df['grades'], 67.5, alternative = 'two-sided')
+ttest(df["grades"], 67.5, alternative="two-sided")
 ```
 
 ```{python}
 # one-sided test
-ttest(df['grades'], 67.5, alternative = 'greater')
+ttest(df["grades"], 67.5, alternative="greater")
 ```
 
 The $t$-statistics are exactly the same, which makes sense, if you think about it, because the calculation of the $t$ is based on the mean and standard deviation, and these do not change. The $p$-value, on the other hand, is lower for the one-sided test. The only thing that changes between the two tests is the _expectation_ that we bring to data. The way that the $p$-value is calculated depends on those expectations, and they are the reason for choosing one test over the other. It should go without saying, but maybe is worth saying anyway, that our reasons for choosing one test over the other should be theoretical, and not based on which test is more likely to give us the $p$-value we want!
@@ -883,16 +939,24 @@ So that's how to do a one-sided one sample $t$-test. However, all versions of th
 df = pd.read_csv("data/harpo.csv")
 
 # create two new variables for the grades from each tutor's students
-Anastasia = df.loc[df['tutor'] == 'Anastasia', 'grade']
-Bernadette = df.loc[df['tutor'] == 'Bernadette', 'grade']
+Anastasia = df.loc[df["tutor"] == "Anastasia", "grade"]
+Bernadette = df.loc[df["tutor"] == "Bernadette", "grade"]
 
 # run an independent samples t-test
 from scipy import stats
 
-tests = {'two-sided': stats.ttest_ind(Anastasia, Bernadette, equal_var = True),
-         'one-sided, Anastasia first': stats.ttest_ind(Anastasia, Bernadette, equal_var = True, alternative = 'greater'),
-         'one-sided, Bernadette first': stats.ttest_ind(Bernadette, Anastasia, equal_var = True, alternative = 'greater')}
-pd.DataFrame({name: {'t': r.statistic, 'p': r.pvalue} for name, r in tests.items()}).T
+tests = {
+    "two-sided": stats.ttest_ind(Anastasia, Bernadette, equal_var=True),
+    "one-sided, Anastasia first": stats.ttest_ind(
+        Anastasia, Bernadette, equal_var=True, alternative="greater"
+    ),
+    "one-sided, Bernadette first": stats.ttest_ind(
+        Bernadette, Anastasia, equal_var=True, alternative="greater"
+    ),
+}
+pd.DataFrame(
+    {name: {"t": r.statistic, "p": r.pvalue} for name, r in tests.items()}
+).T
 ```
 
 What about the paired samples $t$-test? Suppose we wanted to test the hypothesis that grades go *up* from test 1 to test 2 in Dr. Chico's class, and are not prepared to consider the idea that the grades go down. Again, we can use the `alternative` argument to specify the one-sided test, and it works the same way it does for the independent samples $t$-test. Since we are comparing test 1 to test 2 by subtracting one from the other, it makes a difference whether we subtract test 1 from test 2, or test 2 from test 1. So, to test the hypothesis that grades for test 2 are higher than for test 1, we will need to enter the grades from test 2 first; otherwise we are testing the opposite hypothesis:
@@ -903,9 +967,17 @@ from scipy.stats import ttest_rel
 
 df = pd.read_csv("data/chico.csv")
 
-tests = {'test 2 - test 1': ttest_rel(df['grade_test2'], df['grade_test1'], alternative = 'greater'),
-         'test 1 - test 2': ttest_rel(df['grade_test1'], df['grade_test2'], alternative = 'greater')}
-pd.DataFrame({name: {'t': r.statistic, 'p': r.pvalue} for name, r in tests.items()}).T
+tests = {
+    "test 2 - test 1": ttest_rel(
+        df["grade_test2"], df["grade_test1"], alternative="greater"
+    ),
+    "test 1 - test 2": ttest_rel(
+        df["grade_test1"], df["grade_test2"], alternative="greater"
+    ),
+}
+pd.DataFrame(
+    {name: {"t": r.statistic, "p": r.pvalue} for name, r in tests.items()}
+).T
 ```
 
 ## Effect size {#sec-cohensd}
@@ -937,22 +1009,24 @@ Every result of `estimate_mean()` and `compare_means()` has an `.effect_size()` 
 ```{python}
 import bayesplain as bp
 
-harpo = pd.read_csv('data/harpo.csv')
-bp.compare_means('grade', by = 'tutor', data = harpo).effect_size()
+harpo = pd.read_csv("data/harpo.csv")
+bp.compare_means("grade", by="tutor", data=harpo).effect_size()
 ```
 
 For Dr Harpo's tutors, $d$ is $-0.70$: Bernadette's average minus Anastasia's, divided by the square root of the two groups' average variance, the version computed below for the Welch test, where it is positive because Anastasia's average comes first. That value lies between Cohen's bars for a medium and a large effect, but the 95% credible interval extends from $-1.43$ to $0.02$, from far past the large bar to almost zero. Reported alone, $-0.70$ would suggest a solid effect; with 33 students the interval leaves its size open. The paired grades from Dr Chico's class give a standardized improvement, $d_z$, of 1.43, with an interval from 0.79 to 2.06:
 
 ```{python}
-chico = pd.read_csv('data/chico.csv')
-bp.compare_means(chico['grade_test1'], chico['grade_test2'], paired = True).effect_size()
+chico = pd.read_csv("data/chico.csv")
+bp.compare_means(
+    chico["grade_test1"], chico["grade_test2"], paired=True
+).effect_size()
 ```
 
 $d_z$ divides the average improvement by the standard deviation of the improvements, about 1 point, rather than by the standard deviation of the grades, about 6.5 points, so an improvement that is small on the scale of the grades is large on the scale of the improvements. Dr Zeppo's psychology students average 0.50 standard deviations above 67.5, with an interval from 0.03 to 0.96:
 
 ```{python}
-zeppo = pd.read_csv('data/zeppo.csv')
-bp.estimate_mean(zeppo['grades'], threshold = 67.5).effect_size()
+zeppo = pd.read_csv("data/zeppo.csv")
+bp.estimate_mean(zeppo["grades"], threshold=67.5).effect_size()
 ```
 
 The formulas that follow compute the single value of $d$ for each kind of test.
@@ -967,12 +1041,11 @@ $$
 
 ```{python}
 import pandas as pd
-import statistics
 
 # load Zeppo data
 df = pd.read_csv("data/zeppo.csv")
 
-d = (df['grades'].mean() - 67.5) / df['grades'].std()
+d = (df["grades"].mean() - 67.5) / df["grades"].std()
 d
 ```
 
@@ -1005,26 +1078,26 @@ from numpy import sqrt, mean, std
 df = pd.read_csv("data/harpo.csv")
 
 # create two new variables for the grades from each tutor's students
-tutor1 = pd.DataFrame(df.loc[df['tutor'] == 'Anastasia']['grade'])
-tutor2 = pd.DataFrame(df.loc[df['tutor'] == 'Bernadette']['grade'])
+tutor1 = pd.DataFrame(df.loc[df["tutor"] == "Anastasia"]["grade"])
+tutor2 = pd.DataFrame(df.loc[df["tutor"] == "Bernadette"]["grade"])
 
 # find number of student grades for each tutor
 n1 = len(tutor1)
 n2 = len(tutor2)
 
 # find mean student grade for each tutor
-u1 = tutor1['grade'].mean()
-u2 = tutor2['grade'].mean()
+u1 = tutor1["grade"].mean()
+u2 = tutor2["grade"].mean()
 
 # find variance in students' grades for each tutor
-v1 = tutor1['grade'].var()
-v2 = tutor2['grade'].var()
+v1 = tutor1["grade"].var()
+v2 = tutor2["grade"].var()
 
 
-# find pooled standard deviation (square root of weighted variation, 
+# find pooled standard deviation (square root of weighted variation,
 # divided by total N, with a correction for bias of -2)
 
-sp = sqrt(((n1 - 1)*v1 + (n2-1)*v2) / (n1 + n2-2))
+sp = sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2))
 
 # calculate Cohen's d
 d = (u1 - u2) / sp
@@ -1058,16 +1131,16 @@ as our estimate of the effect size.
 
 ```{python}
 # find mean student grade for each tutor
-u1 = tutor1['grade'].mean()
-u2 = tutor2['grade'].mean()
+u1 = tutor1["grade"].mean()
+u2 = tutor2["grade"].mean()
 
 # find variance in students' grades for each tutor
-v1 = tutor1['grade'].var()
-v2 = tutor2['grade'].var()
+v1 = tutor1["grade"].var()
+v2 = tutor2["grade"].var()
 
 
 # find the mean variance of the two samples
-s = sqrt((v1 + v2)/2)
+s = sqrt((v1 + v2) / 2)
 
 # calculate Cohen's d
 d = (u1 - u2) / s
@@ -1090,30 +1163,29 @@ from numpy import mean, std
 
 df = pd.read_csv("data/chico.csv")
 
-difference = df['grade_test2'] - df['grade_test1']
+difference = df["grade_test2"] - df["grade_test1"]
 
 mean_diff = mean(difference)
-sd_diff = std(difference, ddof = 1)
+sd_diff = std(difference, ddof=1)
 
-d = mean_diff/sd_diff
+d = mean_diff / sd_diff
 round(d, 2)
-
 ```
 
 The only wrinkle is figuring out whether this is the measure you want or not. To the extent that you care about the practical consequences of your research, you often want to measure the effect size relative to the *original* variables, not the *difference* scores (e.g., the 1\% improvement in Dr Chico's class is pretty small when measured against the amount of between-student variation in grades), in which case you use the same versions of Cohen's $d$ that you would use for a Student or Welch test. For instance, when we do that for Dr Chico's class,
 
 ```{python}
 # find mean student grade for each tutor
-u1 = df['grade_test1'].mean()
-u2 = df['grade_test2'].mean()
+u1 = df["grade_test1"].mean()
+u2 = df["grade_test2"].mean()
 
 # find variance in students' grades for each tutor
-v1 = df['grade_test1'].var()
-v2 = df['grade_test2'].var()
+v1 = df["grade_test1"].var()
+v2 = df["grade_test2"].var()
 
 
 # find the mean variance of the two samples
-s = sqrt((v1 + v2)/2)
+s = sqrt((v1 + v2) / 2)
 
 # calculate Cohen's d
 d = (u2 - u1) / s
@@ -1141,14 +1213,18 @@ import seaborn as sns
 from matplotlib import pyplot as plt
 from scipy.stats import probplot
 
+
 def qq_and_histogram(values):
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
     (theoretical, ordered), (slope, intercept, _) = probplot(values)
     sns.scatterplot(x=theoretical, y=ordered, ax=axes[0])
-    axes[0].axline((0, intercept), slope=slope, color='gray')
-    axes[0].set(title='QQ plot', xlabel='theoretical quantiles', ylabel='ordered values')
+    axes[0].axline((0, intercept), slope=slope, color="gray")
+    axes[0].set(
+        title="QQ plot", xlabel="theoretical quantiles", ylabel="ordered values"
+    )
     sns.histplot(values, ax=axes[1])
-    axes[1].set(title='Histogram', xlabel='value')
+    axes[1].set(title="Histogram", xlabel="value")
+
 
 np.random.seed(42)
 normal_data = np.random.normal(size=100)
@@ -1168,7 +1244,7 @@ As you can see, these data form a pretty straight line; which is no surprise giv
 #| fig-cap: |
 #|   The skewness of these data of 100 observations is 1.94, and is reflected in a QQ plot that curves upwards. As a consequence, the Shapiro-Wilk statistic is $W=.80$, reflecting a significant departure from normality ($p<.001$).
 df = pd.read_csv("data/skewed_data.csv")
-qq_and_histogram(df['data'])
+qq_and_histogram(df["data"])
 
 plt.show()
 ```
@@ -1180,7 +1256,7 @@ plt.show()
 #| fig-cap: |
 #|   Plots for a heavy tailed data set, again consisting of 100 observations. In this case, the heavy tails in the data produce a high kurtosis (2.80), and cause the QQ plot to flatten in the middle, and curve away sharply on either side. The resulting Shapiro-Wilk statistic is $W = .93$, again reflecting significant non-normality ($p < .001$).
 df = pd.read_csv("data/heavy_tailed_data.csv")
-qq_and_histogram(df['data'])
+qq_and_histogram(df["data"])
 
 plt.show()
 ```
@@ -1209,7 +1285,7 @@ shapiro(normal_data)
 
 So, not surprisingly, we have no evidence that these data depart from normality. When reporting the results for a Shapiro-Wilk test, you should (as usual) make sure to include the test statistic $W$ and the $p$ value, though given that the sampling distribution depends so heavily on $N$ it would probably be a politeness to include $N$ as well.
 
-Like the $t$-tests, the models behind `estimate_mean()` and `compare_means()` assume normal data. For a positive, skewed quantity such as an income or a property value, `log = True` compares the logarithms instead, as in [assessed values of brick and siding homes](#sec-construction-values); for data with outliers, a robust model, described at the end of the next section, replaces the normal distribution with a heavier-tailed distribution that accommodates them.
+Like the $t$-tests, the models behind `estimate_mean()` and `compare_means()` assume normal data. For a positive, skewed quantity such as an income or a property value, `log=True` compares the logarithms instead, as in [assessed values of brick and siding homes](#sec-construction-values); for data with outliers, a robust model, described at the end of the next section, replaces the normal distribution with a heavier-tailed distribution that accommodates them.
 
 ## Testing non-normal data with Wilcoxon tests {#sec-wilcox}
 
@@ -1242,8 +1318,8 @@ We then count up the number of checkmarks. This is our test statistic, $W$.[^not
 ```{python}
 from scipy.stats import mannwhitneyu
 
-w,p = mannwhitneyu(df['score_A'], df['score_B'])
-w,p
+w, p = mannwhitneyu(df["score_A"], df["score_B"])
+w, p
 ```
 
 ### One sample Wilcoxon test
@@ -1270,64 +1346,70 @@ Counting up the tick marks this time, we get a test statistic of $V = 7$. As bef
 ```{python}
 from scipy.stats import wilcoxon
 
-w,p = wilcoxon(df['change'])
-w,p
+w, p = wilcoxon(df["change"])
+w, p
 ```
 
 As this shows, we have a significant effect. Evidently, taking a statistics class does have an effect on your happiness.
 
 ### A robust model {#sec-robust-model}
 
-What do the two groups' awesomeness scores, and the students' change in happiness, show when the analysis allows for outliers? A *robust* model replaces the normal distribution with Student's $t$ distribution, whose heavier tails let a few unusual observations lie far from the rest without dragging the estimate toward them. A model with a $t$ distribution has no exact posterior, so Bambi, a package for Bayesian regression models [@Capretto2022], approximates it by Markov chain Monte Carlo, the first sampler in this book. The sampler draws from the posterior step by step, each draw depending on the previous draw, in several independent sequences called chains, after a tuning phase (`tune`) in which it adjusts the size of its steps. The second formula, `'sigma ~ group'`, lets the two groups have different spreads, the assumption of the Welch test. Bambi's default priors are weakly informative, scaled to the data:
+What do the two groups' awesomeness scores, and the students' change in happiness, show when the analysis allows for outliers? A *robust* model replaces the normal distribution with Student's $t$ distribution, whose heavier tails let a few unusual observations lie far from the rest without dragging the estimate toward them. A model with a $t$ distribution has no exact posterior, so Bambi, a package for Bayesian regression models [@Capretto2022], approximates it by Markov chain Monte Carlo, the first sampler in this book. The sampler draws from the posterior step by step, each draw depending on the previous draw, in several independent sequences called chains, after a tuning phase (`tune`) in which it adjusts the size of its steps. The second formula, `"sigma ~ group"`, lets the two groups have different spreads, the assumption of the Welch test. Bambi's default priors are weakly informative, scaled to the data:
 
 ```{python}
 #| include: false
-import logging, warnings
+import logging
+import warnings
+
 import pymc
-logging.getLogger('pymc').setLevel(logging.ERROR)
-warnings.filterwarnings('ignore', category = FutureWarning)
+
+logging.getLogger("pymc").setLevel(logging.ERROR)
+warnings.filterwarnings("ignore", category=FutureWarning)
 ```
 
 ```{python}
 import bambi as bmb
 import arviz as az
 
-awesome = pd.read_csv('data/awesome2.csv')
-scores = awesome.melt(var_name = 'group', value_name = 'score')
-scores['group'] = scores['group'].str.replace('score_', '')
-awesome_fit = bmb.Model(bmb.Formula('score ~ group', 'sigma ~ group'), scores,
-                        family = 't').fit(draws = 2000, tune = 1000, chains = 4,
-                                          random_seed = 2027, progressbar = False)
-az.summary(awesome_fit, var_names = ['group'], ci_prob = 0.95)
+awesome = pd.read_csv("data/awesome2.csv")
+scores = awesome.melt(var_name="group", value_name="score")
+scores["group"] = scores["group"].str.replace("score_", "")
+awesome_fit = bmb.Model(
+    bmb.Formula("score ~ group", "sigma ~ group"), scores, family="t"
+).fit(draws=2000, tune=1000, chains=4, random_seed=2027, progressbar=False)
+az.summary(awesome_fit, var_names=["group"], ci_prob=0.95)
 ```
 
 The row `group[B]` is the difference between the groups' typical scores, the centers of their $t$ distributions, B minus A: 3.2 points, with a 95% credible interval from 0.4 to 6.0. The share of draws above zero is the probability that group B's typical score is higher:
 
 ```{python}
-(awesome_fit.posterior['group'] > 0).mean().item()
+(awesome_fit.posterior["group"] > 0).mean().item()
 ```
 
 That probability is 0.99. We check the sampler with two columns of the summary: `r_hat` compares the chains, and a value below 1.01 means that they agree; `ess_bulk`, the effective number of independent draws, is in the thousands here, smaller than the 8,000 draws because successive draws are correlated. For the change in happiness, the model has only an intercept:
 
 ```{python}
-happiness = pd.read_csv('data/happiness.csv')
-change_fit = bmb.Model('change ~ 1', happiness, family = 't').fit(
-    draws = 2000, tune = 1000, chains = 4, random_seed = 2027, progressbar = False)
-az.summary(change_fit, var_names = ['Intercept'], ci_prob = 0.95)
+happiness = pd.read_csv("data/happiness.csv")
+change_fit = bmb.Model("change ~ 1", happiness, family="t").fit(
+    draws=2000, tune=1000, chains=4, random_seed=2027, progressbar=False
+)
+az.summary(change_fit, var_names=["Intercept"], ci_prob=0.95)
 ```
 
 The typical change was a fall of 14 points, with a 95% credible interval from 26 to 2 points lower. For the awesomeness scores, the Mann-Whitney test above gives a *p*-value of 0.056, which most researchers would call not significant, while the robust model gives a probability of 0.99 that group B's typical score is higher.
 
 ## Assessed values of brick and siding homes {#sec-construction-values}
 
-Are homes with siding assessed at more than brick homes, and by how much? The chapter on drawing graphs plotted Baltimore's [assessed values by construction type](drawing-graphs.qmd#sec-parcels-boxplot). Brick, with 5,802 homes, and siding, with 829, are the two most common types. Property values are skewed, with a long tail of expensive homes, so `log = True` compares the logarithms and reports the ratio of the two groups' geometric means, the averages of the logarithms transformed back, which serve as typical values:
+Are homes with siding assessed at more than brick homes, and by how much? The chapter on drawing graphs plotted Baltimore's [assessed values by construction type](drawing-graphs.qmd#sec-parcels-boxplot). Brick, with 5,802 homes, and siding, with 829, are the two most common types. Property values are skewed, with a long tail of expensive homes, so `log=True` compares the logarithms and reports the ratio of the two groups' geometric means, the averages of the logarithms transformed back, which serve as typical values:
 
 ```{python}
 import bayesplain as bp
 
 parcels = bp.datasets.load_parcels()
-two_types = parcels[parcels['construction'].isin(['Brick', 'Siding'])]
-bp.compare_means('assessed_value', by = 'construction', data = two_types, log = True).summary()
+two_types = parcels[parcels["construction"].isin(["Brick", "Siding"])]
+bp.compare_means(
+    "assessed_value", by="construction", data=two_types, log=True
+).summary()
 ```
 
 The typical assessed value of a home with siding is 1.34 times that of a brick home, with a 95% credible interval from 1.28 to 1.40. A few very expensive homes inflate a geometric mean far less than an ordinary average. Construction type goes with much else: 90 percent of the brick homes are rowhouses, compared with 29 percent of those with siding, and the median brick home has 1,216 square feet to the siding home's 1,436. The ratio therefore describes the difference between the two kinds of homes, not what siding would add to a brick home.
@@ -1341,7 +1423,7 @@ The typical assessed value of a home with siding is 1.34 times that of a brick h
 - You can check the normality of a sample using [QQ plots](#sec-qq) and the [Shapiro-Wilk test](#sec-shapiro-wilk).
 - If your data are non-normal, you can use [Wilcoxon tests](#sec-wilcox) instead of $t$-tests.
 - The posterior for [an average](#sec-zeppo-posterior), [a difference in averages](#sec-twomeans-posterior), and [an improvement within people](#sec-paired-means-posterior) comes from `bp.estimate_mean()` and `bp.compare_means()`, which give the probability of a direction in place of a [one-sided test](#sec-one-sided-means), and [Cohen's $d$ with a credible interval](#sec-d-posterior).
-- A [robust model](#sec-robust-model), fitted with Bambi's sampler, suits data with outliers, and `log = True` suits skewed positive values, as for [assessed values](#sec-construction-values).
+- A [robust model](#sec-robust-model), fitted with Bambi's sampler, suits data with outliers, and `log=True` suits skewed positive values, as for [assessed values](#sec-construction-values).
 
 [^note1]: We won't cover multiple predictors until the chapter on [regression](linear-regression.qmd#sec-regression).
 

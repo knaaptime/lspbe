@@ -68,7 +68,7 @@ sweet_enough = 3
 num_sugar_spoons = 0
 while num_sugar_spoons < sweet_enough:
     num_sugar_spoons = num_sugar_spoons + 1
-    print('I have added', num_sugar_spoons, 'spoons of sugar')
+    print("I have added", num_sugar_spoons, "spoons of sugar")
 ```
 
 Pretty easy, right?
@@ -78,26 +78,26 @@ Pretty easy, right?
 `For` loops have a very similar structure. Let's crack some eggs:
 
 ```{python}
-eggs = ['egg', 'egg', 'egg']
+eggs = ["egg", "egg", "egg"]
 
 for egg in eggs:
-    print('I cracked an egg!')
+    print("I cracked an egg!")
 ```
 
 Alright, I admit this was a pretty silly example. But hopefully you get the idea: I started with a finite number of items (in this case a list that contains three instances of the string 'egg'), then I had Python do something _for_ each item in the list. Let's do a few more, slightly (but not very) more interesting ones:
 
 ```{python}
-ingredients = ['eggs', 'flour', 'sugar', 'cinnamon', 'salt']
+ingredients = ["eggs", "flour", "sugar", "cinnamon", "salt"]
 
 for item in ingredients:
-    print('I added', item)
+    print("I added", item)
 ```
 
 ```{python}
-words = ['eggs', 'flour', 'sugar', 'cinnamon', 'salt']
+words = ["eggs", "flour", "sugar", "cinnamon", "salt"]
 
 for word in words:
-    print('There are', len(word), 'letters in', word.upper())
+    print("There are", len(word), "letters in", word.upper())
 ```
 
 As these (admittedly silly) examples illustrate, we can use `for` loops to step through a series of items, and do the same thing with each one. In the first example, we just printed the same string each time. In the second one, we took each item from the list, and printed it as the final word in a sentence. In the third example, we took each word, counted the number of letters in it, and then printed the answer in a sentence in which we also converted each word to all upper case letters. These were just very, very simple examples, but I want to underscore how extremely powerful these loops are. _Anything_ you could do to one item in a list, you can get Python to do to _every_ item in the list. If you have a lot of actions to perform on a lot of items, this allows you to do things you would probably never be able to do manually.
@@ -112,10 +112,10 @@ Finally, be aware that this new variable that you declare at the beginning of yo
 
 ```{python}
 #| error: true
-random_stuff = ['apple', ' pear', 42]
+random_stuff = ["apple", " pear", 42]
 
 for thing in random_stuff:
-    new_thing = thing + 's'
+    new_thing = thing + "s"
     print(new_thing)
 ```
 
@@ -126,10 +126,10 @@ For the first two items in the list, Python has no problem adding an "s" to the 
 Together with variables and loops, conditional statements are probably the third most important programming concept for you to learn. Once you master variables, loops, and conditionals, there's not much you can't do. Like loops, conditionals are also all around us in everyday life. Unlike loops, they don't seem to be as difficult for most people to grasp. This semester, I teach at 8:00 AM on Wednesdays. Yikes! That means, that _if_ it is a Wednesday, I need to leave the house earlier. Otherwise, I can leave at the normal time. It's not hard to imagine this idea re-written as code:
 
 ```{python}
-day = 'Wednesday'
+day = "Wednesday"
 
-if day == 'Wednesday':
-    print('Leave early!')
+if day == "Wednesday":
+    print("Leave early!")
 ```
 
 Ok, since I started by defining `day` as "Wednesday", it was pretty clear what was going to happen. But still, did you notice the use of `==` to make the comparison between `day` and the string `Wednesday`? 
@@ -137,27 +137,43 @@ Ok, since I started by defining `day` as "Wednesday", it was pretty clear what w
 To make this example ever-so-slightly more realistic, we could define a list variable that encompasses the whole week, and places the `if` statement inside a `for` loop, to do a daily check, to tell Python what to do if it is Wednesday, and an `else` statement, to tell Python what to do if it is not Wednesday.
 
 ```{python}
-week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+week = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
 
 for day in week:
-    if day == 'Wednesday':
-        print('Today is', day + '.', 'You need to leave early!')
+    if day == "Wednesday":
+        print("Today is", day + ".", "You need to leave early!")
     else:
-        print('Today is', day + '.', 'You can leave at the normal time today.')
+        print("Today is", day + ".", "You can leave at the normal time today.")
 ```
 
 Then again, it's not just Wednesdays I need to be aware of. If it is Saturday or Sunday, then I don't want to leave at all; it's the weekend. So we can add another `if` statement and an `or` statement to create a more complicated set of choices for Python to navigate.
 
 ```{python}
-week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+week = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
 
 for day in week:
-    if day == 'Wednesday':
-        print('Today is', day + '.', 'You need to leave early!')
-    elif day == 'Saturday' or day == 'Sunday':
-        print('Today is', day + '.', 'You can sleep late!')
+    if day == "Wednesday":
+        print("Today is", day + ".", "You need to leave early!")
+    elif day == "Saturday" or day == "Sunday":
+        print("Today is", day + ".", "You can sleep late!")
     else:
-        print('Today is', day + '.', 'You can leave at the normal time today.')
+        print("Today is", day + ".", "You can leave at the normal time today.")
 ```
 
 ## Functions {#sec-functions}
@@ -167,7 +183,7 @@ Strictly speaking, you won't need to write any functions to do any of the exerci
 If you have been following along in the book, you've actually already been using functions, you just may not have known it. Consider the following code:
 
 ```{python}
-word = 'perspicacious'
+word = "perspicacious"
 print(word)
 ```
 
@@ -187,10 +203,10 @@ Let's think about how we might do this. If we couldn't just tell Python to count
 
 ```{python}
 letter_count = 0
-for letter in 'perspicacious':
+for letter in "perspicacious":
     letter_count = letter_count + 1
 
-print('There are', letter_count, 'letters in PERSPICACIOUS')
+print("There are", letter_count, "letters in PERSPICACIOUS")
 ```
 
 This works great, but if we want to use this to count the letters in any word other than "perspicacious", we would need to alter our script in two places: once in the `for` loop where we tell it what word to count the letters in, and again in the `print` statement, where we would have to retype the new word with capital letters.
@@ -202,27 +218,39 @@ def measure_word(word):
     letter_count = 0
     for letter in word:
         letter_count = letter_count + 1
-    print('There are', letter_count, 'letters in', word.upper())
+    print("There are", letter_count, "letters in", word.upper())
 ```
 
 The first line in the function above tells Python we want to define a function called `measure_word`, and that this function will accept one "argument" (input). Then, indented, inside the function, we can just put our code from the loop above. The only change is that now, instead of hard-coding the strings "perspicacious" and "PERSPICACIOUS" into the code, we just replace these with the variable which contains the input argument. If you, like me, are using a Jupyter Notebook and you run a cell with only the function definition in it, nothing will appear to happen. But now that the function has been defined, we can use it to measure words:
 
 ```{python}
-measure_word('cat')
+measure_word("cat")
 ```
 
 ```{python}
-measure_word('perspicacious')
+measure_word("perspicacious")
 ```
 
 ```{python}
-measure_word('supercalifragilisticexpialidocious')
+measure_word("supercalifragilisticexpialidocious")
 ```
 
 We can even use our new function inside a loop:
 
 ```{python}
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
 for word in words:
     measure_word(word)
 ```
@@ -234,13 +262,13 @@ def measure_word(word):
     letter_count = 0
     for letter in word:
         letter_count = letter_count + 1
-    return('There are', letter_count, 'letters in', word.upper())
+    return ("There are", letter_count, "letters in", word.upper())
 ```
 
 Then, when we use the function, we can assign the output to a variable, like so:
 
 ```{python}
-output = measure_word('cat')
+output = measure_word("cat")
 ```
 
 In this case, the output is a tuple
@@ -258,14 +286,14 @@ output
 If we wanted to, we could e.g. get only the number of letters out of the result, and skip the rest. The number representing the letter count is in position 1 of our function's output, so if we only want the number of letters, and not all the surrounding text, we could write:
 
 ```{python}
-output = measure_word('cat')
+output = measure_word("cat")
 output[1]
 ```
 
 Or we could even just write
 
 ```{python}
-measure_word('cat')[1]
+measure_word("cat")[1]
 ```
 
 although at that point, we might as well just use `len()`!
@@ -278,11 +306,23 @@ def measure_word(word):
     letter_count = 0
     for letter in word:
         letter_count = letter_count + 1
-    return(word,first_letter, letter_count)
+    return (word, first_letter, letter_count)
 ```
 
 ```{python}
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
 
 for word in words:
     print(measure_word(word))
@@ -305,63 +345,153 @@ Python has another way of doing loops, when working with lists. I don't want to 
 ```{python}
 # make a new list that has all the same elements as the old list
 
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
 new_words = [x for x in words]
 new_words
 ```
 
 ```{python}
-# make a new list that contains all the words from the old list that have an "o" in them
+# make a new list that contains all the words from the old list that have an "o"
+# in them
 
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
-new_words = [x for x in words if 'o' in x]
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
+new_words = [x for x in words if "o" in x]
 new_words
 ```
 
 ```{python}
-# make a new list with only the words from the old list that are longer than 3 characters
+# make a new list with only the words from the old list that are longer than 3
+# characters
 
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
-new_words = [x for x in words if len(x)>3]
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
+new_words = [x for x in words if len(x) > 3]
 new_words
 ```
 
 ```{python}
 # make a new list with underscores before and after each word in the old list
 
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
-new_words = ['_' + x + '_' for x in words]
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
+new_words = ["_" + x + "_" for x in words]
 new_words
 ```
 
 ```{python}
-# make a new list with underscores before and after each word in the old list if the word is longer than 4 characters
+# make a new list with underscores before and after each word in the old list if
+# the word is longer than 4 characters
 
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
-new_words = ['_' + x + '_' for x in words if len(x) > 4]
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
+new_words = ["_" + x + "_" for x in words if len(x) > 4]
 new_words
 ```
 
 ```{python}
-# compare two lists and make a new list that only has words that are in both lists
+# compare two lists and make a new list that only has words that are in both
+# lists
 
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
-keywords = ['you', 'enough', 'sound', 'dog', 'bunny', 'nihilist']
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
+keywords = ["you", "enough", "sound", "dog", "bunny", "nihilist"]
 new_words = [x for x in words if x in keywords]
 new_words
 ```
 
 ```{python}
-# compare two lists and make a new list with only words from the old list that are NOT in both lists
+# compare two lists and make a new list with only words from the old list that
+# are NOT in both lists
 
-words = [ 'If', 'you', 'say', 'it', 'loud', 'enough', 'you', 'will', 'always', 'sound', 'precocious']
-keywords = ['you', 'enough', 'sound', 'dog', 'bunny', 'nihilist']
+words = [
+    "If",
+    "you",
+    "say",
+    "it",
+    "loud",
+    "enough",
+    "you",
+    "will",
+    "always",
+    "sound",
+    "precocious",
+]
+keywords = ["you", "enough", "sound", "dog", "bunny", "nihilist"]
 new_words = [x for x in words if x not in keywords]
 new_words
 ```
 
 ```{python}
-# add 100 to each number in the old list and convert the sum to a string in the new list
+# add 100 to each number in the old list and convert the sum to a string in the
+# new list
 
 numbers = [1, 2, 3, 4, 5]
 new_numbers = [str(x + 100) for x in numbers]
@@ -369,15 +499,16 @@ new_numbers
 ```
 
 ```{python}
-# convert integers to strings within a list of lists while still maintaining the list of list structure
-list_of_lists = [[1,2,3,4], [5,6,7,8]]
+# convert integers to strings within a list of lists while still maintaining the
+# list of list structure
+list_of_lists = [[1, 2, 3, 4], [5, 6, 7, 8]]
 list_of_string_lists = [[str(y) for y in x] for x in list_of_lists]
 list_of_string_lists
 ```
 
 ```{python}
 # "flatten" a list of lists into a single list
-list_of_lists = [[1,2,3,4], [5,6,7,8]]
+list_of_lists = [[1, 2, 3, 4], [5, 6, 7, 8]]
 flattened_lists = [[y for x in list_of_lists for y in x]]
 flattened_lists
 ```
@@ -388,7 +519,7 @@ By the way, you can also use list comprehensions to overwrite a list, if you so 
 
 ```{python}
 numbers = [1, 2, 3, 4]
-numbers = [x*100 for x in numbers]
+numbers = [x * 100 for x in numbers]
 numbers
 ```
 
@@ -451,7 +582,7 @@ By the way, if you are wondering what's going on with all that `if int(str(num)[
 Just like we can nest conditionals within each other, we can also nest loops. Say we have a list of lists, like this:
 
 ```{python}
-list_of_lists = [[1,2,3], [4,5,6], [7,8,9]]
+list_of_lists = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 ```
 
 Maybe we want to add 10 to each number in the sublists. We can use nested loops to loop through the list of lists, pausing to loop through all the items of each sublist, and adding 10 to each one:
@@ -459,7 +590,7 @@ Maybe we want to add 10 to each number in the sublists. We can use nested loops 
 ```{python}
 for i in list_of_lists:
     for j in i:
-        print(j+10)
+        print(j + 10)
 ```
 
 By the way, I used `i` and `j` here, instead of `list` and `sublist`, because `list` already has a meaning in Python, so you shouldn't name your list `list`. `i` and `j` are often used for this sort of thing, so I just went with that.
@@ -470,7 +601,7 @@ We can of course combine nested loops with conditionals as well (and even with n
 for i in list_of_lists:
     for j in i:
         if j % 2 != 0:
-            print(j+10)
+            print(j + 10)
         else:
             print(j)
 ```
@@ -481,7 +612,7 @@ As you become more familiar with programming, you will inevitably find yourself 
 
 ```{python}
 letter_count = 0
-for letter in 'perspicacious':
+for letter in "perspicacious":
     letter_count = letter_count + 1
 ```
 
@@ -499,18 +630,34 @@ Let's say you have a list of all the different flowers in your garden. It looks 
 [^mightnot]: Or might not. If you don't, it's ok, I forgive you!
 
 ```{python}
-all_flowers = ['Begonias', 'Lilacs', 'Roses', 'Pansies', 'Foxgloves', 'Buttercups', 'Sunflowers']
+all_flowers = [
+    "Begonias",
+    "Lilacs",
+    "Roses",
+    "Pansies",
+    "Foxgloves",
+    "Buttercups",
+    "Sunflowers",
+]
 ```
 
 Now, say you want a list with only the flowers that start with the letter "B". I don't know why you want this, you just do, ok? To get achieve this, you could start by setting up an empty `b_flowers` list outside of a loop, and then loop through your `all_flowers` loop, checking each item to see if it starts with a "B". If it does, you append it to the `b_flowers` loop, like so:
 
 ```{python}
-all_flowers = ['Begonias', 'Lilacs', 'Roses', 'Pansies', 'Foxgloves', 'Buttercups', 'Sunflowers']
+all_flowers = [
+    "Begonias",
+    "Lilacs",
+    "Roses",
+    "Pansies",
+    "Foxgloves",
+    "Buttercups",
+    "Sunflowers",
+]
 
 b_flowers = []
 
 for flower in all_flowers:
-    if flower.startswith('B'):
+    if flower.startswith("B"):
         b_flowers.append(flower)
 
 b_flowers
@@ -527,8 +674,16 @@ It will serve you well!
 Now, [I know what you're thinking](https://www.youtube.com/watch?v=V6DCRuj2Vuc): couldn't I solve this with a list comprehension? Sure, of course you could!
 
 ```{python}
-all_flowers = ['Begonias', 'Lilacs', 'Roses', 'Pansies', 'Foxgloves', 'Buttercups', 'Sunflowers']
-b_flowers = [x for x in all_flowers if x.startswith('B')]
+all_flowers = [
+    "Begonias",
+    "Lilacs",
+    "Roses",
+    "Pansies",
+    "Foxgloves",
+    "Buttercups",
+    "Sunflowers",
+]
+b_flowers = [x for x in all_flowers if x.startswith("B")]
 b_flowers
 ```
 
@@ -549,7 +704,7 @@ Just as a reminder, this is the code from before:
 b_flowers = []
 
 for flower in all_flowers:
-    if flower.startswith('B'):
+    if flower.startswith("B"):
         b_flowers.append(flower)
 ```
 
@@ -565,25 +720,36 @@ def check_first_letter(input_list, target_letter):
 ```
 
 ```{python}
-check_first_letter(all_flowers, 'b')
+check_first_letter(all_flowers, "b")
 ```
 
 ```{python}
-foods = ['Pears', 'pickles', 'Beets', 'burgers', 'cheese', 'peppers', 'Pizza', 'bananas', 'cardamom', 'Cabbage']
+foods = [
+    "Pears",
+    "pickles",
+    "Beets",
+    "burgers",
+    "cheese",
+    "peppers",
+    "Pizza",
+    "bananas",
+    "cardamom",
+    "Cabbage",
+]
 
-check_first_letter(foods, 'P')
+check_first_letter(foods, "P")
 ```
 
 ```{python}
-check_first_letter(foods, 'p')
+check_first_letter(foods, "p")
 ```
 
 ```{python}
-check_first_letter(foods, 'B')
+check_first_letter(foods, "B")
 ```
 
 ```{python}
-check_first_letter(foods, 'c')
+check_first_letter(foods, "c")
 ```
 
 Now we have a generic, generalized and abstracted function that will check the first letter of strings in a list. All we have to do is tell it which list to look at, and what letter to check for. Additionally, it doesn't matter whether we give it the capital or lower-case version of the letter as a target, and it doesn't matter whether the item in the list starts with a capital or a lower-case letter. Our function will find them all!
@@ -598,13 +764,15 @@ import pandas as pd
 
 collisions = bp.datasets.load_collisions()
 
+
 def share_involving(df, column):
     return df[column].mean()
 
+
 shares = {}
-for county in ['Los Angeles', 'San Diego']:
-    in_county = collisions[collisions['county'] == county]
-    shares[county] = share_involving(in_county, 'pedestrian')
+for county in ["Los Angeles", "San Diego"]:
+    in_county = collisions[collisions["county"] == county]
+    shares[county] = share_involving(in_county, "pedestrian")
 
 pd.Series(shares)
 ```

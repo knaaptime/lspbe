@@ -108,14 +108,16 @@ Oddly, it's actually sort of true ...when people started looking more carefully 
 #| tbl-cap: "Admission figures for the six largest departments by gender"
 import pandas as pd
 
-data = {'Department': ['A', 'B', 'C', 'D', 'E', 'F'],
-       'Male Applicants': [825,560,325,417,191,272],
-       'Male Percent Admitted': ['62%','63%','37%','33%','28%','6%'],
-       'Female Applicants': [108,25,593,375,393,341],
-       'Female Percent Admitted': ['82%','68%','34%','35%','24%','7%']}
+data = {
+    "Department": ["A", "B", "C", "D", "E", "F"],
+    "Male Applicants": [825, 560, 325, 417, 191, 272],
+    "Male Percent Admitted": ["62%", "63%", "37%", "33%", "28%", "6%"],
+    "Female Applicants": [108, 25, 593, 375, 393, 341],
+    "Female Percent Admitted": ["82%", "68%", "34%", "35%", "24%", "7%"],
+}
 
 df = pd.DataFrame(data)
-df.set_index('Department')
+df.set_index("Department")
 ```
 
 Remarkably, most departments had a *higher* rate of admissions for females than for males! Yet the overall rate of admission across the university for females was *lower* than for males. How can this be? How can both of these statements be true at the same time?
@@ -132,9 +134,14 @@ import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
 
-df_berkeley = pd.read_csv('data/berkeley2.csv')
-grid = sns.lmplot(data=df_berkeley, x='women.apply', y='total.admit', height=4, aspect=1.4)
-grid.set(xlabel='percentage of female applicants', ylabel='admission rate (both genders)')
+df_berkeley = pd.read_csv("data/berkeley2.csv")
+grid = sns.lmplot(
+    data=df_berkeley, x="women.apply", y="total.admit", height=4, aspect=1.4
+)
+grid.set(
+    xlabel="percentage of female applicants",
+    ylabel="admission rate (both genders)",
+)
 
 plt.show()
 ```

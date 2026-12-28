@@ -5,8 +5,8 @@ Any time that you get a new data set to look at, one of the first tasks that you
 ```{python}
 import pandas as pd
 
-afl_finalists = pd.read_csv('data/afl_finalists.csv')
-afl_margins = pd.read_csv('data/afl_margins.csv')
+afl_finalists = pd.read_csv("data/afl_finalists.csv")
+afl_margins = pd.read_csv("data/afl_margins.csv")
 ```
 
 There are two variables here, `afl_finalists` and `afl_margins`. We'll focus a bit on these two variables in this chapter, so I'd better tell you what they are. Unlike most of the data sets in this book, these are actually real data, relating to the Australian Football League (AFL) [^note1] The `afl_margins` variable contains the winning margin (number of points) for all 176 home and away games played during the 2010 season. The `afl_finalists` variable contains the names of all 400 teams that played in all 200 finals matches played during the period 1987 to 2010.  Let's have a look at the `afl_margins` variable:
@@ -29,7 +29,7 @@ import seaborn as sns
 from matplotlib import pyplot as plt
 
 ax = sns.histplot(afl_margins, legend=False)
-ax.set(xlabel='winning margin', ylabel='frequency')
+ax.set(xlabel="winning margin", ylabel="frequency")
 
 plt.show()
 ```
@@ -89,7 +89,7 @@ Okay that's the maths, how do we get the magic computing box to do the work for 
 ... in which case Python outputs the answer 36.6, just as if it were a calculator. However, that's not the only way to do the calculations, and when the number of observations starts to become large, it's easily the most tedious. Besides, in almost every real world scenario, you've already got the actual numbers stored in a variable of some kind, just like we have with the `afl_margins` variable. Under those circumstances, what you want is a function that will just add up all the values stored in a numeric vector. That's what the `sum()` function does. If we want to add up all 176 winning margins in the data set, we can do so using the following command:
 
 ```{python}
-margins = afl_margins['afl.margins']
+margins = afl_margins["afl.margins"]
 
 sum(margins)
 ```
@@ -103,7 +103,7 @@ margins[0:5]
 Observant readers will have noticed that to get the first 5 elements we need to ask for elements 0 through 5, which seems to make no sense whatsoever. Python can be weird like that. I am **not** going to get into this here, but I talked about it in the section on [lists](more-python-concepts.qmd#sec-lists) and went into more detail in the section on [slices](more-python-concepts.qmd#sec-slices), and will probably mention it again in the section on [pulling out the contents of a data frame](data-wrangling.qmd#sec-indexingdataframes). To calculate the mean, we now tell Python to divide the output of this summation by five, so the command that we need to type now becomes the following:
 
 ```{python}
-sum(margins[0:5])/5
+sum(margins[0:5]) / 5
 ```
 
 Or, we could just ask Python for the mean, without further ado:
@@ -136,6 +136,7 @@ In this case, we would have to take the longer route, by either converting our l
 
 ```{python}
 import statistics
+
 statistics.mean(margins)
 ```
 
@@ -166,7 +167,7 @@ and there are *two* middle numbers, 31 and 32. The median is defined as the aver
 [^note3]: `sort_values` is a *method* that belong to `pandas` *objects*. We'll discuss `pandas` more [later](data-wrangling.qmd#sec-pandas), and you are already somewhat familiar with the [concept of methods](more-python-concepts.qmd#sec-methods) in Python. For now, the important thing is that it works!
 
 ```{python}
-sorted_margins = afl_margins.sort_values(by = 'afl.margins')
+sorted_margins = afl_margins.sort_values(by="afl.margins")
 sorted_margins[84:92]
 ```
 
@@ -241,13 +242,14 @@ For our toy example above, we have 10 observations, and so a 10% trimmed mean is
 [^note5]: Or at least, the basic statistical theory -- these days there is a whole subfield of statistics called *robust statistics* that tries to grapple with the messiness of real data and develop theory that can cope with it.
 
 ```{python}
-dataset = [-15,2,3,4,5,6,7,8,9,12]
+dataset = [-15, 2, 3, 4, 5, 6, 7, 8, 9, 12]
 ```
 
 Next, let's calculate means and medians. Since our data is now in a regular old list, and not in a dataframe, we can't use the `.mean()` and `.median()` [methods](more-python-concepts.qmd#sec-methods), so we'll just go the old-school route, and `import` our old friend `statistics`:
 
 ```{python}
 import statistics
+
 statistics.mean(dataset)
 ```
 
@@ -268,7 +270,7 @@ dataset2 = np.array(dataset)
 stats.trim_mean(dataset2, 0.1)
 ```
 
-which in this case gives exactly the same answer as the median. Note that, to get a 10% trimmed mean you write `trim = .1`, not `trim = 10`. In any case, let's finish up by calculating the 5% trimmed mean for the `afl_margins` data
+which in this case gives exactly the same answer as the median. Note that, to get a 10% trimmed mean you write `trim=0.1`, not `trim=10`. In any case, let's finish up by calculating the 5% trimmed mean for the `afl_margins` data
 
 ```{python}
 dataset3 = np.array(margins)
@@ -285,10 +287,10 @@ afl_finalists.head(n=25)
 
 There are actually 400 entries (aren't you glad we didn't print them all?). We *could* read through all 400, and count the number of occasions on which each team name appears in our list of finalists, thereby producing a **_frequency table_**. However, that would be mindless and boring: exactly the sort of task that computers are great at. So let's use the `value_counts()` method to do this task for us[^onelineortwo]:
 
-[^onelineortwo]: `value_counts()` is a method available to us because our data is in a `pandas` dataframe. In the example below, I have made a new variable called `finalists` which contains the `afl.finalists` column from the `afl_finalists` dataframe. Of course, we could just do `value_counts()` directly on the `pandas` column like this: `afl_finalists['afl.finalists'].value_counts()`. The result is the same.
+[^onelineortwo]: `value_counts()` is a method available to us because our data is in a `pandas` dataframe. In the example below, I have made a new variable called `finalists` which contains the `afl.finalists` column from the `afl_finalists` dataframe. Of course, we could just do `value_counts()` directly on the `pandas` column like this: `afl_finalists["afl.finalists"].value_counts()`. The result is the same.
 
 ```{python}
-finalists = afl_finalists['afl.finalists']
+finalists = afl_finalists["afl.finalists"]
 finalists.value_counts()
 ```
 
@@ -350,19 +352,21 @@ The **_interquartile range_** (IQR) is like the range, but instead of calculatin
 
 ```{python}
 import numpy as np
+
 np.quantile(margins, 0.5)
 ```
 
 And not surprisingly, this agrees with the answer that we saw earlier with the `median()` function. Now, we can actually input lots of quantiles at once, by specifying which quantiles we want. So lets do that, and get the 25th and 75th percentile:
 
 ```{python}
-np.quantile(margins, [0.25, .75])
+np.quantile(margins, [0.25, 0.75])
 ```
 
 And, by noting that $50.5 - 12.75 = 37.75$, we can see that the interquartile range for the 2010 AFL winning margins data is 37.75. Of course, that seems like too much work to do all that typing, and luckily we don't have to, since the kind folks at `scipy` have already done the work for us and provided us with the  `stats.iqr` function, which will give us what we want.
 
 ```{python}
 from scipy import stats
+
 stats.iqr(margins)
 ```
 
@@ -405,12 +409,12 @@ The last thing we need to talk about is how to calculate AAD in Python. One poss
 ```{python}
 from statistics import mean
 
-X = [56, 31, 56, 8, 32]             # 1. enter the data
-X_bar = mean(X)                     # 2. find the mean of the data
-AD = []                             # 3. find the  absolute value of the difference between
-for i in X:                         #    each value and the mean and add it to the list AD    
-    AD.append(abs((i-X_bar)))       
-AAD = mean(AD)                      # 4. find the mean of the absolute values
+X = [56, 31, 56, 8, 32]  # 1. enter the data
+X_bar = mean(X)  # 2. find the mean of the data
+AD = []  # 3. find the  absolute value of the difference between
+for i in X:  #    each value and the mean and add it to the list AD
+    AD.append(abs((i - X_bar)))
+AAD = mean(AD)  # 4. find the mean of the absolute values
 AAD
 ```
 
@@ -419,7 +423,7 @@ Each of those commands is pretty simple, but there's just too many of them. And 
 ```{python}
 import pandas as pd
 
-data = pd.Series( [56, 31, 56, 8, 32])
+data = pd.Series([56, 31, 56, 8, 32])
 (data - data.mean()).abs().mean()
 ```
 
@@ -432,16 +436,18 @@ import pandas as pd
 import numpy as np
 from statsmodels import robust
 
-data = pd.Series( [56, 31, 56, 8, 32])
+data = pd.Series([56, 31, 56, 8, 32])
 pandas_mad = (data - data.mean()).abs().mean()
 
 data = np.array([56, 31, 56, 8, 32])
-statsmodels_mad = robust.mad(data, c = 1)
+statsmodels_mad = robust.mad(data, c=1)
 
-pd.Series({
-    "mean absolute deviation (pandas)": pandas_mad,
-    "median absolute deviation (statsmodels)": statsmodels_mad,
-})
+pd.Series(
+    {
+        "mean absolute deviation (pandas)": pandas_mad,
+        "median absolute deviation (statsmodels)": statsmodels_mad,
+    }
+)
 ```
 
 ### Variance {#sec-var}
@@ -481,7 +487,7 @@ That last column contains all of our squared deviations, so all we have to do is
 [^note8]: Well, I will very briefly mention the one that I think is coolest, for a very particular definition of "cool", that is. Variances are *additive*. Here's what that means: suppose I have two variables $X$ and $Y$, whose variances are $\mbox{Var}(X)$ and $\mbox{Var}(Y)$ respectively. Now imagine I want to define a new variable $Z$ that is the sum of the two, $Z = X+Y$. As it turns out, the variance of $Z$ is equal to $\mbox{Var}(X) + \mbox{Var}(Y)$. This is a *very* useful property, but it's not true of the other measures that I talk about in this section.
 
 ```{python}
-( 376.36 + 31.36 + 376.36 + 817.96 + 21.16 ) / 5
+(376.36 + 31.36 + 376.36 + 817.96 + 21.16) / 5
 ```
 
 ... we end up with a variance of 324.64. Exciting, isn't it? For the moment, let's ignore the burning question that you're all probably thinking (i.e., what the heck does a variance of 324.64 actually mean?) and instead talk a bit more about how to do the calculations in Python, because this will reveal something very weird.
@@ -501,12 +507,15 @@ As it happens, the answer is no[^note9]. It's not a typo, and Python is not maki
 
 ```{python}
 import statistics
-m = statistics.mean(afl_margins['afl.margins'])  #Find the mean of afl.margins
-v = []                                           #Create an empty list
-for n in afl_margins['afl.margins']:             #Look at each entry in afl.margins
-    squared_error = (n-m)**2                     #Find the squared difference between each item and the mean
-    v.append(squared_error)                      #Put each squared in the list v
-var = statistics.mean(v)                         #Find the mean of v (mean of the squared errors)
+
+m = statistics.mean(afl_margins["afl.margins"])  # Find the mean of afl.margins
+v = []  # Create an empty list
+for n in afl_margins["afl.margins"]:  # Look at each entry in afl.margins
+    squared_error = (
+        n - m
+    ) ** 2  # Find the squared difference between each item and the mean
+    v.append(squared_error)  # Put each squared in the list v
+var = statistics.mean(v)  # Find the mean of v (mean of the squared errors)
 var
 ```
 
@@ -515,7 +524,7 @@ Now let's use the `statistics.variance()` function:
 ```{python}
 import statistics
 
-var = statistics.variance(afl_margins['afl.margins'])
+var = statistics.variance(afl_margins["afl.margins"])
 
 var
 ```
@@ -533,13 +542,15 @@ So that's the *what*. The real question is *why* Python is dividing by $N-1$ and
 By the way, if you _do_ want to calculate variance and divide by $N$ and not $N-1$, Python does a have a way to do this as well; you just need to ask for `pvariance()` instead of `variance()`:
 
 ```{python}
-population_variance = statistics.pvariance(afl_margins['afl.margins'])
-sample_variance = statistics.variance(afl_margins['afl.margins'])
+population_variance = statistics.pvariance(afl_margins["afl.margins"])
+sample_variance = statistics.variance(afl_margins["afl.margins"])
 
-pd.Series({
-    "pvariance (divides by N)": population_variance,
-    "variance (divides by N-1)": sample_variance,
-})
+pd.Series(
+    {
+        "pvariance (divides by N)": population_variance,
+        "variance (divides by N-1)": sample_variance,
+    }
+)
 ```
 
 Okay, one last thing. This section so far has read a bit like a mystery novel. I've shown you how to calculate the variance, described the weird "$N-1$" thing that Python does and hinted at the reason why it's there, but I haven't mentioned the single most important thing... how do you *interpret* the variance? Descriptive statistics are supposed to describe things, after all, and right now the variance is really just a gibberish number. Unfortunately, the reason why I haven't given you the human-friendly interpretation of the variance is that there really isn't one. This is the most serious problem with the variance. Although it has some elegant mathematical properties that suggest that it really is a fundamental quantity for expressing variation, it's completely useless if you want to communicate with an actual human... variances are completely uninterpretable in terms of the original variable! All the numbers have been squared, and they don't mean anything anymore. This is a huge issue. For instance, according to the table I presented earlier, the margin in game 1 was "376.36 points-squared higher than the average margin". This is *exactly* as stupid as it sounds; and so when we calculate a variance of 324.64, we're in the same situation. I've watched a lot of footy games, and never has anyone referred to "points squared". It's *not* a real unit of measurement, and since the variance is expressed in terms of this gibberish unit, it is totally meaningless to a human.
@@ -587,9 +598,9 @@ from statsmodels import robust
 robust.mad(margins, c=1)
 ```
 
-Apart from the weirdness of having to type that `c = 1` part, this is pretty straightforward.
+Apart from the weirdness of having to type that `c=1` part, this is pretty straightforward.
 
-Okay, so what exactly is this `c = 1` argument? I won't go into all the details here, but here's the gist. Although the "raw" MAD value that I've described above is completely interpretable on its own terms, that's not actually how it's used in a lot of real world contexts. Instead, what happens a lot is that the researcher *actually* wants to calculate the standard deviation. However, in the same way that the mean is very sensitive to extreme values, the standard deviation is vulnerable to the exact same issue. So, in much the same way that people sometimes use the median as a "robust" way of calculating "something that is like the mean", it's not uncommon to use MAD as a method for calculating "something that is like the standard deviation". Unfortunately, the *raw* MAD value doesn't do this. Our raw MAD value is 19.5, and our standard deviation was 26.07. However, what some clever person has shown is that, under certain assumptions (the assumption again being that the data are normally-distributed!), you can multiply the raw MAD value by 1.4826 and obtain a number that is directly comparable to the standard deviation. As a consequence, the default value of `constant` is 1.4826, and so when you use the `mad()` command without manually setting a value, here's what you get:
+Okay, so what exactly is this `c=1` argument? I won't go into all the details here, but here's the gist. Although the "raw" MAD value that I've described above is completely interpretable on its own terms, that's not actually how it's used in a lot of real world contexts. Instead, what happens a lot is that the researcher *actually* wants to calculate the standard deviation. However, in the same way that the mean is very sensitive to extreme values, the standard deviation is vulnerable to the exact same issue. So, in much the same way that people sometimes use the median as a "robust" way of calculating "something that is like the mean", it's not uncommon to use MAD as a method for calculating "something that is like the standard deviation". Unfortunately, the *raw* MAD value doesn't do this. Our raw MAD value is 19.5, and our standard deviation was 26.07. However, what some clever person has shown is that, under certain assumptions (the assumption again being that the data are normally-distributed!), you can multiply the raw MAD value by 1.4826 and obtain a number that is directly comparable to the standard deviation. As a consequence, the default value of `constant` is 1.4826, and so when you use the `mad()` command without manually setting a value, here's what you get:
 
 ```{python}
 robust.mad(margins)
@@ -626,11 +637,19 @@ There are two more descriptive statistics that you will sometimes see reported i
 import pandas as pd
 import seaborn as sns
 
-df_skew = pd.read_csv('data/skewdata.csv')
-grid = sns.displot(data=df_skew, x='Values', col='Skew', col_order=['NegSkew', 'NoSkew', 'PosSkew'],
-                   binwidth=0.02, height=3)
-grid.set(xticks=[], yticks=[], xlabel='', ylabel='')
-for ax, title in zip(grid.axes.flat, ['Negative skew', 'No skew', 'Positive skew']):
+df_skew = pd.read_csv("data/skewdata.csv")
+grid = sns.displot(
+    data=df_skew,
+    x="Values",
+    col="Skew",
+    col_order=["NegSkew", "NoSkew", "PosSkew"],
+    binwidth=0.02,
+    height=3,
+)
+grid.set(xticks=[], yticks=[], xlabel="", ylabel="")
+for ax, title in zip(
+    grid.axes.flat, ["Negative skew", "No skew", "Positive skew"]
+):
     ax.set_title(title)
 
 plt.show()
@@ -646,7 +665,7 @@ where $N$ is the number of observations, $\bar{X}$ is the sample mean, and $\hat
 already knows how to calculate skew:
 
 ```{python}
-margins.skew(axis = 0, skipna = True)
+margins.skew(axis=0, skipna=True)
 ```
 
 Not surprisingly, it turns out that the AFL winning margins data is fairly skewed.
@@ -664,16 +683,30 @@ import numpy as np
 import seaborn as sns
 from scipy import stats
 
-df_kurtosis = pd.read_csv('data/kurtosisdata.csv')
-grid = sns.displot(data=df_kurtosis, x='Values', col='Kurtosis',
-                   col_order=['Platykurtic', 'Mesokurtic', 'Leptokurtic'],
-                   stat='density', common_norm=False, binwidth=0.5, height=3)
-grid.set(xlim=(-5, 5), xticks=[], yticks=[], xlabel='', ylabel='')
+df_kurtosis = pd.read_csv("data/kurtosisdata.csv")
+grid = sns.displot(
+    data=df_kurtosis,
+    x="Values",
+    col="Kurtosis",
+    col_order=["Platykurtic", "Mesokurtic", "Leptokurtic"],
+    stat="density",
+    common_norm=False,
+    binwidth=0.5,
+    height=3,
+)
+grid.set(xlim=(-5, 5), xticks=[], yticks=[], xlabel="", ylabel="")
 
 # the normal curve with the same mean and standard deviation as the data
 x = np.linspace(-5, 5, 200)
-for ax, title in zip(grid.axes.flat, ['Platykurtic\n"too flat"', 'Mesokurtic\n"just right"', 'Leptokurtic\n"too pointy"']):
-    sns.lineplot(x=x, y=stats.norm.pdf(x, 0, 1.2), color='black', ax=ax)
+for ax, title in zip(
+    grid.axes.flat,
+    [
+        'Platykurtic\n"too flat"',
+        'Mesokurtic\n"just right"',
+        'Leptokurtic\n"too pointy"',
+    ],
+):
+    sns.lineplot(x=x, y=stats.norm.pdf(x, 0, 1.2), color="black", ax=ax)
     ax.set_title(title)
 
 plt.show()
@@ -699,11 +732,13 @@ I know, it's not terribly interesting to me either. To make things worse, there 
 [^note_kurtosis]: The "$-3$" part is something that statisticians tack on to ensure that the normal curve has kurtosis zero. It looks a bit stupid, just sticking a "-3" at the end of the formula, but there are good mathematical reasons for doing this.
 
 ```{python}
-pd.Series({
-    "pandas": margins.kurtosis(),
-    "Fisher": stats.kurtosis(margins, fisher=True),
-    "Pearson": stats.kurtosis(margins, fisher=False),
-})
+pd.Series(
+    {
+        "pandas": margins.kurtosis(),
+        "Fisher": stats.kurtosis(margins, fisher=True),
+        "Pearson": stats.kurtosis(margins, fisher=False),
+    }
+)
 ```
 
 Take your pick, I guess? `pandas` actually also calculates Fischer kurtosis, but `stats.kurtosis(margins, fisher=True)` adds a "bias correction" by default, while the `pandas` version doesn't. `stats.kurtosis(margins, fisher=True, bias=False)`will get you the same thing as the `pandas` version. Ugh. If you want to assess the kurtosis of the data, you could probably do worse than just plotting the data and using your eyeballs.
@@ -727,14 +762,14 @@ For numeric variables, we get a whole bunch of useful descriptive statistics. It
 Okay, what about if we feed it a logical vector instead? Let's say I want to know something about how many "blowouts" there were in the 2010 AFL season. I operationalise the concept of a blowout as a game in which the winning margin exceeds 50 points. Let's create a logical variable `blowouts` in which the $i$-th element is `TRUE` if that game was a blowout according to my definition:
 
 ```{python}
-afl_margins['blowouts'] = np.where(afl_margins['afl.margins'] > 50, True, False)
+afl_margins["blowouts"] = np.where(afl_margins["afl.margins"] > 50, True, False)
 afl_margins.head()
 ```
 
 So that's what the `blowouts` variable looks like. Now let's ask Python to `describe()` this data:
 
 ```{python}
-afl_margins['blowouts'].describe()
+afl_margins["blowouts"].describe()
 ```
 
 In this context, `describe` gives us the total number of games (176), the number of categories for those games (2, either blowout or not a blowout), the most common category (False, that is, not a blowout), and a count for the more common category. A little cryptic, but not entirely unreasonable. 
@@ -743,11 +778,12 @@ In this context, `describe` gives us the total number of games (176), the number
 
 ### "Describing" a data frame
 
-Okay what about data frames? When you `describe()` a dataframe, it produces a slightly condensed summary of each variable inside the data frame (as long as you specify that you want `'all'` the variables). To give you a sense of how this can be useful, let's try this for a new data set, one that you've never seen before. The data is stored in the `clinical_trial_data.csv` file, and we'll use it a lot in a [later chapter](comparing-several-means.qmd#sec-ANOVA) when we discuss analysis of variance (you can find a complete description of the data at the start of that chapter). Let's load it, and see what we've got:
+Okay what about data frames? When you `describe()` a dataframe, it produces a slightly condensed summary of each variable inside the data frame (as long as you specify that you want `"all"` the variables). To give you a sense of how this can be useful, let's try this for a new data set, one that you've never seen before. The data is stored in the `clinical_trial_data.csv` file, and we'll use it a lot in a [later chapter](comparing-several-means.qmd#sec-ANOVA) when we discuss analysis of variance (you can find a complete description of the data at the start of that chapter). Let's load it, and see what we've got:
 
 ```{python}
 import pandas as pd
-file = 'data/clinical_trial_data.csv'
+
+file = "data/clinical_trial_data.csv"
 
 df_clintrial = pd.read_csv(file)
 df_clintrial.head()
@@ -756,10 +792,10 @@ df_clintrial.head()
 Our dataframe `df_clintrial` contains three variables, `drug`, `therapy` and `mood_gain`. Presumably then, this data is from a clinical trial of some kind, in which people were administered different drugs, and the researchers looked to see what the drugs did to their mood. Let's see if the `describe()` function sheds a little more light on this situation:
 
 ```{python}
-df_clintrial.describe(include = 'all')
+df_clintrial.describe(include="all")
 ```
 
-If we want to `describe` the entire dataframe, we need to add the argument  `include = 'all'`. This gives us information on all of the of columns, but this is still rather limited. I mean, I guess I learned something about this data, but if we want to really understand these data, we will have to use other tools to investigate them. That is what the rest of this book is about.
+If we want to `describe` the entire dataframe, we need to add the argument  `include="all"`. This gives us information on all of the of columns, but this is still rather limited. I mean, I guess I learned something about this data, but if we want to really understand these data, we will have to use other tools to investigate them. That is what the rest of this book is about.
 
 ## Standard scores {#sec-zcores}
 
@@ -808,7 +844,7 @@ After spending so much time looking at the AFL data, I'm starting to get bored w
 ```{python}
 import pandas as pd
 
-file = 'data/parenthood.csv'
+file = "data/parenthood.csv"
 parenthood = pd.read_csv(file)
 
 parenthood.head()
@@ -828,10 +864,16 @@ Finally, to give a graphical depiction of what each of the three interesting var
 #| code-fold: true
 #| fig-cap: |
 #|   Histograms for the three interesting variables in the parenthood data set.
-long = parenthood[['danielle_grump', 'danielle_sleep', 'baby_sleep']].melt()
-grid = sns.displot(data=long, x='value', col='variable', height=3,
-                   common_bins=False, facet_kws={'sharex': False})
-grid.set_titles('{col_name}').set(xlabel='', ylabel='', yticks=[])
+long = parenthood[["danielle_grump", "danielle_sleep", "baby_sleep"]].melt()
+grid = sns.displot(
+    data=long,
+    x="value",
+    col="variable",
+    height=3,
+    common_bins=False,
+    facet_kws={"sharex": False},
+)
+grid.set_titles("{col_name}").set(xlabel="", ylabel="", yticks=[])
 
 plt.show()
 ```
@@ -855,7 +897,12 @@ One thing to note: just because Python can calculate dozens of different statist
 #| fig-cap: |
 #|   Scatterplots showing the relationship between danielle_sleep and danielle_grump (left) and the
 #|   relationship between baby_sleep and danielle_grump (right).
-sns.pairplot(data=parenthood, x_vars=['danielle_sleep', 'baby_sleep'], y_vars='danielle_grump', height=3.5)
+sns.pairplot(
+    data=parenthood,
+    x_vars=["danielle_sleep", "baby_sleep"],
+    y_vars="danielle_grump",
+    height=3.5,
+)
 
 plt.show()
 ```
@@ -874,8 +921,8 @@ In contrast, let's consider @fig-sleep_scatter2. If we compare the scatterplot o
 from matplotlib import pyplot as plt
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
-sns.scatterplot(data=parenthood, x='baby_sleep', y='danielle_grump', ax=axes[0])
-sns.scatterplot(data=parenthood, x='baby_sleep', y='danielle_sleep', ax=axes[1])
+sns.scatterplot(data=parenthood, x="baby_sleep", y="danielle_grump", ax=axes[0])
+sns.scatterplot(data=parenthood, x="baby_sleep", y="danielle_sleep", ax=axes[1])
 
 plt.show()
 ```
@@ -893,12 +940,16 @@ We can make these ideas a bit more explicit by introducing the idea of a **_corr
 rng = np.random.default_rng(1)
 strengths = [0, 0.33, 0.66, 1]
 
-fig, axes = plt.subplots(2, 4, figsize=(10, 5), sharex=True, sharey=True, layout='constrained')
+fig, axes = plt.subplots(
+    2, 4, figsize=(10, 5), sharex=True, sharey=True, layout="constrained"
+)
 for row, sign in zip(axes, [1, -1]):
     for ax, r in zip(row, strengths):
-        x, y = rng.multivariate_normal([0, 0], [[1, sign * r], [sign * r, 1]], 100).T
+        x, y = rng.multivariate_normal(
+            [0, 0], [[1, sign * r], [sign * r, 1]], 100
+        ).T
         sns.scatterplot(x=x, y=y, s=15, ax=ax)
-        ax.set_title(f'$r = {sign * r:g}$')
+        ax.set_title(f"$r = {sign * r:g}$")
 
 plt.show()
 ```
@@ -930,8 +981,8 @@ Calculating correlations in Python can be done using the `corr()` method. The si
 [^note13]: If you are reading this after having already completed the chapter on [hypothesis testing](hypothesis-testing.qmd#sec-hypothesis-testing) you might be wondering about hypothesis tests for correlations. This can be done with `pingouin.corr` (or `scipy.stats.pearsonr`, or `scipy.stats.spearmanr`).
 
 ```{python}
-x = parenthood['danielle_sleep']
-y = parenthood['danielle_grump']
+x = parenthood["danielle_sleep"]
+y = parenthood["danielle_grump"]
 ```
 
 ```{python}
@@ -952,13 +1003,36 @@ Naturally, in real life you don't see many correlations of 1. So how should you 
 #| label: tbl-correlation-guide
 #| code-fold: true
 #| tbl-cap: "A rough guide to interpreting correlations. Note that I say a rough guide. There aren’t hard and fast rules for what counts as strong or weak relationships. It depends on the context."
-guide = pd.DataFrame({
-    'Correlation': ['-1.0 to -0.9', '-0.9 to -0.7', '-0.7 to -0.4', '-0.4 to -0.2', '-0.2 to 0',
-                    '0 to 0.2', '0.2 to 0.4', '0.4 to 0.7', '0.7 to 0.9', '0.9 to 1.0'],
-    'Strength': ['Very strong', 'Strong', 'Moderate', 'Weak', 'Negligible',
-                 'Negligible', 'Weak', 'Moderate', 'Strong', 'Very strong'],
-    'Direction': ['Negative'] * 5 + ['Positive'] * 5})
-guide.set_index('Correlation')
+guide = pd.DataFrame(
+    {
+        "Correlation": [
+            "-1.0 to -0.9",
+            "-0.9 to -0.7",
+            "-0.7 to -0.4",
+            "-0.4 to -0.2",
+            "-0.2 to 0",
+            "0 to 0.2",
+            "0.2 to 0.4",
+            "0.4 to 0.7",
+            "0.7 to 0.9",
+            "0.9 to 1.0",
+        ],
+        "Strength": [
+            "Very strong",
+            "Strong",
+            "Moderate",
+            "Weak",
+            "Negligible",
+            "Negligible",
+            "Weak",
+            "Moderate",
+            "Strong",
+            "Very strong",
+        ],
+        "Direction": ["Negative"] * 5 + ["Positive"] * 5,
+    }
+)
+guide.set_index("Correlation")
 ```
 
 However, something that can never be stressed enough is that you should *always* look at the scatterplot before attaching any interpretation to the data. A correlation might not mean what you think it means. The classic illustration of this is "Anscombe's Quartet" [@Anscombe1973], which is a collection of four data sets. Each data set has two variables, an $X$ and a $Y$. For all four data sets the mean value for $X$ is 9 and the mean for $Y$ is 7.5. The standard deviations for all $X$ variables are almost identical, as are those for the $Y$ variables. And in each case the correlation between $X$ and $Y$ is $r = 0.816$. You can verify this yourself, like this:
@@ -971,21 +1045,16 @@ y3 = [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73]
 x4 = [8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8]
 y4 = [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]
 
-df = pd.DataFrame(
-    {'x': x,
-     'y1': y1,
-     'y2': y2,
-     'y3': y3,
-     'x4': x4,
-     'y4': y4
-    })
+df = pd.DataFrame({"x": x, "y1": y1, "y2": y2, "y3": y3, "x4": x4, "y4": y4})
 
-pd.Series({
-    "x and y1": df['x'].corr(df['y1']),
-    "x and y2": df['x'].corr(df['y2']),
-    "x and y3": df['x'].corr(df['y3']),
-    "x4 and y4": df['x4'].corr(df['y4']),
-})
+pd.Series(
+    {
+        "x and y1": df["x"].corr(df["y1"]),
+        "x and y2": df["x"].corr(df["y2"]),
+        "x and y3": df["x"].corr(df["y3"]),
+        "x4 and y4": df["x4"].corr(df["y4"]),
+    }
+)
 ```
 
 and so on. 
@@ -998,8 +1067,10 @@ You'd think that these four data sets would look pretty similar to one another. 
 #| code-fold: true
 #| fig-cap: |
 #|   Anscombe’s quartet. All four of these data sets have a Pearson correlation of $r = .816$, but they are qualitatively different from one another.
-fig, axes = plt.subplots(2, 2, figsize=(8, 5), sharey=True, layout='constrained')
-for ax, x, y in zip(axes.flat, ['x', 'x', 'x', 'x4'], ['y1', 'y2', 'y3', 'y4']):
+fig, axes = plt.subplots(
+    2, 2, figsize=(8, 5), sharey=True, layout="constrained"
+)
+for ax, x, y in zip(axes.flat, ["x", "x", "x", "x4"], ["y1", "y2", "y3", "y4"]):
     sns.scatterplot(data=df, x=x, y=y, ax=ax)
 
 plt.show()
@@ -1017,7 +1088,7 @@ To illustrate, consider the data plotted in @fig-rankcorr, showing the relations
 ```{python}
 import pandas as pd
 
-file = 'data/effort.csv'
+file = "data/effort.csv"
 
 effort = pd.read_csv(file)
 
@@ -1027,7 +1098,7 @@ effort
 If we run a standard Pearson correlation, it shows a strong relationship between hours worked and grade received,
 
 ```{python}
-effort['hours'].corr(effort['grade'])
+effort["hours"].corr(effort["grade"])
 ```
 
 ```{python}
@@ -1036,8 +1107,10 @@ effort['hours'].corr(effort['grade'])
 #| code-fold: true
 #| fig-cap: |
 #|   The relationship between hours worked and grade received, for a toy data set consisting of only 10 students (each dot corresponds to one student). The dashed line through the middle shows the linear relationship between the two variables. This produces a strong Pearson correlation of $r = .91$. However, the interesting thing to note here is that there's actually a perfect monotonic relationship between the two variables: in this toy example at least, increasing the hours worked always increases the grade received, as illustrated by the solid line. This is reflected in a Spearman correlation of $\rho = 1$. With such a small data set, however, it's an open question as to which version better describes the actual relationship involved.
-ax = sns.regplot(data=effort, x='hours', y='grade', ci=None, line_kws={'linestyle': '--'})
-sns.lineplot(data=effort, x='hours', y='grade', color='black', ax=ax)
+ax = sns.regplot(
+    data=effort, x="hours", y="grade", ci=None, line_kws={"linestyle": "--"}
+)
+sns.lineplot(data=effort, x="hours", y="grade", color="black", ax=ax)
 
 plt.show()
 ```
@@ -1066,8 +1139,8 @@ Okay, so let's have a look at our students when we rank them from worst to best 
 Hm. These are *identical*. The student who put in the most effort got the best grade, the student with the least effort got the worst grade, etc. We can get Python to construct new variables with these rankings using the `rank()` method, and specifying which columns in our dataframe we want to rank, like this:
 
 ```{python}
-ranked_hours = effort['hours'].rank()
-ranked_grades = effort['grade'].rank()
+ranked_hours = effort["hours"].rank()
+ranked_grades = effort["grade"].rank()
 ```
 
 As the table above shows, these two rankings are identical, so if we now correlate them we get a perfect relationship:
@@ -1081,7 +1154,7 @@ What we've just re-invented is **_Spearman's rank order correlation_**, usually 
 [^note14]: Yikes, that's two uses of the word method, and they mean different things. Sigh. Language is hard, and things get confusing when code-switching between human language and computer language!
 
 ```{python}
-effort['hours'].corr(effort['grade'], method="spearman")
+effort["hours"].corr(effort["grade"], method="spearman")
 ```
 
 The default value of the `method` argument is `"pearson"`, which is why we didn't have to specify it earlier on when we were doing Pearson correlations, although we could have, for extra clarity.
@@ -1096,7 +1169,7 @@ There's one last topic that I want to discuss briefly in this chapter, and that'
 Let's start with the simplest case, in which you're trying to calculate descriptive statistics for a single variable which has missing data. In Python, this means that there will be `nan` ("not a number") values in your data vector. Let's create a variable like that:
 
 ```{python}
-partial = [10, 20, float('nan'), 30]
+partial = [10, 20, float("nan"), 30]
 ```
 
 Let's assume that you want to calculate the mean of this variable. By default, Python assumes that you want to calculate the mean using all four elements of this vector, which is probably the safest thing for a dumb automaton to do, but it's rarely what you actually want. Why not? Well, remember that although `nan` stands for "not a number", the more accurate interpretation of `nan` here is "There should be a number here, but I don't know what that number is". This means that `1 + nan = nan`: if I add 1 to some number that I don't know (i.e., the `nan`) then the answer is *also* a number that I don't know. As a consequence, if you don't explicitly tell Python to ignore the `nan` values, and the data set does have missing values, then the output will itself be a missing value. If I try to calculate the mean of the `partial` vector, without doing anything about the missing value, here's what happens:
@@ -1111,11 +1184,13 @@ Technically correct, but deeply unhelpful. There are a few ways to deal with thi
 import numpy as np
 import pandas as pd
 
-pd.Series({
-    "nanmean": np.nanmean(partial),
-    "nanmedian": np.nanmedian(partial),
-    "nanstd": np.nanstd(partial),
-})
+pd.Series(
+    {
+        "nanmean": np.nanmean(partial),
+        "nanmedian": np.nanmedian(partial),
+        "nanstd": np.nanstd(partial),
+    }
+)
 ```
 
 This is great! Now we can get the descriptive statistics we want, without those pesky `nan`s getting in the way. Still, it is a little tedious to need to remember to use the `np.nan` version of these functions when dealing with data containing `nan`s (which real data sets often do). As a bit of a consolation, `pandas` dataframes can already calculate these statistics for us, and ignore `nan`s by default. So, if we put our data in a `pandas` dataframe, we don't need to worry about it:
@@ -1124,25 +1199,29 @@ This is great! Now we can get the descriptive statistics we want, without those 
 import pandas as pd
 
 df = pd.DataFrame(
-    {'var1': partial,
-     'var2': [10, float('nan'), float('nan'), 35],
-     'var3': [float('nan'), 12, 18, 27]
-    }) 
+    {
+        "var1": partial,
+        "var2": [10, float("nan"), float("nan"), 35],
+        "var3": [float("nan"), 12, 18, 27],
+    }
+)
 
 df
 ```
 
 ```{python}
-df['var1'].agg(['mean', 'median', 'std'])
+df["var1"].agg(["mean", "median", "std"])
 ```
 
 This is also great, but there is one little niggling problem. `var1` in our dataframe is the same as the `partial` variable we defined earlier. The mean and median values look the same as when we used the `numpy` methods, but the standard deviation is a little bit different. What's up with that? As it turns out, `numpy` and `pandas` calculate standard deviation in slightly different ways: `numpy` uses $N$ in the denominator, while `pandas` uses the "unbiased estimator" $N-1$ in the denominator. To make `numpy` behave like `pandas`, we need to pass the `ddof=1` argument to `nanstd()`, like so:
 
 ```{python}
-pd.Series({
-    "pandas std": df['var1'].std(),
-    "numpy nanstd, ddof=1": np.nanstd(partial, ddof=1),
-})
+pd.Series(
+    {
+        "pandas std": df["var1"].std(),
+        "numpy nanstd, ddof=1": np.nanstd(partial, ddof=1),
+    }
+)
 ```
 
 and all is well!
@@ -1157,7 +1236,7 @@ I mentioned earlier that correlation is a special case. It doesn't have an `np.n
 ```{python}
 import pandas as pd
 
-file = 'data/parenthood2.csv'
+file = "data/parenthood2.csv"
 
 parenthood2 = pd.read_csv(file)
 parenthood2.head()
@@ -1184,10 +1263,12 @@ parenthood2.dropna().corr()
 By checking the length of `parenthood2` and `parenthood2.dropna()`, we can see that using `dropna()` removes 27 entire rows from our data:
 
 ```{python}
-pd.Series({
-    "all rows": len(parenthood2),
-    "rows with no missing value": len(parenthood2.dropna()),
-})
+pd.Series(
+    {
+        "all rows": len(parenthood2),
+        "rows with no missing value": len(parenthood2.dropna()),
+    }
+)
 ```
 
 The results from `parenthood2.corr()` and `parenthood2.dropna().corr()` are similar, but not quite the same. The two approaches have different strengths and weaknesses. The "pairwise" approach, the one in which Python only drops observations when they are involved in the comparison at hand, has the advantage that it keeps more observations, so you're making use of more of your data and (as we'll discuss in tedious detail in the chapter on [estimation](estimation.qmd#sec-estimation)) this improves the reliability of your estimated correlation. On the other hand, it means that every correlation in your correlation matrix is being computed from a slightly different set of observations, which can be awkward when you want to compare the different correlations that you've got. 

@@ -14,7 +14,20 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else "_book")
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
+VOID = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "wbr",
+}
 
 
 class Page(HTMLParser):
@@ -37,16 +50,28 @@ class Page(HTMLParser):
         if tag in {"img", "svg", "table"} or "aria-label" in attrs:
             self.mark()
         if tag == "img" and self.in_main and not attrs.get("alt"):
-            self.problems.append(f"image with no alt text: {attrs.get('src', '')[:80]}")
+            self.problems.append(
+                f"image with no alt text: {attrs.get('src', '')[:80]}"
+            )
         if tag not in VOID:
             self.open.append([tag, attrs, False])
 
     def handle_endtag(self, tag):
         while self.open:
             name, attrs, filled = self.open.pop()
-            if filled and self.open and name not in {"figcaption", "pre", "details", "script", "style"}:
+            if (
+                filled
+                and self.open
+                and name
+                not in {"figcaption", "pre", "details", "script", "style"}
+            ):
                 self.open[-1][2] = True
-            if name == "a" and self.in_main and attrs.get("href") and not filled:
+            if (
+                name == "a"
+                and self.in_main
+                and attrs.get("href")
+                and not filled
+            ):
                 self.problems.append(f"link with no text: {attrs['href']}")
             if name == "figure" and not filled:
                 self.problems.append("figure with no image or table")
@@ -56,9 +81,15 @@ class Page(HTMLParser):
             self.in_main = False
 
     def handle_data(self, data):
-        if self.in_main and not any(tag in {"pre", "code", "script", "style"} for tag, *_ in self.open):
-            for leak in re.findall(r"\?@?(?:fig|tbl|sec|eq)-[\w-]+|:{3,}.{0,30}|\{#\S+", data):
-                self.problems.append(f"unresolved reference or stray markup: {leak}")
+        if self.in_main and not any(
+            tag in {"pre", "code", "script", "style"} for tag, *_ in self.open
+        ):
+            for leak in re.findall(
+                r"\?@?(?:fig|tbl|sec|eq)-[\w-]+|:{3,}.{0,30}|\{#\S+", data
+            ):
+                self.problems.append(
+                    f"unresolved reference or stray markup: {leak}"
+                )
         inside_link = any(tag == "a" for tag, *_ in self.open)
         if data.strip() and inside_link:
             self.mark()
@@ -85,9 +116,16 @@ for name, page in pages.items():
                 page.problems.append(f"link to a missing section: {href}")
         elif not (SITE / target).exists():
             page.problems.append(f"link to a missing file: {href}")
-    for key in re.findall(r'data-cites="([^"]+)"[^>]*>\(?<strong>', (SITE / name).read_text()):
+    for key in re.findall(
+        r'data-cites="([^"]+)"[^>]*>\(?<strong>', (SITE / name).read_text()
+    ):
         page.problems.append(f"citation with no entry: {key}")
-    for path in set(re.findall(r"/(?:Users|home)/\w+/[\w./-]*(?:site-packages|lspbe)", (SITE / name).read_text())):
+    for path in set(
+        re.findall(
+            r"/(?:Users|home)/\w+/[\w./-]*(?:site-packages|lspbe)",
+            (SITE / name).read_text(),
+        )
+    ):
         page.problems.append(f"local path in the page: {path}")
     for problem in page.problems:
         print(f"{name}: {problem}")

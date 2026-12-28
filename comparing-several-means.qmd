@@ -24,13 +24,13 @@ So we have a single data frame called `clin.trial`, containing three variables; 
 For the purposes of this chapter, what we're really interested in is the effect of `drug` on `mood_gain`. The first thing to do is calculate some descriptive statistics and draw some graphs. In the chapters on [descriptive statistics](descriptive-statistics.qmd#sec-descriptives) and [data-wrangling](data-wrangling.qmd#sec-datawrangling) we discussed a variety of different functions that can be used for this purpose. For instance, we can use the `pd.crosstab()` function to see how many people we have in each group:
 
 ```{python}
-pd.crosstab(df['drug'], df['therapy'])
+pd.crosstab(df["drug"], df["therapy"])
 ```
 
 Similarly, we can use the `aggregate()` function to calculate means and standard deviations for the `mood_gain` variable broken down by which `drug` was administered:
 
 ```{python}
-df.groupby('drug')['mood_gain'].agg(['mean', 'std'])
+df.groupby("drug")["mood_gain"].agg(["mean", "std"])
 ```
 
 Finally, we can use `pointplot()` from the `seaborn` package to produce a pretty picture.
@@ -42,7 +42,7 @@ Finally, we can use `pointplot()` from the `seaborn` package to produce a pretty
 #|   Average mood gain as a function of drug administered. Error bars depict 95% confidence intervals associated with each of the group means.
 import seaborn as sns
 
-fig = sns.pointplot(x='drug', y = 'mood_gain', data = df)
+fig = sns.pointplot(x="drug", y="mood_gain", data=df)
 sns.despine()
 ```
 
@@ -57,7 +57,7 @@ How large are the differences between the three drugs, and which pairs of drugs 
 ```{python}
 import bayesplain as bp
 
-drugs = bp.compare_groups('mood_gain', by = 'drug', data = df)
+drugs = bp.compare_groups("mood_gain", by="drug", data=df)
 drugs.summary()
 ```
 
@@ -173,18 +173,28 @@ from matplotlib import pyplot as plt
 
 x = np.linspace(-10, 10, 400)
 means = [-4, -0.25, 3.5]
-spans = {'A: between-group variation\n(differences among group means)':
-             [(-4, -0.25, 0.18), (-0.25, 3.5, 0.18), (-4, 3.5, 0.155)],
-         'B: within-group variation\n(deviations from group means)':
-             [(mean - 1, mean + 1, 0.18) for mean in means]}
+spans = {
+    "A: between-group variation\n(differences among group means)": [
+        (-4, -0.25, 0.18),
+        (-0.25, 3.5, 0.18),
+        (-4, 3.5, 0.155),
+    ],
+    "B: within-group variation\n(deviations from group means)": [
+        (mean - 1, mean + 1, 0.18) for mean in means
+    ],
+}
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True)
 for ax, (title, arrows) in zip(axes, spans.items()):
     for mean in means:
-        sns.lineplot(x=x, y=stats.norm.pdf(x, mean, 2), color='black', ax=ax)
+        sns.lineplot(x=x, y=stats.norm.pdf(x, mean, 2), color="black", ax=ax)
     for start, end, height in arrows:
-        ax.annotate('', xy=(start, height), xytext=(end, height),
-                    arrowprops=dict(arrowstyle='<->', color='C1', shrinkA=0, shrinkB=0))
+        ax.annotate(
+            "",
+            xy=(start, height),
+            xytext=(end, height),
+            arrowprops=dict(arrowstyle="<->", color="C1", shrinkA=0, shrinkB=0),
+        )
     ax.set(title=title, xticks=[], yticks=[])
 
 plt.show()
@@ -315,44 +325,50 @@ Of course, if we actually wanted to get the *right* answer, we'd need to do this
 ```{python}
 #| code-fold: true
 # select the columns from the dataframe with the group and outcome measure data
-# this is not strictly necessary, but it makes it clearer what we are doing when we plug these data back into the new dataframe Y
-group = df['drug']
-outcome = df['mood_gain']
+# this is not strictly necessary, but it makes it clearer what we are doing when
+# we plug these data back into the new dataframe Y
+group = df["drug"]
+outcome = df["mood_gain"]
 
-# make a new dataframe called grouped, in which our data are associated by which group (drug treatment) the participant was in
-grouped = df.groupby('drug')
+# make a new dataframe called grouped, in which our data are associated by which
+# group (drug treatment) the participant was in
+grouped = df.groupby("drug")
 
 # make a dataframe with the mean values for each group
 gp_means = grouped.mean(numeric_only=True)
 
-# flatten the indices of the new dataframe gp_means, because multiindices can be pretty annoying
+# flatten the indices of the new dataframe gp_means, because multiindices can be
+# pretty annoying
 gp_means = gp_means.reset_index()
 
-# make a list (grouped_means) that the is the length of the number of participants (which we get from the length of the variable "group",
-# which contained all the rows of the original dataframe)
-grouped_means = [0]*len(group)
+# make a list (grouped_means) that the is the length of the number of
+# participants (which we get from the length of the variable "group", which
+# contained all the rows of the original dataframe)
+grouped_means = [0] * len(group)
 
-# go through every row in the dataframe "gp_means", which contains the names of the three drugs,
-# then check in every row of the variable group (which contains the drug name for each participant)
-# and if the drug names match, put the mean mood gain in the corresponding row of "grouped_means"
-for s, val in enumerate(gp_means['drug']):
+# go through every row in the dataframe "gp_means", which contains the names of
+# the three drugs, then check in every row of the variable group (which contains
+# the drug name for each participant) and if the drug names match, put the mean
+# mood gain in the corresponding row of "grouped_means"
+for s, val in enumerate(gp_means["drug"]):
     for x, drug in enumerate(group):
         if val == drug:
-            grouped_means[x] = round(gp_means['mood_gain'][s],2)
+            grouped_means[x] = round(gp_means["mood_gain"][s], 2)
 
-# build a new dataframe Y with a row for each participant, with columns for drug name (group), each participants' outcome (mood gain),
-# and the average (mean) mood gain for all participants who were in the same treatment group.
+# build a new dataframe Y with a row for each participant, with columns for drug
+# name (group), each participants' outcome (mood gain), and the average (mean)
+# mood gain for all participants who were in the same treatment group.
 Y = pd.DataFrame(
-    {'group': group,
-     'outcome': outcome,
-     'group_means': grouped_means
-    }) 
+    {"group": group, "outcome": outcome, "group_means": grouped_means}
+)
 
-# add a column to the dataframe Y showing the distance (residual) of each individual from their group's mean
-Y['dev_from_group_means'] = Y['outcome'] - Y['group_means']
+# add a column to the dataframe Y showing the distance (residual) of each
+# individual from their group's mean
+Y["dev_from_group_means"] = Y["outcome"] - Y["group_means"]
 
-# add a column to the dataframe Y with the same values as the column before (residuals), but squared (multiplied by themselves)
-Y['squared_devs'] = Y['dev_from_group_means']**2
+# add a column to the dataframe Y with the same values as the column before
+# (residuals), but squared (multiplied by themselves)
+Y["squared_devs"] = Y["dev_from_group_means"] ** 2
 ```
 
 This is where the basic Python [skills](getting-started-with-python.qmd#sec-getting-started-with-python), programming [skills](basic-programming.qmd#sec-programming), and data-wrangling [skills](data-wrangling.qmd#sec-datawrangling) you learned way back at the beginning of this book really start to pay off. It might not be obvious from inspection what these commands are doing: as a general rule, the human brain seems to just shut down when faced with a big block of programming. However, I strongly suggest that -- if you're like me and tend to find that the mere sight of this code makes you want to look away and see if there's any beer left in the fridge or a game of footy on the telly -- you take a moment and look closely at these commands, and the many comments I have written, one at a time. Every single one of these commands is something you've seen before somewhere else in the book. There's nothing novel about them (though I admit that `reset_index` has appeared only once, and there aren't many nested `for` statements in this book), so if you're not quite sure how these commands work, this might be a good time to try playing around with them yourself, to try to get a sense of what's happening. On the other hand, if this does seem to make sense, then you won't be all that surprised at what happens when we look at the output of all this code, `Y`, and we see...
@@ -364,7 +380,7 @@ Y
 If you compare this output to the contents of the table I've been constructing by hand, you can see that Python has done exactly the same calculations that I was doing (albeit with a few minuscule differences due to rounding), and much faster too. So, if we want to finish the calculations of the within-group sum of squares in Python, we just ask for the `sum()` of the `squared_devs` variable:
 
 ```{python}
-SSw = Y['squared_devs'].sum()
+SSw = Y["squared_devs"].sum()
 SSw
 ```
 
@@ -397,31 +413,28 @@ $$
 As you can see, the between group calculations are a lot shorter, so you probably wouldn't usually want to bother using Python as your calculator. However, if you *did* decide to do so, here's one way you could do it:
 
 ```{python}
-grouped = df.groupby('drug')
+grouped = df.groupby("drug")
 gp_means = grouped.mean(numeric_only=True)
 gp_means = gp_means.reset_index()
-group = list(gp_means['drug'])
-gp_means = list(gp_means['mood_gain'])
+group = list(gp_means["drug"])
+gp_means = list(gp_means["mood_gain"])
 
-grand_mean = round(df['mood_gain'].mean(),2)
-grand_mean = [grand_mean]*3
-
+grand_mean = round(df["mood_gain"].mean(), 2)
+grand_mean = [grand_mean] * 3
 
 
 Y = pd.DataFrame(
-    {'group': group,
-     'gp_means': gp_means,
-     'grand_mean': grand_mean 
-    }) 
+    {"group": group, "gp_means": gp_means, "grand_mean": grand_mean}
+)
 
-Y['dev_from_grandmean'] = Y['gp_means'] - Y['grand_mean']
-Y['squared_devs'] = Y['dev_from_grandmean']**2
+Y["dev_from_grandmean"] = Y["gp_means"] - Y["grand_mean"]
+Y["squared_devs"] = Y["dev_from_grandmean"] ** 2
 
-xtab = pd.crosstab(index = df["drug"], columns = "count")
+xtab = pd.crosstab(index=df["drug"], columns="count")
 xtab = xtab.reset_index()
 
-Y['group_sizes'] = xtab['count']
-Y['weighted_squared_devs'] = Y['group_sizes'] * Y['squared_devs']
+Y["group_sizes"] = xtab["count"]
+Y["weighted_squared_devs"] = Y["group_sizes"] * Y["squared_devs"]
 ```
 
 I won't actually try to explain this code line by line this time, but -- just like last time -- there's nothing in there that we haven't seen in several places elsewhere in the book, so I'll leave it as an exercise for you to make sure you understand it. Once again, we can dump all our variables into a data frame so that we can print it out as a nice table:
@@ -433,7 +446,7 @@ Y
 Clearly, these are basically the same numbers that we got before. There are a few tiny differences, but that's only because the hand-calculated versions have some small errors caused by the fact that I rounded all my numbers to 2 decimal places at each step in the calculations, whereas Python only does it at the end (obviously, Python's version is more accurate). Anyway, here's the Python command showing the final step:
 
 ```{python}
-SSb = sum(Y['weighted_squared_devs'])
+SSb = sum(Y["weighted_squared_devs"])
 SSb
 ```
 
@@ -474,7 +487,8 @@ Woohooo! This is terribly exciting, yes? Now that we have our test statistic, th
 
 ```{python}
 from scipy import stats
-p = 1-stats.f.cdf(18.6, 2, 15)
+
+p = 1 - stats.f.cdf(18.6, 2, 15)
 p
 ```
 
@@ -502,7 +516,7 @@ I'm pretty sure I know what you're thinking after reading the last section, *esp
 
 Now, as you can imagine, there are several Python modules available that provide tools for taking the pain out of calculating ANOVAs. `scipy`, for example, has `stats.f_oneway` which, in the typical, laconic fashion of `scipy`, spits out an $F$-value, a $p$-value, and not much more. We have already used `scipy.stats` above to find our $p$-value by hand. I am going to recommend an entirely different package, though: `statsmodels`. These things go in and out of fashion, but for my money, `statsmodels` is quickly becoming the go-to Python package for anything beyond a humble $t$-test. `statsmodels` builds on a more modern approach to statistics which goes beyond what we can deal with here, but suffice to say, that among other things, it is an easy way to get your ANOVA work done. 
 
-The key to working with `statsmodels` is the `formula`, so let's take a look at that. A `statsmodels` formula (which will instantly feel familiar to anyone who has worked with the programming language R before) begins with the _dependent variable_ or _outcome measure_: basically the thing we are trying to understand. The _outcome measure_ goes on the left side of the `~`character, which I read in my head as "predicted by". To the right of the `~` comes, unsurprisingly, the _predictor variables_, or _independent variables_ if you prefer. So, in our case, we are investigating whether or not there are significant differences between the three drug types: placebo, anxifree, and joyzepam. In other words, we want to know if variation in the variable `mood_gain` that can be accounted for by these three groups is greater than the variation within the groups. Or, in still other words, whether `mood_gain` can be _predicted by_ `drug`. So, our formula is `'mood_gain ~ drug'`.
+The key to working with `statsmodels` is the `formula`, so let's take a look at that. A `statsmodels` formula (which will instantly feel familiar to anyone who has worked with the programming language R before) begins with the _dependent variable_ or _outcome measure_: basically the thing we are trying to understand. The _outcome measure_ goes on the left side of the `~`character, which I read in my head as "predicted by". To the right of the `~` comes, unsurprisingly, the _predictor variables_, or _independent variables_ if you prefer. So, in our case, we are investigating whether or not there are significant differences between the three drug types: placebo, anxifree, and joyzepam. In other words, we want to know if variation in the variable `mood_gain` that can be accounted for by these three groups is greater than the variation within the groups. Or, in still other words, whether `mood_gain` can be _predicted by_ `drug`. So, our formula is `"mood_gain ~ drug"`.
 
 Before we run the ANOVA, let's just remember what the data look like:
 
@@ -516,7 +530,7 @@ Now, let's let `statsmodels` do its magic. To do the same ANOVA that I laborious
 import statsmodels.api as sm
 from statsmodels.formula.api import ols
 
-formula = 'mood_gain ~ drug'
+formula = "mood_gain ~ drug"
 
 model = ols(formula, data=df).fit()
 
@@ -533,10 +547,7 @@ So, `statsmodels` provides a pretty easy way to get ANOVAs done, but back when w
 ```{python}
 import pingouin as pg
 
-pg.anova(dv='mood_gain', 
-         between='drug', 
-         data=df,
-         detailed=True)
+pg.anova(dv="mood_gain", between="drug", data=df, detailed=True)
 ```
 
 If you check, you'll see we get the same answer either way. So that's _two_ easy ways to do ANOVA in Python! Time for beer and football!
@@ -567,7 +578,7 @@ can be interpreted as if it referred to the *magnitude* of a Pearson correlation
 It's pretty straightforward to calculate it directly from the numbers in the ANOVA table. In fact, since I've already got the `SSw` and `SSb` variables lying around from my earlier calculations, I can do this:
 
 ```{python}
-SStot = SSb + SSw          # total sums of squares
+SStot = SSb + SSw  # total sums of squares
 eta_squared = SSb / SStot  # eta-squared value
 eta_squared
 ```
@@ -606,7 +617,7 @@ By rejecting the null hypothesis, we've decided that we *don't* believe that \#1
 #| fig-alt: "Mean mood gain with 95% intervals: Joyzepam lies well above Anxifree and the placebo, whose intervals overlap."
 import seaborn as sns
 
-fig = sns.pointplot(x='drug', y = 'mood_gain', data = df)
+fig = sns.pointplot(x="drug", y="mood_gain", data=df)
 sns.despine()
 ```
 
@@ -614,10 +625,10 @@ Looking at the figure, it's tempting to conclude that Joyzepam is better than th
 
 ### Pairwise posteriors and partial pooling {#sec-partial-pooling}
 
-The table from `.pairwise()` in [the posterior for several averages](#sec-groups-posterior) already estimates the three differences those propositions concern, one row each. Picking out the largest difference in that table misleads, though, because among groups that are really alike the largest observed difference overstates the real difference. *Partial pooling* corrects that overstatement: each group's average is pulled toward the overall average, the less precise groups further, by an amount learned from how far apart the averages lie relative to their uncertainty. With `pool = True`:
+The table from `.pairwise()` in [the posterior for several averages](#sec-groups-posterior) already estimates the three differences those propositions concern, one row each. Picking out the largest difference in that table misleads, though, because among groups that are really alike the largest observed difference overstates the real difference. *Partial pooling* corrects that overstatement: each group's average is pulled toward the overall average, the less precise groups further, by an amount learned from how far apart the averages lie relative to their uncertainty. With `pool=True`:
 
 ```{python}
-pooled = bp.compare_groups('mood_gain', by = 'drug', data = df, pool = True)
+pooled = bp.compare_groups("mood_gain", by="drug", data=df, pool=True)
 pooled.pairwise()
 ```
 
@@ -700,6 +711,7 @@ Although it's a little harder to calculate, the Holm correction has some very ni
 ```{python}
 #| include: false
 import numpy as np
+
 np.seterr(all="ignore")
 ```
 
@@ -707,10 +719,7 @@ np.seterr(all="ignore")
 import pingouin as pg
 
 # pairwise t-tests with Holm correction
-pg.pairwise_tests(dv='mood_gain', 
-                   between='drug', 
-                   padjust='holm', 
-                   data=df)
+pg.pairwise_tests(dv="mood_gain", between="drug", padjust="holm", data=df)
 ```
 
 As you can see, the biggest $p$-value (corresponding to the comparison between Anxifree and the placebo) is unaltered: it is exactly the same as the value in the ``p-unc`` ("uncorrected" $p$-value) column as in the ``p-corr`` ("corrected" $p$-value) column. In contrast, the smallest $p$-value (Joyzepam versus placebo) has been multiplied by three.
@@ -786,19 +795,16 @@ Okay, so how do we run the Levene test? Obviously, since the Levene test is just
 ```{python}
 import pingouin as pg
 
-pg.homoscedasticity(data=df, 
-                    dv="mood_gain", 
-                    group="drug").round(2)
+pg.homoscedasticity(data=df, dv="mood_gain", group="drug").round(2)
 ```
 
 If we look at the output, we see that the test is non-significant $(F_{2,15} = 1.47, p = .26)$, so it looks like the homogeneity of variance assumption is fine. By default, the `pingouin`'s `homoscedasticity` function actually does the Brown-Forsythe test. If you want to use the mean instead, then you need to explicitly set the `center` argument, like this:
 
 ```{python}
 # Original Levene test
-pg.homoscedasticity(data=df, 
-                    dv="mood_gain", 
-                    group="drug",
-                    center = "mean").round(2)
+pg.homoscedasticity(data=df, dv="mood_gain", group="drug", center="mean").round(
+    2
+)
 ```
 
 That being said, in most cases it's probably best to stick to the default value, since the Brown-Forsythe test is a bit more robust than the original Levene test.
@@ -810,17 +816,13 @@ In our example, the homogeneity of variance assumption turned out to be a pretty
 ```{python}
 import pingouin as pg
 
-pg.welch_anova(dv='mood_gain', 
-               between='drug', 
-               data=df).round(2)
+pg.welch_anova(dv="mood_gain", between="drug", data=df).round(2)
 ```
 
 To understand what's happening here, let's compare these numbers to what we got [earlier](#sec-introduceaov) when we ran our original ANOVA. To save you the trouble of flicking back, here are those numbers again:
 
 ```{python}
-pg.anova(dv='mood_gain', 
-         between='drug', 
-         data=df).round(2)
+pg.anova(dv="mood_gain", between="drug", data=df).round(2)
 ```
 
 Okay, so originally our ANOVA gave us the result $F(2,15) = 18.6$, whereas the Welch one-way test gave us $F(2,9.49) = 26.32$. In other words, the Welch test has reduced the within-groups degrees of freedom from 15 to 9.49, and the $F$-value has increased from 18.6 to 26.32.
@@ -835,7 +837,7 @@ Testing the normality assumption is relatively straightforward. We have already 
 import statsmodels.api as sm
 from statsmodels.formula.api import ols
 
-formula = 'mood_gain ~ drug'
+formula = "mood_gain ~ drug"
 
 model = ols(formula, data=df).fit()
 res = model.resid
@@ -846,7 +848,7 @@ We can print them out too, though it's not exactly an edifying experience.  In f
 ```{python}
 #| fig-alt: "QQ plot of the residuals: the points follow the line and stay inside the dashed band."
 # QQ plot
-ax = pg.qqplot(res, dist='norm')
+ax = pg.qqplot(res, dist="norm")
 sns.despine()
 ```
 
@@ -862,13 +864,13 @@ sns.despine()
 ```
 
 ```{python}
-#Shapiro-Wilk test with Pingouin
+# Shapiro-Wilk test with Pingouin
 
 pg.normality(res)
 ```
 
 ```{python}
-#Shapiro-Wilk test with scipy
+# Shapiro-Wilk test with scipy
 
 from scipy.stats import shapiro
 
@@ -931,11 +933,17 @@ But wait, there's more! Dear lord, why is there always *more*? The story I've to
 ```{python}
 # Make a frequency table of the counts of unique values (mood gain)
 
-f = df['mood_gain'].value_counts().rename_axis('unique_values').reset_index(name='counts').sort_values('unique_values')
+f = (
+    df["mood_gain"]
+    .value_counts()
+    .rename_axis("unique_values")
+    .reset_index(name="counts")
+    .sort_values("unique_values")
+)
 f
 ```
 
-Looking at these frequencies, notice that the third entry in the frequency table has a value of $2$. Since this corresponds to a `mood_gain` of 0.3, this table is telling us that two people's mood increased by 0.3. More to the point, note that we can say that `f['counts'][2]` has a value of `2`. Or, in the mathematical notation I introduced above, this is telling us that $f_3 = 2$. Yay. So, now that we know this, the tie correction factor (TCF) is:
+Looking at these frequencies, notice that the third entry in the frequency table has a value of $2$. Since this corresponds to a `mood_gain` of 0.3, this table is telling us that two people's mood increased by 0.3. More to the point, note that we can say that `f["counts"][2]` has a value of `2`. Or, in the mathematical notation I introduced above, this is telling us that $f_3 = 2$. Yay. So, now that we know this, the tie correction factor (TCF) is:
 
 $$
 \mbox{TCF} = 1 - \frac{\sum_j {f_j}^3 - f_j}{N^3 - N} 
@@ -953,12 +961,10 @@ Despite the horror that we've gone through in trying to understand what the Krus
 ```{python}
 import pingouin as pg
 
-pg.kruskal(data=df, 
-        dv='mood_gain', 
-        between='drug').round(3)
+pg.kruskal(data=df, dv="mood_gain", between="drug").round(3)
 ```
 
-The Bayesian counterpart to the Kruskal-Wallis test is a robust model of the kind fitted with Bambi in [the chapter on comparing two means](comparing-two-means.qmd#sec-robust-model). With the formulas `'mood_gain ~ drug'` and `'sigma ~ drug'` and `family = 't'`, Bambi fits a $t$ distribution to each drug's gains.
+The Bayesian counterpart to the Kruskal-Wallis test is a robust model of the kind fitted with Bambi in [the chapter on comparing two means](comparing-two-means.qmd#sec-robust-model). With the formulas `"mood_gain ~ drug"` and `"sigma ~ drug"` and `family="t"`, Bambi fits a $t$ distribution to each drug's gains.
 
 ## On the relationship between ANOVA and the Student $t$ test {#sec-anovaandt}
 
@@ -966,17 +972,19 @@ There's one last thing I want to point out before finishing. It's something that
 
 ```{python}
 import pingouin as pg
-pg.anova(dv='mood_gain', 
-         between='therapy', 
-         data=df).round(3)
+
+pg.anova(dv="mood_gain", between="therapy", data=df).round(3)
 ```
 
 Overall, it looks like there's no significant effect here at all but, as we'll [soon see](factorial-anova.qmd#sec-anova2) this is actually a misleading  answer! In any case, it's irrelevant to our current goals: our interest here is in the $F$-statistic, which is $F(1,16) = 1.71$, and the $p$-value, which is .21. Since we only have two groups, I didn't actually need to resort to an ANOVA, I could have just decided to run a Student $t$-test. So let's see what happens when I do that. First, I'll just re-arrange the data in to wide format:
 
 ```{python}
 df_wide = pd.DataFrame(
-                {'no_therapy': df.loc[df['therapy'] == 'no.therapy']['mood_gain'],
-                 'CBT': df.loc[df['therapy'] == 'CBT']['mood_gain']})
+    {
+        "no_therapy": df.loc[df["therapy"] == "no.therapy"]["mood_gain"],
+        "CBT": df.loc[df["therapy"] == "CBT"]["mood_gain"],
+    }
+)
 ```
 
 Then we can run the test
@@ -984,41 +992,46 @@ Then we can run the test
 ```{python}
 import pingouin as pg
 
-pg.ttest(df_wide['no_therapy'], 
-         df_wide['CBT']).round(3)
+pg.ttest(df_wide["no_therapy"], df_wide["CBT"]).round(3)
 ```
 
 Curiously, the $p$-values are identical: once again we obtain a value of $p = .21$. But what about the test statistic? Having run a $t$-test instead of an ANOVA, we get a somewhat different answer, namely $t(16) = -1.3068$. However, there is a fairly straightforward relationship here. If we square the $t$-statistic
 
 ```{python}
-round((-1.307)**2,3)
+round((-1.307) ** 2, 3)
 ```
 
 we get the $F$-statistic from before. Kinda cool, innit?
 
 ## Ranking Baltimore's tracts by assessed value {#sec-tract-pooling}
 
-Which census tracts in the Baltimore sample have the highest average assessed values? A planner might rank them to target a program or to compare neighborhoods, but with only a few homes an average can be far from the tract's typical value by chance alone. Given `by =`, the function `estimate_mean()` estimates an average for each of many units and, with `pool = True`, [pools](#sec-partial-pooling) them, as `compare_groups()` does for a handful of groups. Tracts with fewer than two distinct values give no standard deviation to estimate, so they are left out; the 166 that remain hold from 3 to 132 sampled homes:
+Which census tracts in the Baltimore sample have the highest average assessed values? A planner might rank them to target a program or to compare neighborhoods, but with only a few homes an average can be far from the tract's typical value by chance alone. Given `by =`, the function `estimate_mean()` estimates an average for each of many units and, with `pool=True`, [pools](#sec-partial-pooling) them, as `compare_groups()` does for a handful of groups. Tracts with fewer than two distinct values give no standard deviation to estimate, so they are left out; the 166 that remain hold from 3 to 132 sampled homes:
 
 ```{python}
 import bayesplain as bp
 
 parcels = bp.datasets.load_parcels()
-parcels['value'] = parcels['assessed_value'] / 1000
-distinct = parcels.groupby('tract')['value'].nunique()
-parcels = parcels[parcels['tract'].isin(distinct[distinct >= 2].index)]
+parcels["value"] = parcels["assessed_value"] / 1000
+distinct = parcels.groupby("tract")["value"].nunique()
+parcels = parcels[parcels["tract"].isin(distinct[distinct >= 2].index)]
 
-raw = bp.estimate_mean('value', by = 'tract', data = parcels).groups()
-pooled = bp.estimate_mean('value', by = 'tract', data = parcels, pool = True).groups()
-ranking = pd.DataFrame({'homes': raw['n'], 'raw average': raw['estimate'],
-                        'pooled average': pooled['estimate'], 'weight': pooled['weight']})
-ranking.sort_values('raw average', ascending = False).head(5)
+raw = bp.estimate_mean("value", by="tract", data=parcels).groups()
+pooled = bp.estimate_mean("value", by="tract", data=parcels, pool=True).groups()
+ranking = pd.DataFrame(
+    {
+        "homes": raw["n"],
+        "raw average": raw["estimate"],
+        "pooled average": pooled["estimate"],
+        "weight": pooled["weight"],
+    }
+)
+ranking.sort_values("raw average", ascending=False).head(5)
 ```
 
 On the raw averages, in thousands of dollars, the top tract has an average of 540 but only four sampled homes. Pooling keeps 12% of that tract's departure from the average of all tracts, the `weight` column, and pulls it to 205. The tract second on the raw averages has 17 homes but widely varying values; it keeps 42% of its departure and falls out of the top five. Sorted by the pooled averages:
 
 ```{python}
-ranking.sort_values('pooled average', ascending = False).head(5)
+ranking.sort_values("pooled average", ascending=False).head(5)
 ```
 
 How far a tract's average moves depends on its precision, which falls with few homes or widely varying values; tracts with many homes and consistent values barely move.
@@ -1032,7 +1045,9 @@ The simplest case is the one you've spent this whole chapter on: a single-factor
 ```{python}
 from statsmodels.stats.power import FTestAnovaPower
 
-FTestAnovaPower().solve_power(effect_size = 0.25, k_groups = 4, alpha = 0.05, power = 0.8) / 4
+FTestAnovaPower().solve_power(
+    effect_size=0.25, k_groups=4, alpha=0.05, power=0.8
+) / 4
 ```
 
 That is about 44.6, which rounds up to 45 people in each group, 180 in all.
@@ -1044,7 +1059,7 @@ Which points at the real limitation of power analysis, one I'm still not convinc
 [Planning a study by its precision](estimation.qmd#sec-precision-planning) instead sets the sample size by the width of interval a study should produce. For a comparison of two of the groups, `bp.precision_planning_mean()` needs a guess at the outcome's standard deviation but none at the size of the effect. With a standard deviation of 1, so that the width is in standard deviations, the sample size for an interval half a standard deviation wide around the difference between two groups' means is:
 
 ```{python}
-bp.precision_planning_mean(target_width = 0.5, sd = 1, groups = 2)
+bp.precision_planning_mean(target_width=0.5, sd=1, groups=2)
 ```
 
 ## Summary

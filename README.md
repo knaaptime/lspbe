@@ -18,6 +18,7 @@ The environment is managed with [pixi](https://pixi.sh):
 pixi run render    # build the book into _book/
 pixi run preview   # serve it locally and rebuild on save
 pixi run check     # look for missing figures, dead links, and missing alt text
+pixi run format    # format the code cells with ruff
 ```
 
 Chapters execute when rendered, and `freeze: auto` keeps the results of

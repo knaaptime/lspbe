@@ -33,7 +33,17 @@ the data look like this:
 age = [17, 19, 21, 37, 18, 19, 47, 18, 19]
 score = [12, 10, 11, 15, 16, 14, 25, 21, 29]
 rt = [3.552, 1.624, 6.431, 7.132, 2.925, 4.662, 3.634, 3.635, 5.234]
-group = ["test", "test", "test", "test", "test", "control", "control", "control", "control"]
+group = [
+    "test",
+    "test",
+    "test",
+    "test",
+    "test",
+    "control",
+    "control",
+    "control",
+    "control",
+]
 ```
 
 So there are four variables in active memory: `age`, `rt`, `group` and `score`. And it just so happens that all four of them are the same size (i.e., they're all lists with 9 elements). Aaaand it just so happens that `age[0]` corresponds to the age of the first person, and `rt[0]` is the response time of that very same person, etc. In other words, you and I both know that all four of these variables correspond to the *same* data set, and all four of them are organised in exactly the same way. 
@@ -47,12 +57,7 @@ To see how they do this, let's create one. So how do we create a data frame? One
 ```{python}
 import pandas as pd
 
-df = pd.DataFrame(
-    {'age': age,
-     'score': score,
-     'rt': rt,
-     'group': group
-    })
+df = pd.DataFrame({"age": age, "score": score, "rt": rt, "group": group})
 ```
 
 ```{python}
@@ -68,14 +73,14 @@ Let's take another look at our dataframe. We have created a dataframe called `df
 The first thing we might want to do is pull out one of our stored variables, let's say `score`. To access the data in the `score` column by the column name, we can write:
 
 ```{python}
-score_data = df['score']
+score_data = df["score"]
 score_data
 ```
 
 Pretty easy, right? We could also choose to ask for only data from e.g. the first 4 participants. To do this, we write:
 
 ```{python}
-score_data = df['score'][0:4]
+score_data = df["score"][0:4]
 score_data
 ```
 
@@ -106,7 +111,7 @@ If you want to get fancy, you can combine these steps, and do it all in one go:
 
 ```{python}
 my_row = list(df.loc[2])
-my_column = list(df['score'])
+my_column = list(df["score"])
 print(my_row)
 print(my_column)
 ```
@@ -154,11 +159,34 @@ Let's start with a simple example. As the father of a small child, I naturally s
 ```{python}
 import pandas as pd
 
-data = {'speaker':["upsy-daisy",  "upsy-daisy",  "upsy-daisy",  "upsy-daisy",  "tombliboo",   "tombliboo",   "makka-pakka", "makka-pakka",
-  "makka-pakka", "makka-pakka"],
-       'utterance':["pip", "pip", "onk", "onk", "ee",  "oo",  "pip", "pip", "onk", "onk"]}
+data = {
+    "speaker": [
+        "upsy-daisy",
+        "upsy-daisy",
+        "upsy-daisy",
+        "upsy-daisy",
+        "tombliboo",
+        "tombliboo",
+        "makka-pakka",
+        "makka-pakka",
+        "makka-pakka",
+        "makka-pakka",
+    ],
+    "utterance": [
+        "pip",
+        "pip",
+        "onk",
+        "onk",
+        "ee",
+        "oo",
+        "pip",
+        "pip",
+        "onk",
+        "onk",
+    ],
+}
 
-df = pd.DataFrame(data, columns=['speaker','utterance'])
+df = pd.DataFrame(data, columns=["speaker", "utterance"])
 
 df
 ```
@@ -166,13 +194,13 @@ df
 With these as my data, one task I might find myself needing to do is construct a frequency count of the number of utterances each character produces during the show. As usual, there are more than one way to achieve this, but the `crosstab` method from `pandas` provides an easy way to do this:
 
 ```{python}
-pd.crosstab(index = df["speaker"], columns = "count")
+pd.crosstab(index=df["speaker"], columns="count")
 ```
 
 The output here shows a column called "speaker", and a column called "count". In the "speaker" column, we can see the names of all the speakers, and in the "count" column, we can see the number of utterances for each speaker. In other words, it’s a frequency table. Notice that we set the argument `columns` to "count". If instead we want to cross-tabulate the speakers with the utterances, we can set `columns` to the "utterances" column in the dataframe:
 
 ```{python}
-pd.crosstab(index=df["speaker"], columns=df["utterance"],margins=True)
+pd.crosstab(index=df["speaker"], columns=df["utterance"], margins=True)
 ```
 
 ### Converting a table of counts to a table of proportions
@@ -180,10 +208,10 @@ pd.crosstab(index=df["speaker"], columns=df["utterance"],margins=True)
 The tabulation commands discussed so far all construct a table of raw frequencies: that is, a count of the total number of cases that satisfy certain conditions. However, often you want your data to be organised in terms of proportions rather than counts. This could be as a proportion of the row totals or the column totals. Currently, these are both just called "All", so let's first save the output of our crosstab to a variable, and rename the row and column totals to "rowtotals" and "coltotals".
 
 ```{python}
-tabs = pd.crosstab(index=df["speaker"], columns=df["utterance"],margins=True)
+tabs = pd.crosstab(index=df["speaker"], columns=df["utterance"], margins=True)
 
-tabs.columns = list(tabs.columns)[0:-1] + ['rowtotals']
-tabs.index = list(tabs.index)[0:-1] + ['coltotals']
+tabs.columns = list(tabs.columns)[0:-1] + ["rowtotals"]
+tabs.index = list(tabs.index)[0:-1] + ["coltotals"]
 
 tabs
 ```
@@ -221,7 +249,7 @@ Either way, names or numbers, each `pandas` dataframe will have a `columns` and 
 Now, after that fascinating digression into the structure of dataframes, back to our project which, as you surely recall, was converting our table of counts to a table of proportions. Having renamed the final column and row, now we can divide the entire frequency table by the totals in each column:
 
 ```{python}
-tabs/tabs.loc['coltotals']
+tabs / tabs.loc["coltotals"]
 ```
 
 The columns sum to one, so we can see that makka-pakka and upsy-daisy each produced 40% of the utterances, while tombliboo only produced 20%. We can also see the proportion of characters associated with each utterance. For instance, whenever the utterance “ee” is made (in this data set), 100% of the time it’s a Tombliboo saying it. 
@@ -256,7 +284,7 @@ However, if you think about it, this isn't the best way to represent these respo
 
 ```{python}
 data = [1, 7, 3, 4, 4, 4, 2, 6, 5, 5]
-data = [x-4 for x in data]
+data = [x - 4 for x in data]
 data
 ```
 
@@ -264,6 +292,7 @@ If your data is in a `numpy array` rather than a `list`, it is even easier: just
 
 ```{python}
 import numpy as np
+
 data = np.array([1, 7, 3, 4, 4, 4, 2, 6, 5, 5])
 data = data - 4
 data
@@ -273,7 +302,7 @@ One reason why it might be useful to center the data is that there are a lot of 
 
 ```{python}
 data = np.array([1, 7, 3, 4, 4, 4, 2, 6, 5, 5])
-data = data -4
+data = data - 4
 data = abs(data)
 data
 ```
@@ -291,9 +320,8 @@ And we're done. We now have three shiny new variables, all of which are useful t
 
 ```{python}
 import pandas as pd
-df = pd.DataFrame(
-    {'scores': np.array([1, 7, 3, 4, 4, 4, 2, 6, 5, 5])
-    })
+
+df = pd.DataFrame({"scores": np.array([1, 7, 3, 4, 4, 4, 2, 6, 5, 5])})
 
 df
 ```
@@ -301,9 +329,9 @@ df
 ... and then do some calculations:
 
 ```{python}
-df['centered'] = df['scores']-4
-df['opinion_strength'] = abs(df['centered'])
-df['opinion_direction'] = np.sign(df['scores']-4)
+df["centered"] = df["scores"] - 4
+df["opinion_strength"] = abs(df["centered"])
+df["opinion_direction"] = np.sign(df["scores"] - 4)
 df
 ```
 
@@ -314,11 +342,10 @@ In other words, even though the data are now columns in a dataframe, we can use 
 One pragmatic task that arises more often than you'd think is the problem of cutting a numeric variable up into discrete categories. For instance, suppose I'm interested in looking at the age distribution of people at a social gathering:
 
 ```{python}
-#age = [60,58,24,26,34,42,31,30,33,2,9]
+# age = [60,58,24,26,34,42,31,30,33,2,9]
 import pandas as pd
-df = pd.DataFrame(
-    {'age': np.array([60,58,24,26,34,42,31,30,33,2,9])
-    })
+
+df = pd.DataFrame({"age": np.array([60, 58, 24, 26, 34, 42, 31, 30, 33, 2, 9])})
 
 df
 ```
@@ -328,7 +355,9 @@ In some situations it can be quite helpful to group these into a smallish number
 As it happens, `pandas` has a convenient method called `cut` for grouping data in this way:
 
 ```{python}
-df['categories'] = pd.cut(x = df['age'], bins = [0,20,40,60], labels = ['young', 'adult', 'older'])
+df["categories"] = pd.cut(
+    x=df["age"], bins=[0, 20, 40, 60], labels=["young", "adult", "older"]
+)
 df
 ```
 
@@ -341,14 +370,14 @@ Note that there are four numbers in the `bins` argument, but only three labels i
 In the example above, I made all the decisions myself, but if you want to you can delegate a lot of the choices to Python. For instance, if you want you can specify the *number* of categories you want, rather than giving explicit ranges for them, and you can allow Python to come up with some labels for the categories. To give you a sense of how this works, have a look at the following example:
 
 ```{python}
-df['categories'] = pd.cut(x = df['age'], bins = 3)
+df["categories"] = pd.cut(x=df["age"], bins=3)
 df
 ```
 
 With this command, I've asked for three categories, but let Python make the choices for where the boundaries should be. All of the important information can be extracted by looking at the tabulated data:
 
 ```{python}
-pd.crosstab(index = df["categories"], columns = "count")
+pd.crosstab(index=df["categories"], columns="count")
 ```
 
 This output takes a little bit of interpretation, but it's not complicated. What Python has done is determined that the lowest age category should run from 1.94 years up to 21.3 years, the second category should run from 21.3 years to 40.7 years, and so on. These labels are not nearly as easy on the eyes as our "young, adult, and older" categories, so it's usually a good idea to specify your own, meaningful labels to the categories.
@@ -356,7 +385,7 @@ This output takes a little bit of interpretation, but it's not complicated. What
 Before moving on, I should take a moment to talk a little about the mechanics of the `cut()` function. Notice that Python has tried to divide the `age` variable into three roughly equal sized bins. Unless you specify the particular breaks you want, that's what it will do. But suppose you want to divide the `age` variable into three categories of different size, but with approximately identical numbers of people. How would you do that? Well, if that's the case, then what you want to do is have the breaks correspond to the 0th, 33rd, 66th and 100th percentiles of the data. One way to do this would be to calculate those values using the `np.quantile()` function and then use those quantiles as input to the `cut()` function. That's pretty easy to do, but it does take a couple of lines to type. So instead, the `pandas` library has a function called `qCut()` that does exactly this:
 
 ```{python}
-df['categories'] = pd.qcut(x = df['age'], q = [0, .33, .66, 1] )
+df["categories"] = pd.qcut(x=df["age"], q=[0, 0.33, 0.66, 1])
 df
 ```
 
@@ -382,13 +411,13 @@ You can add a second argument to indicate the number of decimal places desired:
 
 ```{python}
 a = 3.777298672345782376823578287355
-round (a, 5)
+round(a, 5)
 ```
 
 ### Row-wise means of a dataframe
 
 ```{python}
-df['mean'] = df.mean(axis = 1, numeric_only = True)
+df["mean"] = df.mean(axis=1, numeric_only=True)
 ```
 
 ## Slicing and dicing your data {#sec-slicing}
@@ -418,7 +447,7 @@ age[-4:]
 A different way to get the last four elements in the list:
 
 ```{python}
-age[5:len(age)]
+age[5 : len(age)]
 ```
 
 Return every second element, starting with the first
@@ -438,7 +467,7 @@ age[1::2]
 Sometimes it is useful to remove an item from a list. In Python, lists have a property called `.pop()` that allow you to do just that. Nothing against spinach, but there is one item in the list of fruits below that isn't like the others. So let's `.pop` it out:
 
 ```{python}
-fruits = ['apples', 'pears', 'bananas', 'spinach', 'strawberries', 'grapes']
+fruits = ["apples", "pears", "bananas", "spinach", "strawberries", "grapes"]
 fruits.pop(3)
 fruits
 ```
@@ -449,47 +478,54 @@ fruits
 age = [17, 19, 21, 37, 18, 19, 47, 18, 19]
 score = [12, 10, 11, 15, 16, 14, 25, 21, 29]
 rt = [3.552, 1.624, 6.431, 7.132, 2.925, 4.662, 3.634, 3.635, 5.234]
-group = ["test", "test", "test", "test", "test", "control", "control", "control", "control"]
+group = [
+    "test",
+    "test",
+    "test",
+    "test",
+    "test",
+    "control",
+    "control",
+    "control",
+    "control",
+]
 
 import pandas as pd
 
-df = pd.DataFrame(
-    {'age': age,
-     'score': score,
-     'rt': rt,
-     'group': group
-    })
+df = pd.DataFrame({"age": age, "score": score, "rt": rt, "group": group})
 
 df
 ```
 
 ```{python}
-df_test = df[df['group'] == 'test']
+df_test = df[df["group"] == "test"]
 df_test
 ```
 
 ```{python}
-df_control = df[df['group'] == 'control']
+df_control = df[df["group"] == "control"]
 df_control
 ```
 
 ```{python}
-df_old = df[df['age']> 21] 
+df_old = df[df["age"] > 21]
 df_old
 ```
 
 ```{python}
-df_youngish = df[(df['age'] < 21 ) & (df['age'] > 17)]
+df_youngish = df[(df["age"] < 21) & (df["age"] > 17)]
 df_youngish
 ```
 
 ```{python}
-old_and_slow = df[(df['age'] > 21) & (df['rt'] > 3)]
+old_and_slow = df[(df["age"] > 21) & (df["rt"] > 3)]
 old_and_slow
 ```
 
 ```{python}
-old_and_slow_control = df[(df['age'] > 21) & (df['rt'] > 3) & (df['group'] == 'control')]
+old_and_slow_control = df[
+    (df["age"] > 21) & (df["rt"] > 3) & (df["group"] == "control")
+]
 old_and_slow_control
 ```
 
@@ -504,14 +540,19 @@ import pandas as pd
 age = [17, 19, 21, 37, 18, 19, 47, 18, 19]
 score = [12, 10, 11, 15, 16, 14, 25, 21, 29]
 rt = [3.552, 1.624, 6.431, 7.132, 2.925, 4.662, 3.634, 3.635, 5.234]
-group = ["test", "test", "test", "test", "test", "control", "control", "control", "control"]
+group = [
+    "test",
+    "test",
+    "test",
+    "test",
+    "test",
+    "control",
+    "control",
+    "control",
+    "control",
+]
 
-df = pd.DataFrame(
-    {'age': age,
-     'score': score,
-     'rt': rt,
-     'group': group
-    })
+df = pd.DataFrame({"age": age, "score": score, "rt": rt, "group": group})
 
 df
 ```
@@ -519,21 +560,21 @@ df
 #### Sorting by a column
 
 ```{python}
-df_sorted = df.sort_values(by=['age'])
+df_sorted = df.sort_values(by=["age"])
 df_sorted
 ```
 
 #### Sorting from largest to smallest
 
 ```{python}
-df_sorted = df.sort_values(by=['age'], ascending = False)
+df_sorted = df.sort_values(by=["age"], ascending=False)
 df_sorted
 ```
 
 #### Sorting by multiple columns
 
 ```{python}
-df_sorted = df.sort_values(by=['age', 'score'])
+df_sorted = df.sort_values(by=["age", "score"])
 df_sorted
 ```
 
@@ -560,8 +601,8 @@ Maybe we got our cake data in two batches (haha, sorry!) [^notesorry]. First we 
 [^notesorry]: Not sorry.
 
 ```{python}
-first_three = df_cakes.loc[:, ['time.1', 'time.2', 'time.3']] 
-last_two = df_cakes.loc[:, ['time.4', 'time.5']]
+first_three = df_cakes.loc[:, ["time.1", "time.2", "time.3"]]
+last_two = df_cakes.loc[:, ["time.4", "time.5"]]
 ```
 
 ```{python}
@@ -586,8 +627,8 @@ A similar situation might have occurred with our Very Exciting Psychology Experi
 [^notetrademark]: Registered trademark, patent pending.
 
 ```{python}
-df_test = df[df['group'] == 'test']
-df_control = df[df['group'] == 'control']
+df_test = df[df["group"] == "test"]
+df_control = df[df["group"] == "control"]
 df_test
 ```
 
@@ -613,6 +654,7 @@ known as the wide form of the data. To get a sense of what I’m talking about, 
 
 ```{python}
 import pandas as pd
+
 df = pd.read_csv("data/drugs1.csv")
 ```
 
@@ -623,7 +665,7 @@ df
 This is a data set in “wide form”, in which each participant corresponds to a single row. We have two variables that are characteristics of the subject (i.e., their id number and their gender) and three variables that refer their performance in one of the three testing conditions (alcohol, caffeine or no drug). Because all of the testing conditions (i.e., the three drug types) are applied to all participants, drug type is an example of a **within-subject** factor. This is a case that can be fairly easily handled by `pandas` `.melt()` method:
 
 ```{python}
-df_long = pd.melt(df, id_vars=[ 'id', 'gender'])
+df_long = pd.melt(df, id_vars=["id", "gender"])
 df_long.head(13)
 ```
 
@@ -646,11 +688,14 @@ We want to reshape the data from wide format to long format, but we want to grou
 Ugh. Plus, you might need some more things too. Let's take a look. First I'll show you the command that we need, and then I'll go through what it all means.
 
 ```{python}
-df_long = pd.wide_to_long(df, stubnames = ['WMC','RT'], 
-                          i=['id','gender'], 
-                          j='drug', 
-                          sep = '_', 
-                          suffix = '.+')
+df_long = pd.wide_to_long(
+    df,
+    stubnames=["WMC", "RT"],
+    i=["id", "gender"],
+    j="drug",
+    sep="_",
+    suffix=".+",
+)
 df_long.head(10)
 ```
 
@@ -692,7 +737,9 @@ The "index" column keeps track of which data belongs with which: very important!
 Next we have the "columns" argument. Here we can use `drug` to make new columns called "alcohol", "caffeine", and "no.drug". There is one more level of categorization in our data, however: we have two measurements: "WMC" and "RT". So we can use the `values` argument to gather together this information as well, so that each value ends up in the right row and column.
 
 ```{python}
-df_wide = pd.pivot(df_long, index=['id'], columns='drug', values=['gender', 'WMC', 'RT'])
+df_wide = pd.pivot(
+    df_long, index=["id"], columns="drug", values=["gender", "WMC", "RT"]
+)
 df_wide
 ```
 
@@ -703,51 +750,51 @@ One way to do this is to split our new wide dataframe into three separate datafr
 We can start by selecting only the WMC data:
 
 ```{python}
-df_WMC = df_wide['WMC']
+df_WMC = df_wide["WMC"]
 df_WMC
 ```
 
 We can access the column names using the `.columns` method, then use a list comprehension to add the "WMC_" prefix again:
 
 ```{python}
-df_WMC.columns = ['WMC_' + col for col in df_WMC.columns]
-df_WMC    
+df_WMC.columns = ["WMC_" + col for col in df_WMC.columns]
+df_WMC
 ```
 
 We can do the same for the RT data...
 
 ```{python}
-df_RT = df_wide['RT']
-df_RT.columns = ['RT_' + col for col in df_RT.columns]
+df_RT = df_wide["RT"]
+df_RT.columns = ["RT_" + col for col in df_RT.columns]
 df_RT
 ```
 
 The gender data are a little different, because here we just have three columns of repeated data:
 
 ```{python}
-df_gender = df_wide['gender']
+df_gender = df_wide["gender"]
 df_gender
 ```
 
 We really only need one of these, and since all columns contain the same information, we could choose any of them. We can use "chained" slicing to drill down to the "alcohol" column. Then, we can rename this column "gender":
 
 ```{python}
-df_gender = pd.DataFrame(df_wide['gender']['alcohol'])
-df_gender.columns = ['gender']
+df_gender = pd.DataFrame(df_wide["gender"]["alcohol"])
+df_gender.columns = ["gender"]
 df_gender
 ```
 
 Now that we have three dataframe (df_WMC, df_RT, and df_gender) that all share the same index (`id`) we can join them back together, using the `.join()` method. First we can tack df_WMC onto df_gender:
 
 ```{python}
-df_wide = df_gender.join(df_WMC, on = 'id', how = 'left')
+df_wide = df_gender.join(df_WMC, on="id", how="left")
 df_wide
 ```
 
 Then we can attach `df_RT` to the right of the new `df_wide`:
 
 ```{python}
-df_wide = df_wide.join(df_RT, on = 'id', how = 'left')
+df_wide = df_wide.join(df_RT, on="id", how="left")
 df_wide
 ```
 
@@ -767,17 +814,19 @@ import bayesplain as bp
 import pandas as pd
 
 parcels = bp.datasets.load_parcels()
-parcels['era'] = pd.cut(x = parcels['year_built'],
-                        bins = [1849, 1900, 1945, 2021],
-                        labels = ['1900 or earlier', '1901 to 1945', 'after 1945'])
+parcels["era"] = pd.cut(
+    x=parcels["year_built"],
+    bins=[1849, 1900, 1945, 2021],
+    labels=["1900 or earlier", "1901 to 1945", "after 1945"],
+)
 
-pd.crosstab(index = parcels['era'], columns = parcels['rowhouse'])
+pd.crosstab(index=parcels["era"], columns=parcels["rowhouse"])
 ```
 
 The first edge is 1849 rather than 1850 because `cut()` excludes the lower edge of each interval, and the oldest structure dates from 1850. The cross-tabulation shows that more than nine in ten parcels built in 1900 or earlier are rowhouses: 1,128 of 1,230. The `groupby()` method splits the parcels by era, so that we can take the median assessed value within each era:
 
 ```{python}
-parcels.groupby('era', observed = True)['assessed_value'].median()
+parcels.groupby("era", observed=True)["assessed_value"].median()
 ```
 
 The parcels built in 1900 or earlier have the highest median assessed value, \$215,450, about 1.8 times the median of \$121,000 for those built between 1901 and 1945.

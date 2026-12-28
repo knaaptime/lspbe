@@ -19,6 +19,7 @@ statsmodels = "*"
 pingouin = "*"
 bambi = "*"
 arviz = "*"
+ruff = ">=0.17"
 
 [pypi-dependencies]
 bayesplain = { version = "~=0.5.0", extras = ["plot", "data"] }
@@ -27,6 +28,7 @@ bayesplain = { version = "~=0.5.0", extras = ["plot", "data"] }
 render = "quarto render"
 preview = "quarto preview"
 check = "python tools/check_site.py"
+format = "ruff format ."
 
 [activation.env]
 # Quarto takes the first Python kernel on Jupyter's paths, and the user's

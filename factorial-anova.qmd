@@ -13,7 +13,7 @@ import pandas as pd
 
 df = pd.read_csv("data/clintrial.csv")
 
-pd.crosstab(index=df["drug"], columns=df["therapy"],margins=False)
+pd.crosstab(index=df["drug"], columns=df["therapy"], margins=False)
 ```
 
 As you can see, not only do we have participants corresponding to all possible combinations of the two factors, indicating that our design is **_completely crossed_**, it turns out that there are an equal number of people in each group. In other words, we have a **_balanced_** design. In this section I'll talk about how to analyse data from balanced designs, since this is the simplest case. The story for unbalanced designs is quite tedious, so we'll put it to one side for the moment.
@@ -23,23 +23,27 @@ As you can see, not only do we have participants corresponding to all possible c
 Like one-way ANOVA, factorial ANOVA is a tool for testing certain types of hypotheses about population means. So a sensible place to start would be to be explicit about what our hypotheses actually are. However, before we can even get to that point, it's really useful to have some clean and simple notation to describe the population means. Because of the fact that observations are cross-classified in terms of two different factors, there are quite a lot of different means that one might be interested in. To see this, let's start by thinking about all the different sample means that we can calculate for this kind of design. First, there's the obvious idea that we might be interested in this table of group means:
 
 ```{python}
-pd.DataFrame(round(df.groupby(by=['therapy', 'drug'])['mood_gain'].mean(),2)).reset_index()
+pd.DataFrame(
+    round(df.groupby(by=["therapy", "drug"])["mood_gain"].mean(), 2)
+).reset_index()
 ```
 
 Now, this output shows a cross-tabulation of the group means for all possible combinations of the two factors (e.g., people who received the placebo and no therapy, people who received the placebo while getting CBT, etc). However, we can also construct tables that ignore one of the two factors. That gives us output that looks like this:
 
 ```{python}
-pd.DataFrame(round(df.groupby(['therapy'])['mood_gain'].mean(),2)).reset_index()
+pd.DataFrame(
+    round(df.groupby(["therapy"])["mood_gain"].mean(), 2)
+).reset_index()
 ```
 
 ```{python}
-pd.DataFrame(round(df.groupby(['drug'])['mood_gain'].mean(),2)).reset_index()
+pd.DataFrame(round(df.groupby(["drug"])["mood_gain"].mean(), 2)).reset_index()
 ```
 
 But of course, if we can ignore one factor we can certainly ignore both. That is, we might also be interested in calculating the average  mood gain across all 18 participants, regardless of what drug or psychological therapy they were given:
 
 ```{python}
-round(df['mood_gain'].mean(),2)
+round(df["mood_gain"].mean(), 2)
 ```
 
 At this point we have 12 different sample means to keep track of! It is helpful to organise all these numbers into a single table, which would look like this:
@@ -97,23 +101,29 @@ How much do the drugs and CBT each change mood gain? A model with both factors c
 
 ```{python}
 #| include: false
-import logging, warnings
+import logging
+import warnings
+
 import pymc
-logging.getLogger('pymc').setLevel(logging.ERROR)
-warnings.filterwarnings('ignore', category = FutureWarning)
+
+logging.getLogger("pymc").setLevel(logging.ERROR)
+warnings.filterwarnings("ignore", category=FutureWarning)
 ```
 
 ```{python}
 import bambi as bmb
 import arviz as az
 
-settings = dict(draws = 2000, tune = 1000, chains = 4, random_seed = 2027,
-                progressbar = False)
-formula = ("mood_gain ~ C(drug, Treatment('placebo'))"
-           " + C(therapy, Treatment('no.therapy'))")
+settings = dict(
+    draws=2000, tune=1000, chains=4, random_seed=2027, progressbar=False
+)
+formula = (
+    "mood_gain ~ C(drug, Treatment('placebo'))"
+    " + C(therapy, Treatment('no.therapy'))"
+)
 additive = bmb.Model(formula, df)
 additive_fit = additive.fit(**settings)
-az.summary(additive_fit, ci_prob = 0.95, round_to = 2)
+az.summary(additive_fit, ci_prob=0.95, round_to=2)
 ```
 
 Mood gain is 0.26 points higher with Anxifree than with the placebo, with a 95% credible interval from $-0.06$ to 0.57, and 1.03 points higher with Joyzepam, from 0.71 to 1.34. CBT adds 0.32 points, from 0.06 to 0.59. The model has no interaction, so the effect of CBT is the same with every drug; [the posterior for an interaction](#sec-interaction-posterior) lets the effect differ. The ANOVA that follows is the frequentist twin, with $F$-tests of whether the drugs differ at all and whether CBT changes mood gain, under the same model.
@@ -126,14 +136,14 @@ If the data you're trying to analyse correspond to a balanced factorial design, 
 from statsmodels.formula.api import ols
 from statsmodels.stats.anova import anova_lm
 
-model1 = ols('mood_gain ~ drug', data = df).fit()
+model1 = ols("mood_gain ~ drug", data=df).fit()
 anova_lm(model1).round(4)
 ```
 
 Note that this time around I've used the name `model1` as the label for my output variable, since I'm planning on creating quite a few other models too. To start with, suppose I'm also curious to find out if `therapy` has a relationship to `mood_gain`. In light of what we've seen from our discussion of [multiple regression](linear-regression.qmd#sec-regression), you probably won't be surprised that all we have to do is extend the formula: in other words, if we specify `mood_gain ~ drug + therapy` as our model, we'll probably get what we're after:
 
 ```{python}
-model2 = ols('mood_gain ~ drug + therapy', data = df).fit()
+model2 = ols("mood_gain ~ drug + therapy", data=df).fit()
 anova_lm(model2).round(4)
 ```
 
@@ -189,23 +199,23 @@ $$
 Now that we have these formulas, we can check them against the `statsmodels` output from the earlier section. First, notice that we calculated all the marginal means (i.e., row marginal means $\bar{Y}_{r.}$ and column marginal means $\bar{Y}_{.c}$) earlier using `.mean()`, and we also calculated the grand mean. Let's repeat those calculations, but this time we'll save the results to variables so that we can use them in subsequent calculations:
 
 ```{python}
-drug_means = df.groupby(['drug'])['mood_gain'].mean()
-therapy_means = df.groupby(['therapy'])['mood_gain'].mean()
-grand_mean = df['mood_gain'].mean()
+drug_means = df.groupby(["drug"])["mood_gain"].mean()
+therapy_means = df.groupby(["therapy"])["mood_gain"].mean()
+grand_mean = df["mood_gain"].mean()
 ```
 
 Okay, now let’s calculate the sum of squares associated with the main effect of drug. There are a total of $N=3$ people in each group, and $C=2$ different types of therapy. Or, to put it another way, there are $3 \times 2 = 6$ people who received any particular drug. So our calculations are:
 
 ```{python}
-SS_drug = (3*2) * sum((drug_means - grand_mean)**2)
-round(SS_drug,4)
+SS_drug = (3 * 2) * sum((drug_means - grand_mean) ** 2)
+round(SS_drug, 4)
 ```
 
 Not surprisingly, this is the same number that you get when you look up the SS value for the drugs factor in the ANOVA table that I presented earlier. We can repeat the same kind of calculation for the effect of therapy. Again there are $N=3$ people in each group, but since there are $R=3$ different drugs, this time around we note that there are $3 \times 3 = 9$ people who received CBT, and an additional 9 people who received the placebo. So our calculation is now:
 
 ```{python}
-SS_therapy = (3*3) * sum((therapy_means - grand_mean)**2)
-round(SS_therapy,4)
+SS_therapy = (3 * 3) * sum((therapy_means - grand_mean) ** 2)
+round(SS_therapy, 4)
 ```
 
 and we are, once again, unsurprised to see that our calculations are identical to the ANOVA output.
@@ -240,12 +250,12 @@ Now that we've seen *how* a factorial ANOVA works, it's worth taking a moment to
 # One way ANOVA for effects of drug on mood gain
 import pingouin as pg
 
-pg.anova(dv='mood_gain', between='drug', data=df, detailed=True).round(3)
+pg.anova(dv="mood_gain", between="drug", data=df, detailed=True).round(3)
 ```
 
 ```{python}
 # One way ANOVA for effects of therapy on mood gain
-pg.anova(dv='mood_gain', between='therapy', data=df, detailed=True).round(3)
+pg.anova(dv="mood_gain", between="therapy", data=df, detailed=True).round(3)
 ```
 
 As we saw in [previously](#sec-factanovahyp), the null and alternative hypotheses tested by the one-way ANOVAs are in fact identical to the hypotheses tested by the factorial ANOVA, and in fact, when we run the factorial ANOVA, the sum of squares associated with the factors are identical (3.45 for `drug` and 0.467 for `therapy`):
@@ -271,19 +281,35 @@ The ANOVA model as we've been talking about so far (which has ignored interactio
 import seaborn as sns
 from matplotlib import pyplot as plt
 
-panels = pd.DataFrame({
-    'Factor A': ['Level 1', 'Level 1', 'Level 2', 'Level 2'],
-    'Factor B': ['Level 1', 'Level 2', 'Level 1', 'Level 2'],
-    'A: Only Factor A has an effect': [1, 1.2, 2, 2.2],
-    'B: Only Factor B has an effect': [1.2, 1.9, 1.2, 1.9],
-    'C: Both A and B have an effect': [0.6, 1.4, 1.5, 2.4],
-    'D: Neither A nor B has an effect': [1.5, 1.6, 1.5, 1.6]})
-panels = panels.melt(id_vars=['Factor A', 'Factor B'], var_name='panel', value_name='outcome')
+panels = pd.DataFrame(
+    {
+        "Factor A": ["Level 1", "Level 1", "Level 2", "Level 2"],
+        "Factor B": ["Level 1", "Level 2", "Level 1", "Level 2"],
+        "A: Only Factor A has an effect": [1, 1.2, 2, 2.2],
+        "B: Only Factor B has an effect": [1.2, 1.9, 1.2, 1.9],
+        "C: Both A and B have an effect": [0.6, 1.4, 1.5, 2.4],
+        "D: Neither A nor B has an effect": [1.5, 1.6, 1.5, 1.6],
+    }
+)
+panels = panels.melt(
+    id_vars=["Factor A", "Factor B"], var_name="panel", value_name="outcome"
+)
 
-grid = sns.catplot(data=panels, kind='point', x='Factor A', y='outcome', hue='Factor B',
-                   col='panel', col_wrap=2, errorbar=None, linestyles=['-', '--'], markers=['o', 's'],
-                   height=2.4, aspect=1.6)
-grid.set_titles('{col_name}').set(ylim=(0, 3))
+grid = sns.catplot(
+    data=panels,
+    kind="point",
+    x="Factor A",
+    y="outcome",
+    hue="Factor B",
+    col="panel",
+    col_wrap=2,
+    errorbar=None,
+    linestyles=["-", "--"],
+    markers=["o", "s"],
+    height=2.4,
+    aspect=1.6,
+)
+grid.set_titles("{col_name}").set(ylim=(0, 3))
 
 plt.show()
 ```
@@ -298,19 +324,35 @@ The four patterns of data shown in @fig-anovas-sans-interaction are all quite re
 #| code-fold: true
 #| fig-cap: |
 #|   Qualitatively different interactions for a 2 x 2 ANOVA
-panels = pd.DataFrame({
-    'Factor A': ['Level 1', 'Level 1', 'Level 2', 'Level 2'],
-    'Factor B': ['Level 1', 'Level 2', 'Level 1', 'Level 2'],
-    'A: Crossover interaction': [1, 2, 2, 1],
-    'B: Effect for one level of Factor A': [1, 1.1, 1.4, 2],
-    'C: One cell is different': [1, 1.1, 1, 2.4],
-    'D: Effect for one level of Factor B': [1, 1.4, 1, 2.3]})
-panels = panels.melt(id_vars=['Factor A', 'Factor B'], var_name='panel', value_name='outcome')
+panels = pd.DataFrame(
+    {
+        "Factor A": ["Level 1", "Level 1", "Level 2", "Level 2"],
+        "Factor B": ["Level 1", "Level 2", "Level 1", "Level 2"],
+        "A: Crossover interaction": [1, 2, 2, 1],
+        "B: Effect for one level of Factor A": [1, 1.1, 1.4, 2],
+        "C: One cell is different": [1, 1.1, 1, 2.4],
+        "D: Effect for one level of Factor B": [1, 1.4, 1, 2.3],
+    }
+)
+panels = panels.melt(
+    id_vars=["Factor A", "Factor B"], var_name="panel", value_name="outcome"
+)
 
-grid = sns.catplot(data=panels, kind='point', x='Factor A', y='outcome', hue='Factor B',
-                   col='panel', col_wrap=2, errorbar=None, linestyles=['-', '--'], markers=['o', 's'],
-                   height=2.4, aspect=1.6)
-grid.set_titles('{col_name}').set(ylim=(0, 3))
+grid = sns.catplot(
+    data=panels,
+    kind="point",
+    x="Factor A",
+    y="outcome",
+    hue="Factor B",
+    col="panel",
+    col_wrap=2,
+    errorbar=None,
+    linestyles=["-", "--"],
+    markers=["o", "s"],
+    height=2.4,
+    aspect=1.6,
+)
+grid.set_titles("{col_name}").set(ylim=(0, 3))
 
 plt.show()
 ```
@@ -319,7 +361,7 @@ To give a more concrete example, suppose that the operation of Anxifree and Joyz
 
 ```{python}
 #| fig-alt: "Mean mood gain by drug, with one line for CBT and one for no therapy: CBT is higher for the placebo and Anxifree, and the lines meet at Joyzepam."
-sns.pointplot(data=df, x='drug', y='mood_gain', hue='therapy')
+sns.pointplot(data=df, x="drug", y="mood_gain", hue="therapy")
 sns.despine()
 ```
 
@@ -439,7 +481,7 @@ What about the residual degrees of freedom? Because we've added interaction term
 Does CBT help more with one drug than with another? A model with the interaction gives each of the six groups its own mean, so the effect of CBT can differ from drug to drug. Bambi fits it with the formula `drug * therapy`, which the next section explains:
 
 ```{python}
-interaction = bmb.Model('mood_gain ~ drug * therapy', df)
+interaction = bmb.Model("mood_gain ~ drug * therapy", df)
 interaction_fit = interaction.fit(**settings)
 ```
 
@@ -447,11 +489,16 @@ A fitted model's `predict()` method returns the posterior draws of the mean for 
 
 ```{python}
 def group_draws(model, fit, groups):
-    means = model.predict(fit, data = groups, kind = 'response_params', inplace = False)
-    labels = groups.astype(str).agg(', '.join, axis = 1)
-    return pd.DataFrame(az.extract(means, var_names = 'mu').values.T, columns = labels)
+    means = model.predict(
+        fit, data=groups, kind="response_params", inplace=False
+    )
+    labels = groups.astype(str).agg(", ".join, axis=1)
+    return pd.DataFrame(
+        az.extract(means, var_names="mu").values.T, columns=labels
+    )
 
-groups = df[['drug', 'therapy']].drop_duplicates().reset_index(drop = True)
+
+groups = df[["drug", "therapy"]].drop_duplicates().reset_index(drop=True)
 draws = group_draws(interaction, interaction_fit, groups)
 draws.head()
 ```
@@ -460,19 +507,24 @@ Each row is one draw of the six means from their posterior. A comparison between
 
 ```{python}
 def summarize(draws):
-    table = draws.describe(percentiles = [0.025, 0.975]).T
-    return table[['mean', '2.5%', '97.5%']].round(2)
+    table = draws.describe(percentiles=[0.025, 0.975]).T
+    return table[["mean", "2.5%", "97.5%"]].round(2)
 
-cbt_effect = pd.DataFrame({drug: draws[drug + ', CBT'] - draws[drug + ', no.therapy']
-                           for drug in ['placebo', 'anxifree', 'joyzepam']})
+
+cbt_effect = pd.DataFrame(
+    {
+        drug: draws[drug + ", CBT"] - draws[drug + ", no.therapy"]
+        for drug in ["placebo", "anxifree", "joyzepam"]
+    }
+)
 summarize(cbt_effect)
 ```
 
 With the placebo, CBT adds 0.30 points of mood gain, with a 95% credible interval from $-0.13$ to 0.73; with Anxifree it adds 0.63, from 0.19 to 1.07; and with Joyzepam it adds 0.04, from $-0.39$ to 0.47. The interaction is the difference between these effects, so with the placebo as the baseline, the posterior for how much more CBT adds with Anxifree than with the placebo is:
 
 ```{python}
-anxifree_vs_placebo = cbt_effect['anxifree'] - cbt_effect['placebo']
-summarize(anxifree_vs_placebo.to_frame('anxifree - placebo'))
+anxifree_vs_placebo = cbt_effect["anxifree"] - cbt_effect["placebo"]
+summarize(anxifree_vs_placebo.to_frame("anxifree - placebo"))
 ```
 
 CBT adds 0.33 points more with Anxifree, with a 95% credible interval from $-0.29$ to 0.94, wide because three people per group say little about a difference between two differences. The probability that CBT helps more with Anxifree than with the placebo is:
@@ -488,13 +540,13 @@ A comparison of the largest effect, with Anxifree, and the smallest, with Joyzep
 Adding interaction terms to the ANOVA model in Python is straightforward. Returning to our running example of the clinical trial, in addition to the main effect terms of `drug` and `therapy`, we include the interaction term `drug:therapy`. So the formula for the ANOVA model now looks like this:
 
 ```{python}
-model3 = ols('mood_gain ~ drug + therapy + drug:therapy', data = df).fit()
+model3 = ols("mood_gain ~ drug + therapy + drug:therapy", data=df).fit()
 ```
 
 However, formulas allow a convenient shorthand. Instead of typing out all three terms, you can shorten the right hand side of the formula to `drug * therapy`. The `*` operator inside the formula is taken to indicate that you want both main effects and the interaction. So we can also run our ANOVA like this, and get the same answer:
 
 ```{python}
-model3 = ols('mood_gain ~ drug * therapy', data = df).fit()
+model3 = ols("mood_gain ~ drug * therapy", data=df).fit()
 anova_lm(model3).round(4)
 ```
 
@@ -539,15 +591,19 @@ To see what I mean by this, it's useful to see a concrete example. `statsmodels`
 ```{python}
 def eta_squared(table, outcome):
     ss_total = ((outcome - outcome.mean()) ** 2).sum()
-    ss = table['sum_sq'].drop('Residual')
-    return pd.DataFrame({'eta_sq': ss / ss_total,
-                         'eta_sq_part': ss / (ss + table.loc['Residual', 'sum_sq'])})
+    ss = table["sum_sq"].drop("Residual")
+    return pd.DataFrame(
+        {
+            "eta_sq": ss / ss_total,
+            "eta_sq_part": ss / (ss + table.loc["Residual", "sum_sq"]),
+        }
+    )
 ```
 
 First, let's have a look at the effect sizes for the original ANOVA without the interaction term:
 
 ```{python}
-eta_squared(anova_lm(model2), df['mood_gain']).round(3)
+eta_squared(anova_lm(model2), df["mood_gain"]).round(3)
 ```
 
 Looking at the $\eta^2$ values first, we see that `drug` accounts for 71.3\% of the variance (i.e. $\eta^2 = 0.713$) in `mood_gain`, whereas `therapy` only accounts for 9.6\%. This leaves a total of 19.1\% of the variation unaccounted for (i.e., the residuals constitute 19.1\% of the variation in the outcome). Overall, this implies that we have a very large effect[^bigeffect] of `drug` and a modest effect of `therapy`. 
@@ -561,7 +617,7 @@ Because the effect of `therapy` isn't all that large, controlling for it doesn't
 Speaking of interaction effects, here's what we get when we calculate the effect sizes for the model that includes the interaction term. As you can see, the $\eta^2$ values for the main effects don't change, but the partial $\eta^2$ values do:
 
 ```{python}
-eta_squared(anova_lm(model3), df['mood_gain']).round(3)
+eta_squared(anova_lm(model3), df["mood_gain"]).round(3)
 ```
 
 ### The posterior for each group's mean {#sec-cell-means-posterior}
@@ -580,7 +636,9 @@ In many situations you will find yourself wanting to report estimates of all the
 
 ```{python}
 estimates = model3.get_prediction(groups).summary_frame()
-pd.concat([groups, estimates[['mean', 'mean_ci_lower', 'mean_ci_upper']]], axis = 1).round(3)
+pd.concat(
+    [groups, estimates[["mean", "mean_ci_lower", "mean_ci_upper"]]], axis=1
+).round(3)
 ```
 
 Notice that the means are actually the same numbers we got when computing the sample means earlier. In this output, we see that the estimated mean mood gain for the placebo group with no therapy was 0.300, with a 95% confidence interval from 0.006 to 0.594. Note that these are not the same confidence intervals that you would get if you calculated them separately for each group, because of the fact that the ANOVA model assumes homogeneity of variance and therefore uses a pooled estimate of the standard deviation.
@@ -589,7 +647,9 @@ When the model doesn't contain the interaction term, then the estimated group me
 
 ```{python}
 estimates = model2.get_prediction(groups).summary_frame()
-pd.concat([groups, estimates[['mean', 'mean_ci_lower', 'mean_ci_upper']]], axis = 1).round(3)
+pd.concat(
+    [groups, estimates[["mean", "mean_ci_lower", "mean_ci_upper"]]], axis=1
+).round(3)
 ```
 
 ## Assumption checking {#sec-factorialanovaassumptions}
@@ -601,11 +661,9 @@ As with one-way ANOVA, the key assumptions of factorial ANOVA are homogeneity of
 To test whether the groups have the same variance, we can use the Levene test. The theory behind the Levene test has [already been discussed](comparing-several-means.qmd#sec-levene), so I won't discuss it again. The funny thing is, though, that while packages exist to perform a Levene test on factorial ANOVA models in e.g. R, I have not been able to find a package that does the same in Python. As of the date of writing this, I can only find examples of Levene's tests being performed on one-way models in Python. However, as far as I can tell, all that one needs to do is to create a new column in the dataframe that represents the interaction of the two factors, and run the Levene's test on that. This seems to give the same result as e.g. the R function `levene()` run on a two-way model with interactions, so I offer it here as my solution to this problem:
 
 ```{python}
-df['interaction'] = df['drug']+df['therapy']
+df["interaction"] = df["drug"] + df["therapy"]
 
-pg.homoscedasticity(data=df, 
-                    dv='mood_gain', 
-                    group='interaction').round(5)
+pg.homoscedasticity(data=df, dv="mood_gain", group="interaction").round(5)
 ```
 
 The fact that the Levene test is non-significant means that we can safely assume that the homogeneity of variance assumption is not violated.
@@ -638,12 +696,15 @@ Does therapy improve predictions of mood gain, either as a main effect or throug
 
 ```{python}
 fits = {}
-for formula in ['mood_gain ~ drug', 'mood_gain ~ drug + therapy',
-                'mood_gain ~ drug * therapy']:
+for formula in [
+    "mood_gain ~ drug",
+    "mood_gain ~ drug + therapy",
+    "mood_gain ~ drug * therapy",
+]:
     model = bmb.Model(formula, df)
     fit = model.fit(**settings)
     model.compute_log_likelihood(fit)
-    fits[formula.split('~ ')[1]] = fit
+    fits[formula.split("~ ")[1]] = fit
 az.compare(fits)
 ```
 
@@ -718,8 +779,8 @@ from statsmodels.stats.anova import anova_lm
 
 df = pd.read_csv("data/clintrial.csv")
 
-formula1 = 'mood_gain ~ drug'
-formula3 = 'mood_gain ~ drug + therapy + drug:therapy'
+formula1 = "mood_gain ~ drug"
+formula3 = "mood_gain ~ drug + therapy + drug:therapy"
 
 model1 = ols(formula1, data=df).fit()
 model3 = ols(formula3, data=df).fit()
@@ -796,27 +857,27 @@ Okay, so far that's simple enough. The next thing we need to do is to wrap some 
 This isn't anything particularly special, of course: it's exactly the format in which we expect to see our data! In other words, if your data have been stored as a ``pandas`` data frame, then you're probably expecting to see something that looks like the ``rtfm1`` data frame:
 
 ```{python}
-rtfm1 = pd.read_csv('data/rtfm1.csv')
+rtfm1 = pd.read_csv("data/rtfm1.csv")
 rtfm1
 ```
 
 Well, sort of. I suspect that a few readers are probably frowning a little at this point. Earlier on in the book (for example back when we talked about the [McNemar test](categorical-data.qmd#sec-mcnemar)),we have typically represented nominal scale variables such as `attend` and `reading` as text, rather than encoding them as numeric variables. The ``rtfm1`` data frame doesn't do this, but the `rtfm2` data frame does, and so you might instead be expecting to see data like this:
 
 ```{python}
-rtfm2 = pd.read_csv('data/rtfm2.csv')
+rtfm2 = pd.read_csv("data/rtfm2.csv")
 rtfm2
 ```
 
 However, for the purposes of this section it's important that we be able to switch back and forth between these two different ways of thinking about the data. After all, our goal in this section is to look at some of the mathematics that underpins ANOVA, and if we want to do that we need to be able to see the numerical representation of the data (in `rtfm1`) as well as the more meaningful factor representation (in `rtfm2`). We will [return to this problem](#sec-changing-baseline) however, because it is not irrelevant which numbers we use to represent our categories. For now, however, we are on safe ground with our 0's and 1's, so let's proceed and confirm that this data set corresponds to a balanced design:
 
 ```{python}
-pd.crosstab(rtfm2['attend'], rtfm2['reading'])
+pd.crosstab(rtfm2["attend"], rtfm2["reading"])
 ```
 
 For each possible combination of the `attend` and `reading` variables, we have exactly two students. If we're interested in calculating the mean `grade` for each of these cells,
 
 ```{python}
-rtfm_agg = rtfm2.groupby(['attend', 'reading']).mean()
+rtfm_agg = rtfm2.groupby(["attend", "reading"]).mean()
 rtfm_agg
 ```
 
@@ -840,7 +901,7 @@ from statsmodels.formula.api import ols
 
 # Here we define our model.
 
-model = ols('grade ~ attend + reading', data=rtfm1).fit()
+model = ols("grade ~ attend + reading", data=rtfm1).fit()
 sm.stats.anova_lm(model, typ=2).round(3)
 ```
 
@@ -893,7 +954,7 @@ As you can see, the intercept term $b_0$ acts like a kind of "baseline" grade th
 Okay, now that we're really starting to see why ANOVA and regression are basically the same thing, let's actually run our regression using a regression function to convince ourselves that this is really true. If you look back at the code we used to run our ANOVA, you will see that it was this:
 
 ```python
-model = ols('grade ~ attend + reading', data=rtfm1).fit()
+model = ols("grade ~ attend + reading", data=rtfm1).fit()
 sm.stats.anova_lm(model, typ=2).round(3)
 ```
 
@@ -917,13 +978,13 @@ At this point, you're probably convinced that the ANOVA and the regression are a
 
 ```{python}
 # With factors encoded numerically
-model = ols('grade ~ attend + reading', data=rtfm1).fit()
+model = ols("grade ~ attend + reading", data=rtfm1).fit()
 model.summary().tables[1]
 ```
 
 ```{python}
 # With factors encoded as text
-model = ols('grade ~ attend + reading', data=rtfm2).fit()
+model = ols("grade ~ attend + reading", data=rtfm2).fit()
 model.summary().tables[1]
 ```
 
@@ -934,7 +995,9 @@ Let's take the textually-encoded categories first. Suppose we wanted to say that
 We can do this in `statsmodels` by using the `Treatment` syntax, and manually specifying the reference variable, like so:
 
 ```{python}
-model = ols('grade ~ C(attend) + C(reading, Treatment(reference="yes"))', data=rtfm2).fit()
+model = ols(
+    'grade ~ C(attend) + C(reading, Treatment(reference="yes"))', data=rtfm2
+).fit()
 model.summary().tables[1]
 ```
 
@@ -948,12 +1011,12 @@ The numerically-encoded categories need care of a different kind. A formula trea
 
 ```{python}
 rtfm3 = rtfm1.copy()
-rtfm3['attend'] = [4, 4, 1, 4, 1, 1, 4, 1]
+rtfm3["attend"] = [4, 4, 1, 4, 1, 1, 4, 1]
 rtfm3
 ```
 
 ```{python}
-model = ols('grade ~ attend + reading', data=rtfm3).fit()
+model = ols("grade ~ attend + reading", data=rtfm3).fit()
 model.summary().tables[1]
 ```
 
@@ -976,15 +1039,17 @@ If the drug administered to a patient is a placebo, then both of the two contras
 Creating contrast variables manually is not too difficult to do in Python. For example, here's how we would create the `druganxifree` variable:
 
 ```{python}
-druganxifree = (df['drug'] == 'anxifree').astype(int)
+druganxifree = (df["drug"] == "anxifree").astype(int)
 druganxifree.tolist()
 ```
 
-The `df['drug'] == 'anxifree'` part of the command returns a column that is `True` if the drug is Anxifree, and `False` if the drug is Joyzepam or the placebo. The `.astype(int)` method just converts `True` to 1 and `False` to 0. You could then repeat this for the other contrasts that you wanted to use. However, it's kind of tedious to do this over and over again for every single contrast that you want to create. To make it a little easier, the `pandas` function `get_dummies()` converts each factor in a data frame into a set of binary variables, one for every level. We need one fewer than that, since the baseline level has zeros everywhere, so we drop the columns for `placebo` and `no.therapy`. The result is a new data frame, `trial2`, that contains the same data as `df`, but with the two factors represented in terms of the contrast variables:
+The `df["drug"] == "anxifree"` part of the command returns a column that is `True` if the drug is Anxifree, and `False` if the drug is Joyzepam or the placebo. The `.astype(int)` method just converts `True` to 1 and `False` to 0. You could then repeat this for the other contrasts that you wanted to use. However, it's kind of tedious to do this over and over again for every single contrast that you want to create. To make it a little easier, the `pandas` function `get_dummies()` converts each factor in a data frame into a set of binary variables, one for every level. We need one fewer than that, since the baseline level has zeros everywhere, so we drop the columns for `placebo` and `no.therapy`. The result is a new data frame, `trial2`, that contains the same data as `df`, but with the two factors represented in terms of the contrast variables:
 
 ```{python}
-trial2 = pd.get_dummies(df, columns = ['drug', 'therapy'], prefix_sep = '', dtype = int)
-trial2 = trial2.drop(columns = ['drugplacebo', 'therapyno.therapy'])
+trial2 = pd.get_dummies(
+    df, columns=["drug", "therapy"], prefix_sep="", dtype=int
+)
+trial2 = trial2.drop(columns=["drugplacebo", "therapyno.therapy"])
 trial2.head(7)
 ```
 
@@ -995,7 +1060,7 @@ It's not as pretty as the original data, but it's definitely saying the same thi
 Now we have two different versions of the same data set: our original data frame `df`, in which the `drug` variable is expressed as a single three-level factor, and the expanded data set `trial2`, in which it is expanded into two binary contrasts. Once again, the thing that we want to demonstrate is that our original $3 \times 2$ factorial ANOVA is equivalent to a regression model applied to the contrast variables. Let's start by re-running the ANOVA:
 
 ```{python}
-drug_anova = ols('mood_gain ~ drug + therapy', data = df).fit()
+drug_anova = ols("mood_gain ~ drug + therapy", data=df).fit()
 anova_lm(drug_anova).round(4)
 ```
 
@@ -1004,15 +1069,16 @@ Obviously, there's no surprises here. That's the exact same ANOVA that we ran ea
 [^naming]: In retrospect, I should have tried to be a bit more consistent with the naming scheme for variables. One of the many problems with having to write a lengthy text very quickly to meet a teaching deadline is that you lose some internal consistency.
 
 ```{python}
-drug_regression = ols('mood_gain ~ druganxifree + drugjoyzepam + therapyCBT',
-                      data = trial2).fit()
+drug_regression = ols(
+    "mood_gain ~ druganxifree + drugjoyzepam + therapyCBT", data=trial2
+).fit()
 drug_regression.summary().tables[1]
 ```
 
 Hm. This isn't the same output that we got last time. Not surprisingly, the regression output prints out the results for each of the three predictors separately, just like it did every other time we ran a regression. On the one hand, we can see that the $p$-value for the `therapyCBT` variable is exactly the same as the one for the `therapy` factor in our original ANOVA, so we can be reassured that the regression model is doing the same thing as the ANOVA did. On the other hand, this regression model is testing the `druganxifree` contrast and the `drugjoyzepam` contrast *separately*, as if they were two completely unrelated variables. It's not surprising of course, because the poor `ols()` function has no way of knowing that `drugjoyzepam` and `druganxifree` are actually the two different contrasts that we used to encode our three-level `drug` factor. As far as it knows, `drugjoyzepam` and `druganxifree` are no more related to one another than `drugjoyzepam` and `therapyCBT`. However, you and I know better. At this stage we're not at all interested in determining whether these two contrasts are individually significant. We just want to know if there's an "overall" effect of drug. That is, what *we* want Python to do is to run some kind of "omnibus" test, one in which the two "drug-related" contrasts are lumped together for the purpose of the test. Sound familiar? This is *exactly* the situation that we discussed in [the $F$ test as a model comparison](#sec-omnibusF), and it is precisely this situation that the $F$-test is built to handle. All we need to do is specify our null model, which in this case would include the `therapyCBT` predictor, and omit both of the drug-related variables, and then run it through the `anova_lm()` function:
 
 ```{python}
-nodrug_regression = ols('mood_gain ~ therapyCBT', data = trial2).fit()
+nodrug_regression = ols("mood_gain ~ therapyCBT", data=trial2).fit()
 anova_lm(nodrug_regression, drug_regression).round(4)
 ```
 
@@ -1066,14 +1132,17 @@ The `patsy` package, which reads the formulas for `statsmodels`, can generate se
 from patsy.contrasts import Treatment, Helmert, Sum
 
 levels = [1, 2, 3, 4, 5]
-pd.DataFrame(Treatment().code_without_intercept(levels).matrix, index = levels).astype(int)
+pd.DataFrame(
+    Treatment().code_without_intercept(levels).matrix, index=levels
+).astype(int)
 ```
 
-Notice that, by default, the *first* level of the factor is always treated as the baseline category (i.e., it's the one that has all zeros, and doesn't have an explicit contrast associated with it). In [changing the baseline category](#sec-changing-baseline) we chose a different baseline with the `reference` argument, which also accepts a position: `Treatment(reference = -1)` treats the *last* category as the baseline, the convention of the SAS statistics package:
+Notice that, by default, the *first* level of the factor is always treated as the baseline category (i.e., it's the one that has all zeros, and doesn't have an explicit contrast associated with it). In [changing the baseline category](#sec-changing-baseline) we chose a different baseline with the `reference` argument, which also accepts a position: `Treatment(reference=-1)` treats the *last* category as the baseline, the convention of the SAS statistics package:
 
 ```{python}
-pd.DataFrame(Treatment(reference = -1).code_without_intercept(levels).matrix,
-             index = levels).astype(int)
+pd.DataFrame(
+    Treatment(reference=-1).code_without_intercept(levels).matrix, index=levels
+).astype(int)
 ```
 
 ### Helmert contrasts
@@ -1081,7 +1150,9 @@ pd.DataFrame(Treatment(reference = -1).code_without_intercept(levels).matrix,
 Treatment contrasts are useful for a lot of situations, and they're the default in Python's formulas. However, they make most sense in the situation when there really is a baseline category, and you want to assess all the other groups in relation to that one. In other situations, however, no such baseline category exists, and it may make more sense to compare each group to the mean of the other groups. This is where **_Helmert contrasts_**, generated by `Helmert`, can be useful. The idea behind Helmert contrasts is to compare each group to the mean of the "previous" ones. That is, the first contrast represents the difference between group 2 and group 1, the second contrast represents the difference between group 3 and the mean of groups 1 and 2, and so on. This translates to a contrast matrix that looks like this:
 
 ```{python}
-pd.DataFrame(Helmert().code_without_intercept(levels).matrix, index = levels).astype(int)
+pd.DataFrame(
+    Helmert().code_without_intercept(levels).matrix, index=levels
+).astype(int)
 ```
 
 One useful thing about Helmert contrasts is that every contrast sums to zero (i.e., all the columns sum to zero). This has the consequence that, when we interpret the ANOVA as a regression, the intercept term corresponds to the grand mean $\mu_{..}$ if we are using Helmert contrasts. Compare this to treatment contrasts, in which the intercept term corresponds to the group mean for the baseline category. This property can be very useful in some situations. It doesn't matter very much if you have a balanced design, which we've been assuming so far, but it will turn out to be important later when we consider [unbalanced designs](#sec-unbalancedanova). In fact, the main reason why I've even bothered to include this section on specifying contrasts is that they become important if you want to understand unbalanced ANOVA.
@@ -1091,7 +1162,9 @@ One useful thing about Helmert contrasts is that every contrast sums to zero (i.
 The third option that I should briefly mention is "sum to zero" contrasts. Each contrast compares one of the groups with the average of all the groups, and the last group, which takes $-1$ in every column, is the one left without a contrast of its own:
 
 ```{python}
-pd.DataFrame(Sum().code_without_intercept(levels).matrix, index = levels).astype(int)
+pd.DataFrame(Sum().code_without_intercept(levels).matrix, index=levels).astype(
+    int
+)
 ```
 
 Much like Helmert contrasts, we see that each column sums to zero, which means that the intercept term corresponds to the grand mean when ANOVA is treated as a regression model. When interpreting these contrasts, the thing to recognise is that each coefficient is the difference between one group's mean and the grand mean: coefficient 1 is group 1's mean minus the grand mean, coefficient 2 is group 2's, and so on, while group 5's difference from the grand mean is minus the sum of the other four.
@@ -1101,7 +1174,7 @@ Much like Helmert contrasts, we see that each column sums to zero, which means t
 Every factor in a formula is associated with a contrast matrix. Without a specification, the formula uses treatment contrasts, with the first level in alphabetical order as the baseline. That is why the coefficients of `drug_anova` compare Joyzepam and the placebo with Anxifree, and why the formula in [the posterior for two factors](#sec-factorial-posterior) names its baselines. To use different contrasts for a factor, name them inside `C()` in the formula. They apply to that factor in that one analysis, and leave every other factor and every other model alone:
 
 ```{python}
-mod = ols('mood_gain ~ C(drug, Helmert) * C(therapy, Helmert)', data = df).fit()
+mod = ols("mood_gain ~ C(drug, Helmert) * C(therapy, Helmert)", data=df).fit()
 anova_lm(mod).round(4)
 ```
 
@@ -1122,31 +1195,43 @@ Time to switch to a different topic. Let's suppose you've done your ANOVA, and i
 Which drugs differ from which, and by how much? Averaging each drug's two groups gives the posterior for its mean over both therapies, and averaging each therapy's three groups gives the posterior for its mean over the three drugs. Differences between these means give the four comparisons that interest us, from the draws of [the posterior for an interaction](#sec-interaction-posterior):
 
 ```{python}
-drug_means = pd.DataFrame({drug: draws.filter(like = drug).mean(axis = 1)
-                           for drug in ['placebo', 'anxifree', 'joyzepam']})
-therapy_means = pd.DataFrame({therapy: draws.filter(like = ', ' + therapy).mean(axis = 1)
-                              for therapy in ['no.therapy', 'CBT']})
-comparisons = pd.DataFrame({
-    'anxifree - placebo': drug_means['anxifree'] - drug_means['placebo'],
-    'joyzepam - placebo': drug_means['joyzepam'] - drug_means['placebo'],
-    'joyzepam - anxifree': drug_means['joyzepam'] - drug_means['anxifree'],
-    'CBT - no therapy': therapy_means['CBT'] - therapy_means['no.therapy']})
+drug_means = pd.DataFrame(
+    {
+        drug: draws.filter(like=drug).mean(axis=1)
+        for drug in ["placebo", "anxifree", "joyzepam"]
+    }
+)
+therapy_means = pd.DataFrame(
+    {
+        therapy: draws.filter(like=", " + therapy).mean(axis=1)
+        for therapy in ["no.therapy", "CBT"]
+    }
+)
+comparisons = pd.DataFrame(
+    {
+        "anxifree - placebo": drug_means["anxifree"] - drug_means["placebo"],
+        "joyzepam - placebo": drug_means["joyzepam"] - drug_means["placebo"],
+        "joyzepam - anxifree": drug_means["joyzepam"] - drug_means["anxifree"],
+        "CBT - no therapy": therapy_means["CBT"] - therapy_means["no.therapy"],
+    }
+)
 summarize(comparisons)
 ```
 
 Mood gain averages 1.03 points more with Joyzepam than with the placebo, with a 95% credible interval from 0.73 to 1.33, and 0.76 points more than with Anxifree, from 0.46 to 1.06. With Anxifree, mood gain averages 0.27 points more than with the placebo, with an interval from $-0.02$ to 0.57 that just includes zero, and with CBT 0.32 points more than without therapy, from 0.07 to 0.58. Each interval is the posterior for its own comparison and doesn't change with how many other comparisons are computed, but the four are not simultaneous intervals. Each holds its comparison with probability 0.95, and the probability that all four hold at once is lower:
 
 ```{python}
-inside = ((comparisons >= comparisons.quantile(0.025))
-          & (comparisons <= comparisons.quantile(0.975)))
-inside.all(axis = 1).mean()
+inside = (comparisons >= comparisons.quantile(0.025)) & (
+    comparisons <= comparisons.quantile(0.975)
+)
+inside.all(axis=1).mean()
 ```
 
 A correction guards against mistaking noise for an effect when an analyst scans many comparisons for the largest difference. That danger remains when the groups are many and each is small. There the Bayesian protection is the [partial pooling](comparing-several-means.qmd#sec-partial-pooling) of the one-way chapter [@Gelman2012]. A comparison between two single groups comes from `draws` the same way, as the difference of two columns; Joyzepam compared with the placebo, both without therapy, is:
 
 ```{python}
-single = draws['joyzepam, no.therapy'] - draws['placebo, no.therapy']
-summarize(single.to_frame('joyzepam - placebo, no therapy'))
+single = draws["joyzepam, no.therapy"] - draws["placebo, no.therapy"]
+summarize(single.to_frame("joyzepam - placebo, no therapy"))
 ```
 
 Tukey's HSD, which follows, is the frequentist twin of both kinds of comparison.
@@ -1170,8 +1255,9 @@ For any one of these comparisons, we're interested in the true difference betwee
 from itertools import combinations
 from scipy.stats import studentized_range
 
+
 def tukey_hsd(model, data, factor, levels):
-    groups = data.groupby(factor)['mood_gain']
+    groups = data.groupby(factor)["mood_gain"]
     means, sizes = groups.mean()[levels], groups.size()[levels]
     k, df_resid = len(levels), model.df_resid
     q = studentized_range.ppf(0.95, k, df_resid)
@@ -1179,16 +1265,24 @@ def tukey_hsd(model, data, factor, levels):
     for a, b in combinations(levels, 2):
         se = (model.mse_resid / 2 * (1 / sizes[a] + 1 / sizes[b])) ** 0.5
         diff = means[b] - means[a]
-        rows[b + ' - ' + a] = {'diff': diff, 'lower': diff - q * se, 'upper': diff + q * se,
-                               'p adj': studentized_range.sf(abs(diff) / se, k, df_resid)}
+        rows[b + " - " + a] = {
+            "diff": diff,
+            "lower": diff - q * se,
+            "upper": diff + q * se,
+            "p adj": studentized_range.sf(abs(diff) / se, k, df_resid),
+        }
     return pd.DataFrame(rows).T
 ```
 
 If we were looking to run post hoc tests for `model2`, here's the command we would use:
 
 ```{python}
-pd.concat([tukey_hsd(model2, df, 'drug', ['placebo', 'anxifree', 'joyzepam']),
-           tukey_hsd(model2, df, 'therapy', ['no.therapy', 'CBT'])]).round(4)
+pd.concat(
+    [
+        tukey_hsd(model2, df, "drug", ["placebo", "anxifree", "joyzepam"]),
+        tukey_hsd(model2, df, "therapy", ["no.therapy", "CBT"]),
+    ]
+).round(4)
 ```
 
 The output here is (I hope) pretty straightforward. The first comparison, for example, is the Anxifree versus placebo difference, and the first part of the output indicates that the observed difference in group means is $.27$. The next two numbers indicate that the 95% (simultaneous) confidence interval for this comparison runs from $-.12$ to $.65$. Because the confidence interval for the difference includes 0, we cannot reject the null hypothesis that the two group means are identical, and so we're not all that surprised to see that the adjusted $p$-value is $.21$. In contrast, if you look at the next line, we see that the observed difference between Joyzepam and the placebo is 1.03, and the 95% confidence interval runs from $.64$ to $1.42$. Because the interval excludes 0, we see that the result is significant $(p<.001)$.
@@ -1202,8 +1296,12 @@ So far, so good. What about the situation where your model includes interaction 
 There are quite a lot of these comparisons that you need to consider. The same function gives the main effects for `model3`, now with its residual variance:
 
 ```{python}
-pd.concat([tukey_hsd(model3, df, 'drug', ['placebo', 'anxifree', 'joyzepam']),
-           tukey_hsd(model3, df, 'therapy', ['no.therapy', 'CBT'])]).round(4)
+pd.concat(
+    [
+        tukey_hsd(model3, df, "drug", ["placebo", "anxifree", "joyzepam"]),
+        tukey_hsd(model3, df, "therapy", ["no.therapy", "CBT"]),
+    ]
+).round(4)
 ```
 
 These rows come from the same model as the posterior comparisons and are their frequentist twins. For the 15 comparisons between the six groups, the `pairwise_tukeyhsd()` function in `statsmodels` runs Tukey's HSD when the six groups are given as a single grouping variable. Its residual variance then equals that of `model3`, because both give each group its own mean:
@@ -1211,7 +1309,7 @@ These rows come from the same model as the posterior comparisons and are their f
 ```{python}
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
 
-pairwise_tukeyhsd(df['mood_gain'], df['drug'] + ', ' + df['therapy']).summary()
+pairwise_tukeyhsd(df["mood_gain"], df["drug"] + ", " + df["therapy"]).summary()
 ```
 
 The output here is (I hope) pretty straightforward. Each row compares two groups, and `meandiff` is the mean of the second group, `group2`, minus the mean of the first. The comparison of the Anxifree and placebo groups without therapy, for example, shows that the placebo group gained 0.1 less, with a 95% (simultaneous) confidence interval from $-0.74$ to $0.54$. Because the confidence interval for the difference includes 0, we cannot reject the null hypothesis that the two group means are identical, and so we're not all that surprised to see that the adjusted $p$-value is $.99$. In contrast, the comparison of the Joyzepam and placebo groups without therapy shows a difference of $-1.17$, and the 95% confidence interval runs from $-1.81$ to $-0.53$. Because the interval excludes 0, we see that the result is significant ($p<.001$). That row is the twin of the single comparison whose posterior closed the last section, with the sign reversed, because `meandiff` subtracts the first group from the second.
@@ -1227,14 +1325,16 @@ The situation is rather different, however, if you genuinely did have real, spec
 Do the two drugs, on average, beat the placebo? Suppose the trial had been designed to answer that one question. Its comparison is the average of the two drugs' means minus the placebo's mean, computed from the same draws:
 
 ```{python}
-planned = drug_means[['anxifree', 'joyzepam']].mean(axis = 1) - drug_means['placebo']
-summarize(planned.to_frame('drugs - placebo'))
+planned = (
+    drug_means[["anxifree", "joyzepam"]].mean(axis=1) - drug_means["placebo"]
+)
+summarize(planned.to_frame("drugs - placebo"))
 ```
 
 Mood gain averages 0.65 points more with the two drugs than with the placebo, with a 95% credible interval from 0.39 to 0.91. A Helmert contrast encodes a comparison of one group with the mean of the others, so the frequentist twin is the $t$-test of the `H.placebo` coefficient in `mod`, the model with Helmert contrasts above:
 
 ```{python}
-mod.summary2().tables[1].loc[['C(drug, Helmert)[H.placebo]']].round(4)
+mod.summary2().tables[1].loc[["C(drug, Helmert)[H.placebo]"]].round(4)
 ```
 
 The coefficient measures the same comparison on another scale, because Helmert contrasts code the placebo as 2 and each drug as $-1$. The placebo's distance from the drugs' average is therefore three times the coefficient. The coefficient's sign is reversed because the placebo, not the drugs, has the positive code: $-3 \times -0.2167 = 0.65$.
@@ -1250,16 +1350,18 @@ Unbalanced designs need to be treated with a lot more care than balanced designs
 As usual, it will help us to work with some data. The `coffee.csv` file contains a hypothetical data set that produces an unbalanced $3 \times 2$ ANOVA. Suppose we were interested in finding out whether or not the tendency of people to `babble` when they have too much coffee is purely an effect of the coffee itself, or whether there's some effect of the `milk` and `sugar` that people add to the coffee. Suppose we took 18 people, and gave them some coffee to drink. The amount of coffee / caffeine was held constant, and we varied whether or not milk was added: so `milk` is a binary factor with two levels, `"yes"` and `"no"`. We also varied the kind of sugar involved. The coffee might contain `"real"` sugar, or it might contain `"fake"` sugar (i.e., artificial sweetener), or it might contain `"none"` at all, so the `sugar` variable is a three level factor. Our outcome variable is a continuous variable that presumably refers to some psychologically sensible measure of the extent to which someone is "babbling". The details don't really matter for our purpose. Setting the order of each factor's levels keeps the tables below in a sensible order, and fixes the first level of each factor, which treatment contrasts use as the baseline:
 
 ```{python}
-coffee = pd.read_csv('data/coffee.csv')
-coffee['milk'] = pd.Categorical(coffee['milk'], categories = ['yes', 'no'])
-coffee['sugar'] = pd.Categorical(coffee['sugar'], categories = ['none', 'fake', 'real'])
+coffee = pd.read_csv("data/coffee.csv")
+coffee["milk"] = pd.Categorical(coffee["milk"], categories=["yes", "no"])
+coffee["sugar"] = pd.Categorical(
+    coffee["sugar"], categories=["none", "fake", "real"]
+)
 coffee.head(10)
 ```
 
 If we use `groupby()` to quickly produce a table of means, we get a strong impression that there are differences between the groups:
 
 ```{python}
-coffee.groupby(['milk', 'sugar'])['babble'].mean()
+coffee.groupby(["milk", "sugar"])["babble"].mean()
 ```
 
 This is especially true when we compare these means to the standard deviations for the `babble` variable, which you can calculate using `groupby()` in much the same way. Across groups, this standard deviation varies from about .14 to .71, which is fairly small relative to the differences in group means.[^coffeesd] So far, it's looking like a straightforward factorial ANOVA, just like we did earlier. The problem arises when we check to see how many observations we have in each group:
@@ -1267,7 +1369,7 @@ This is especially true when we compare these means to the standard deviations f
 [^coffeesd]: This discrepancy in standard deviations might (and should) make you wonder if we have a violation of the homogeneity of variance assumption. I'll leave it as an exercise for the reader to check this using the `pg.homoscedasticity()` function.
 
 ```{python}
-pd.crosstab(coffee['milk'], coffee['sugar'])
+pd.crosstab(coffee["milk"], coffee["sugar"])
 ```
 
 This violates one of our original assumptions, namely that the number of people in each group is the same. We haven't really discussed how to handle this situation.
@@ -1308,17 +1410,17 @@ This comparison forms our hypothesis test of the main effect of `milk`. In one s
 Type I sum of squares is the default hypothesis testing method used by the `anova_lm()` function, so it's easy to produce the results from a Type I analysis. We just type in the same commands that we always did:
 
 ```{python}
-mod = ols('babble ~ sugar + milk + sugar:milk', data = coffee).fit()
+mod = ols("babble ~ sugar + milk + sugar:milk", data=coffee).fit()
 anova_lm(mod).round(4)
 ```
 
 Leaving aside for one moment the question of how this result should be interpreted, let's take note of the fact that our three $p$-values are $.0109$, $.0811$ and $.0018$ respectively. Next, let's see if we can replicate the analysis using tools that we're a little more familiar with. First, let's fit all four models:
 
 ```{python}
-mod_1 = ols('babble ~ 1', data = coffee).fit()
-mod_2 = ols('babble ~ sugar', data = coffee).fit()
-mod_3 = ols('babble ~ sugar + milk', data = coffee).fit()
-mod_4 = ols('babble ~ sugar + milk + sugar:milk', data = coffee).fit()
+mod_1 = ols("babble ~ 1", data=coffee).fit()
+mod_2 = ols("babble ~ sugar", data=coffee).fit()
+mod_3 = ols("babble ~ sugar + milk", data=coffee).fit()
+mod_4 = ols("babble ~ sugar + milk + sugar:milk", data=coffee).fit()
 ```
 
 To run the first hypothesis test comparing `mod_1` to `mod_2` we can use the command `anova_lm(mod_1, mod_2)` in much the same way that we did in [the $F$ test as a model comparison](#sec-omnibusF). Similarly, we can use the commands `anova_lm(mod_2, mod_3)` and `anova_lm(mod_3, mod_4)` to run the second and third hypothesis tests. However, rather than run each of those commands separately, we can enter the full sequence of models like this:
@@ -1334,7 +1436,7 @@ This output is rather more verbose than the last one, and it tells the same stor
 The big problem with using Type I sum of squares is the fact that it really does depend on the order in which you enter the variables. Yet, in many situations the researcher has no reason to prefer one ordering over another. This is presumably the case for our milk and sugar problem. Should we add milk first, or sugar first? It feels exactly as arbitrary as a data analysis question as it does as a coffee-making question. There may in fact be some people with firm opinions about ordering, but it's hard to imagine a principled answer to the question. Yet, look what happens when we change the ordering:
 
 ```{python}
-mod = ols('babble ~ milk + sugar + sugar:milk', data = coffee).fit()
+mod = ols("babble ~ milk + sugar + sugar:milk", data=coffee).fit()
 anova_lm(mod).round(4)
 ```
 
@@ -1388,8 +1490,8 @@ At first pass, Type III tests seem like a nice idea. Firstly, we've removed the 
 Later on, we'll see that Type III tests can be redeemed in some contexts, but I'd better show you how to actually compute a Type III ANOVA first. The `anova_lm()` function runs Type II and Type III tests as well as Type I, through its `typ` argument. So, to return to our coffee example, our Type III tests are run as follows:
 
 ```{python}
-mod = ols('babble ~ sugar * milk', data = coffee).fit()
-anova_lm(mod, typ = 3).round(4)
+mod = ols("babble ~ sugar * milk", data=coffee).fit()
+anova_lm(mod, typ=3).round(4)
 ```
 
 As you can see, I got lazy this time and used `sugar * milk` as a shorthand way of referring to `sugar + milk + sugar:milk`. The important point here is that this is just a regular ANOVA table, and we can see that our Type III tests are significant for all terms, even the intercept.
@@ -1397,8 +1499,8 @@ As you can see, I got lazy this time and used `sugar * milk` as a shorthand way 
 Except, as usual, it's not that simple. One of the perverse features of the Type III testing strategy is that the results turn out to depend on the *contrasts* that you use to encode your factors (see [different ways to specify contrasts](#sec-contrasts) if you've forgotten what the different types of contrasts are). The results that I presented in the ANOVA table above are based on the default, which is treatment contrasts; and as we'll see later, this is usually a very poor choice if you want to run Type III tests. So let's see what happens if we switch to Helmert contrasts:
 
 ```{python}
-mod_h = ols('babble ~ C(sugar, Helmert) * C(milk, Helmert)', data = coffee).fit()
-anova_lm(mod_h, typ = 3).round(4)
+mod_h = ols("babble ~ C(sugar, Helmert) * C(milk, Helmert)", data=coffee).fit()
+anova_lm(mod_h, typ=3).round(4)
 ```
 
 Oh, that's not good at all. In the case of `milk` in particular, the $p$-value has changed from .002 to .07. This is a pretty substantial difference, and hopefully it gives you a sense of how important it is that you take care when using Type III tests.
@@ -1409,14 +1511,17 @@ Okay, so if the $p$-values that come out of Type III analyses are so sensitive t
 import numpy as np
 
 rng = np.random.default_rng(2027)
-random_contrasts = rng.normal(size = (3, 2))
-random_contrasts = random_contrasts - random_contrasts.mean(axis = 0)  # each column sums to zero
+random_contrasts = rng.normal(size=(3, 2))
+# each column sums to zero
+random_contrasts = random_contrasts - random_contrasts.mean(axis=0)
 random_contrasts
 ```
 
 ```{python}
-mod_r = ols('babble ~ C(sugar, random_contrasts) * C(milk, Helmert)', data = coffee).fit()
-anova_lm(mod_r, typ = 3).round(4)
+mod_r = ols(
+    "babble ~ C(sugar, random_contrasts) * C(milk, Helmert)", data=coffee
+).fit()
+anova_lm(mod_r, typ=3).round(4)
 ```
 
 Yep, same answers.
@@ -1474,11 +1579,11 @@ Finally, the test for the interaction `sugar:milk` is:
 | Null model:        | `babble ~ sugar + milk`              |
 | Alternative model: | `babble ~ sugar + milk + sugar:milk` |
 
-Running the tests is again straightforward. We use the `anova_lm()` function, specifying `typ = 2`:
+Running the tests is again straightforward. We use the `anova_lm()` function, specifying `typ=2`:
 
 ```{python}
-mod = ols('babble ~ sugar * milk', data = coffee).fit()
-anova_lm(mod, typ = 2).round(4)
+mod = ols("babble ~ sugar * milk", data=coffee).fit()
+anova_lm(mod, typ=2).round(4)
 ```
 
 Type II tests have some clear advantages over Type I and Type III tests. They don't depend on the order in which you specify factors (unlike Type I), and they don't depend on the contrasts that you use to specify your factors (unlike Type III). And although opinions may differ on this last point, and it will definitely depend on what you're trying to do with your data, I do think that the hypothesis tests that they specify are more likely to correspond to something that you actually care about. As a consequence, I find that it's usually easier to interpret the results of a Type II test than the results of a Type I or Type III test. For this reason, my tentative advice is that, if you can't think of any obvious model comparisons that directly map onto your research questions but you still want to run an ANOVA in an unbalanced design, Type II tests are probably a better choice than Type I or Type III -- advice that lines up with the more systematic case made by @Langsrud2003, who argues on broadly the same marginality-principle grounds that Type II should be the default choice for unbalanced designs.[^defaults]
@@ -1490,15 +1595,15 @@ Type II tests have some clear advantages over Type I and Type III tests. They do
 The `eta_squared()` function from [the section on effect sizes](#sec-effectsizefactorialanova) computes $\eta^2$ and partial $\eta^2$ values for unbalanced designs and for any Type of test. All you have to do is give it the table for the Type of tests you're doing:
 
 ```{python}
-eta_squared(anova_lm(mod, typ = 2), coffee['babble']).round(4)
+eta_squared(anova_lm(mod, typ=2), coffee["babble"]).round(4)
 ```
 
 and out pop the $\eta^2$ and partial $\eta^2$ values, as requested. However, when you've got an unbalanced design, there's a bit of extra complexity involved. To see why, let's compute $\eta^2$ for every row of the ANOVA table, residuals included, by dividing each sum of squares by the total sum of squares:
 
 ```{python}
-ss_tot = ((coffee['babble'] - coffee['babble'].mean()) ** 2).sum()
-type_2_anova = anova_lm(mod, typ = 2)
-(type_2_anova['sum_sq'] / ss_tot).round(4)
+ss_tot = ((coffee["babble"] - coffee["babble"].mean()) ** 2).sum()
+type_2_anova = anova_lm(mod, typ=2)
+(type_2_anova["sum_sq"] / ss_tot).round(4)
 ```
 
 Okay, if you remember back to our very early discussions of ANOVA, one of the key ideas behind the sums of squares calculations is that if we add up all the SS terms associated with the effects in the model, and add that to the residual SS, they're supposed to add up to the total sum of squares. And, on top of that, the whole idea behind $\eta^2$ is that -- because you're dividing one of the SS terms by the total SS value -- an $\eta^2$ value can be interpreted as the proportion of variance accounted for by a particular term.
@@ -1506,7 +1611,7 @@ Okay, if you remember back to our very early discussions of ANOVA, one of the ke
 Now take a look at the output above. Because I've included the $\eta^2$ value associated with the residuals (i.e., proportion of variance in the outcome attributed to the residuals, rather than to one of the effects), you'd expect all the $\eta^2$ values to sum to 1. Because, the whole idea here was that the variance in the outcome variable can be divided up into the variability attributable to the model, and the variability in the residuals. Right? Right? And yet when we add up the $\eta^2$ values for our model...
 
 ```{python}
-(type_2_anova['sum_sq'] / ss_tot).sum()
+(type_2_anova["sum_sq"] / ss_tot).sum()
 ```
 
 ... we discover that for Type II and Type III tests they generally don't sum to 1. Some of the variability has gone "missing". It's not being attributed to the model, and it's not being attributed to the residuals either. What's going on here?
@@ -1520,14 +1625,14 @@ ss_tot
 Next, we can read off all the SS values from one of our Type I ANOVA tables, and add them up. As you can see, this gives us the same answer, just like it's supposed to:
 
 ```{python}
-mod_type_1 = ols('babble ~ sugar + milk + sugar:milk', data = coffee).fit()
-anova_lm(mod_type_1)['sum_sq'].sum()
+mod_type_1 = ols("babble ~ sugar + milk + sugar:milk", data=coffee).fit()
+anova_lm(mod_type_1)["sum_sq"].sum()
 ```
 
 However, when we do the same thing for the Type II ANOVA table, it turns out that the SS values in the table add up to slightly less than the total SS value:
 
 ```{python}
-type_2_anova['sum_sq'].sum()
+type_2_anova["sum_sq"].sum()
 ```
 
 So, once again, we can see that there's a little bit of variance that has "disappeared" somewhere.
@@ -1555,26 +1660,36 @@ This uncertainty is the reason for the missing variance. The "missing" variance 
 What difference does milk make to babbling? The steps are those of the balanced trial: fit the model, draw each group's mean, and compute the comparison from the draws. The imbalance changes how precisely each group's mean is known, not how the comparison is made:
 
 ```{python}
-coffee_model = bmb.Model('babble ~ sugar * milk', coffee)
+coffee_model = bmb.Model("babble ~ sugar * milk", coffee)
 coffee_fit = coffee_model.fit(**settings)
 
-coffee_groups = coffee[['sugar', 'milk']].drop_duplicates().reset_index(drop = True)
+coffee_groups = (
+    coffee[["sugar", "milk"]].drop_duplicates().reset_index(drop=True)
+)
 coffee_draws = group_draws(coffee_model, coffee_fit, coffee_groups)
-milk_effect = pd.DataFrame({sugar: coffee_draws[sugar + ', yes'] - coffee_draws[sugar + ', no']
-                            for sugar in ['none', 'fake', 'real']})
+milk_effect = pd.DataFrame(
+    {
+        sugar: coffee_draws[sugar + ", yes"] - coffee_draws[sugar + ", no"]
+        for sugar in ["none", "fake", "real"]
+    }
+)
 summarize(milk_effect)
 ```
 
 Milk lowers babbling by 1.82 in coffee without sugar, with a 95% credible interval from $-2.87$ to $-0.77$, raises babbling by 1.10 in coffee with fake sugar, from 0.12 to 2.09, and lowers babbling by 0.76 in coffee with real sugar, from $-1.62$ to 0.11. A single "effect of milk" has to average the three comparisons, and in an unbalanced design the weights are a real choice. Weighting each kind of sugar equally gives the comparison that a Type III test with sum-to-zero contrasts examines. Weighting each by the share of people who drank coffee with that sugar gives a second average, and weighting each by the precision of its own milk comparison, $n_{\text{yes}} n_{\text{no}} / (n_{\text{yes}} + n_{\text{no}})$, gives the comparison that the Type II test examines:
 
 ```{python}
-counts = pd.crosstab(coffee['sugar'], coffee['milk'])
-people = counts.sum(axis = 1) / counts.values.sum()
-precision = counts['yes'] * counts['no'] / (counts['yes'] + counts['no'])
+counts = pd.crosstab(coffee["sugar"], coffee["milk"])
+people = counts.sum(axis=1) / counts.values.sum()
+precision = counts["yes"] * counts["no"] / (counts["yes"] + counts["no"])
 precision = precision / precision.sum()
-averages = pd.DataFrame({'equal weights': milk_effect.mean(axis = 1),
-                         'weighted by people': (milk_effect * people).sum(axis = 1),
-                         'weighted by precision': (milk_effect * precision).sum(axis = 1)})
+averages = pd.DataFrame(
+    {
+        "equal weights": milk_effect.mean(axis=1),
+        "weighted by people": (milk_effect * people).sum(axis=1),
+        "weighted by precision": (milk_effect * precision).sum(axis=1),
+    }
+)
 summarize(averages)
 ```
 
@@ -1588,32 +1703,48 @@ How do Baltimore's assessed values for rowhouses compare with those for detached
 import bayesplain as bp
 
 parcels = bp.datasets.load_parcels()
-parcels['value_k'] = parcels['assessed_value'] / 1000
-pd.crosstab(parcels['construction'], parcels['rowhouse'])
+parcels["value_k"] = parcels["assessed_value"] / 1000
+pd.crosstab(parcels["construction"], parcels["rowhouse"])
 ```
 
-Rowhouses make up nine of every ten brick houses and 3 of the 140 wood-shingle houses. The question is about dollars, and the averages below add dollar differences, so the model describes mean assessed values in dollars, not the logarithms we compared with `log = True` in [the chapter on two means](comparing-two-means.qmd#sec-construction-values). Assessed values spread much more widely for some kinds of house than for others, so a second formula for `sigma` gives each group its own spread, like the second formula of the [robust model](comparing-two-means.qmd#sec-robust-model):
+Rowhouses make up nine of every ten brick houses and 3 of the 140 wood-shingle houses. The question is about dollars, and the averages below add dollar differences, so the model describes mean assessed values in dollars, not the logarithms we compared with `log=True` in [the chapter on two means](comparing-two-means.qmd#sec-construction-values). Assessed values spread much more widely for some kinds of house than for others, so a second formula for `sigma` gives each group its own spread, like the second formula of the [robust model](comparing-two-means.qmd#sec-robust-model):
 
 ```{python}
-parcel_model = bmb.Model(bmb.Formula('value_k ~ construction * rowhouse',
-                                     'sigma ~ construction * rowhouse'), parcels)
+parcel_model = bmb.Model(
+    bmb.Formula(
+        "value_k ~ construction * rowhouse", "sigma ~ construction * rowhouse"
+    ),
+    parcels,
+)
 parcel_fit = parcel_model.fit(**settings)
 
-parcel_groups = (parcels[['construction', 'rowhouse']].drop_duplicates()
-                 .sort_values(['construction', 'rowhouse']).reset_index(drop = True))
+parcel_groups = (
+    parcels[["construction", "rowhouse"]]
+    .drop_duplicates()
+    .sort_values(["construction", "rowhouse"])
+    .reset_index(drop=True)
+)
 parcel_draws = group_draws(parcel_model, parcel_fit, parcel_groups)
-types = sorted(parcels['construction'].unique())
-rowhouse_gap = pd.DataFrame({kind: parcel_draws[kind + ', True'] - parcel_draws[kind + ', False']
-                             for kind in types})
+types = sorted(parcels["construction"].unique())
+rowhouse_gap = pd.DataFrame(
+    {
+        kind: parcel_draws[kind + ", True"] - parcel_draws[kind + ", False"]
+        for kind in types
+    }
+)
 summarize(rowhouse_gap)
 ```
 
 Assessed values are in thousands of dollars. Siding rowhouses are assessed \$75,600 above detached siding houses, with a 95% credible interval from \$57,000 to \$94,100, and stucco rowhouses \$77,200 below detached stucco houses, from \$124,000 to \$29,500 below. The brick difference, from 5,802 houses, is close to zero, and the wood-shingle difference, from three rowhouses, is uncertain by hundreds of thousands of dollars. A normal model of skewed values is least trustworthy for the groups with 3 and 12 rowhouses, so their intervals are rough. Because the difference between rowhouses and detached houses depends on construction, reporting one number for the city requires a choice of weights for the six kinds of house:
 
 ```{python}
-weights = parcels['construction'].value_counts(normalize = True)
-averages = pd.DataFrame({'equal weights': rowhouse_gap.mean(axis = 1),
-                         'weighted by houses': (rowhouse_gap * weights).sum(axis = 1)})
+weights = parcels["construction"].value_counts(normalize=True)
+averages = pd.DataFrame(
+    {
+        "equal weights": rowhouse_gap.mean(axis=1),
+        "weighted by houses": (rowhouse_gap * weights).sum(axis=1),
+    }
+)
 summarize(averages)
 ```
 

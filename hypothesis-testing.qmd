@@ -67,20 +67,20 @@ The trial of the null hypothesis decides only whether the evidence proves the de
 ```{python}
 import bayesplain as bp
 
-esp = bp.estimate_proportion(62, 100, threshold = 0.5)
+esp = bp.estimate_proportion(62, 100, threshold=0.5)
 esp.summary()
 ```
 
 Under a flat prior the probability that the hit rate exceeds 0.5 is 0.992, and the 95% credible interval for the rate ranges from 0.523 to 0.711. A rate barely above 0.5 would matter for few purposes, so a more useful question names a *threshold*, a value that matters for the decision, such as a hit rate of 0.55:
 
 ```{python}
-esp.probability('>', 0.55)
+esp.probability(">", 0.55)
 ```
 
 The probability that the hit rate exceeds 0.55 is 0.92. A decision can also depend on hit rates too close to 0.5 to matter in practice, here the range from 0.45 to 0.55, which `decide()` compares with the credible interval:
 
 ```{python}
-esp.decide(rope = (0.45, 0.55))
+esp.decide(rope=(0.45, 0.55))
 ```
 
 With about 0.08 of the posterior probability below 0.55, the interval's lower end, 0.523, falls inside that range, so whether the hit rate exceeds 0.5 by enough to matter remains open.
@@ -164,7 +164,7 @@ And what we would report is a Bayes factor of 2:1 in favour of the null. Much ea
 
 ### The Bayes factor for the ESP study {#sec-esp-bayes-factor}
 
-Because `esp` was fitted with `threshold = 0.5`, its Bayes factor tests a hit rate of exactly 0.5:
+Because `esp` was fitted with `threshold=0.5`, its Bayes factor tests a hit rate of exactly 0.5:
 
 ```{python}
 esp.bayes_factor()
@@ -173,7 +173,9 @@ esp.bayes_factor()
 The Bayes factor is 2.21 in favor of the alternative, negligible evidence on the table above. With even prior odds, the posterior probability that the hit rate is exactly 0.5 is $1/(1 + 2.21) = 0.31$, about fifteen times the *p*-value of 0.021. A Bayes factor is free of the prior odds yet depends on the *Bayes-factor prior*, the spread of hit rates that the alternative hypothesis expects, so a report states that prior. For a proportion, unlike a mean, `bayesplain` uses the prior on the rate itself as the Bayes-factor prior. The sensitivity check shows how far other priors move the Bayes factor:
 
 ```{python}
-esp.sensitivity()[['interval_low', 'interval_high', 'probability_above_reference', 'bf10']]
+esp.sensitivity()[
+    ["interval_low", "interval_high", "probability_above_reference", "bf10"]
+]
 ```
 
 Across the four priors the credible interval barely moves, and the probability that the rate exceeds 0.5 stays near 0.99, while the Bayes factor ranges from 1.46 to 4.62, crossing from negligible to positive evidence on the table above. The prior centered on 0.5, Beta(10, 10), gives the largest Bayes factor, because a flat prior spreads probability over rates such as 0.1 and 0.9 that predict 62 of 100 poorly. With 100 observations the posterior barely depends on its prior, and that dependence fades as data accumulate; the Bayes factor's dependence on its prior persists however many observations arrive. A posterior thus answers how large an effect is, while a Bayes factor answers whether an effect exists at all, and only relative to the prior that the analyst states.
@@ -198,10 +200,17 @@ from bayesplain import priors
 from matplotlib import pyplot as plt
 
 effect = np.linspace(-3, 3, 500)
-curves = pd.DataFrame({f'{name}, scale {prior.scale:g}': stats.cauchy(0, prior.scale).pdf(effect)
-                       for name, prior in priors.EFFECT_SIZE_PRIORS.items()}, index=effect)
+curves = pd.DataFrame(
+    {
+        f"{name}, scale {prior.scale:g}": stats.cauchy(0, prior.scale).pdf(
+            effect
+        )
+        for name, prior in priors.EFFECT_SIZE_PRIORS.items()
+    },
+    index=effect,
+)
 ax = sns.lineplot(data=curves)
-ax.set(xlabel='standardized effect size', ylabel='prior density')
+ax.set(xlabel="standardized effect size", ylabel="prior density")
 
 plt.show()
 ```
@@ -215,9 +224,13 @@ import pandas as pd
 
 rng = np.random.default_rng(5)
 iq = np.round(rng.normal(100, 15, 20))
-fits = {name: bp.estimate_mean(iq, threshold = 100, bf_prior = name).to_dict()
-        for name in priors.EFFECT_SIZE_PRIORS}
-pd.DataFrame(fits).T[['bf10', 'interval_low', 'interval_high']].astype(float).round(2)
+fits = {
+    name: bp.estimate_mean(iq, threshold=100, bf_prior=name).to_dict()
+    for name in priors.EFFECT_SIZE_PRIORS
+}
+pd.DataFrame(fits).T[["bf10", "interval_low", "interval_high"]].astype(
+    float
+).round(2)
 ```
 
 Under every preset the interval ranges from 90.5 to 103.9, while `bf10`, the Bayes factor for the alternative, falls from 0.42 under `modest` to 0.18 under `generous`, so $\mbox{BF}^\prime$, the Bayes factor for a mean of exactly 100, grows from 2.4 to 5.6. For a proportion one prior does both jobs, so varying the prior in the ESP study moved the interval slightly as well as the Bayes factor; for an average the two jobs are separate. A wider scale spreads the alternative's predictions over larger effects, so across the presets the Bayes factor for the alternative usually falls as the scale widens.
@@ -267,7 +280,7 @@ from scipy.stats import binom
 
 X = np.arange(101)
 ax = sns.barplot(x=X, y=binom.pmf(X, 100, 0.5), native_scale=True)
-ax.set(xlabel='number correct, $X$', ylabel='probability')
+ax.set(xlabel="number correct, $X$", ylabel="probability")
 
 plt.show()
 ```
@@ -302,13 +315,21 @@ It's important to make sure you understand this last point: the critical region 
 #| fig-cap: |
 #|   The critical region associated with the hypothesis test for the ESP study, for a hypothesis test with a significance level of $\alpha = .05$. The plot itself shows the sampling distribution of $X$ under the null hypothesis: the grey bars correspond to those values of $X$ for which we would retain the null hypothesis. The black bars show the critical region: those values of $X$ for which we would reject the null. Because the alternative hypothesis is two sided (i.e., allows both $\theta <.5$ and $\theta >.5$), the critical region covers both tails of the distribution. To ensure an $\alpha$ level of $.05$, we need to ensure that each of the two regions encompasses 2.5% of the sampling distribution.
 def plot_decision(theta, reject):
-    """Draw the distribution of X for a true rate theta, with the rejected values in black."""
-    decision = np.where(reject, 'reject the null', 'retain the null')
-    colors = {'retain the null': 'lightgray', 'reject the null': 'black'}
-    ax = sns.barplot(x=X, y=binom.pmf(X, 100, theta), hue=decision, hue_order=colors, palette=colors,
-                     native_scale=True, dodge=False)
-    ax.set(xlabel='number correct, $X$', ylabel='probability')
+    """Draw X's distribution for a true rate, rejected values in black."""
+    decision = np.where(reject, "reject the null", "retain the null")
+    colors = {"retain the null": "lightgray", "reject the null": "black"}
+    ax = sns.barplot(
+        x=X,
+        y=binom.pmf(X, 100, theta),
+        hue=decision,
+        hue_order=colors,
+        palette=colors,
+        native_scale=True,
+        dodge=False,
+    )
+    ax.set(xlabel="number correct, $X$", ylabel="probability")
     return ax
+
 
 two_sided = (X <= 40) | (X >= 60)
 plot_decision(0.5, two_sided)
@@ -436,13 +457,14 @@ In light of all this, you might be wondering exactly what you should do. There's
 
 ## Running the hypothesis test in practice
 
-At this point some of you might be wondering if this is a "real" hypothesis test, or just a toy example that I made up. It's real. In the previous discussion I built the test from first principles, thinking that it was the simplest possible problem that you might ever encounter in real life. However, this test already exists: it's called the *binomial test*, and it's implemented in a function called `binomtest()` from the `scipy.stats` package. To test the null hypothesis that the response probability is one-half `p = .5`, [^note9] using data in which `k = 62` of `n = 100` people made the correct response, here's how to do it in Python:
+At this point some of you might be wondering if this is a "real" hypothesis test, or just a toy example that I made up. It's real. In the previous discussion I built the test from first principles, thinking that it was the simplest possible problem that you might ever encounter in real life. However, this test already exists: it's called the *binomial test*, and it's implemented in a function called `binomtest()` from the `scipy.stats` package. To test the null hypothesis that the response probability is one-half `p=0.5`, [^note9] using data in which `k=62` of `n=100` people made the correct response, here's how to do it in Python:
 
 [^note9]: Note that the `p` here has nothing to do with a $p$ value. The `p` argument in the `binomtest()` function corresponds to the probability of making a correct response, according to the null hypothesis. In other words, it's the $\theta$ value.
 
 ```{python}
 from scipy.stats import binomtest
-binomtest(k = 62, n = 100, p = 0.5, alternative = 'two-sided')
+
+binomtest(k=62, n=100, p=0.5, alternative="two-sided")
 ```
 
 Well. Sometimes the output of these Python functions can be fairly terse, but you'll have to believe me when I say they are better than they used to be. Not that long ago, this function used to just spit out the number "0.02097873567785172", and it was up to you know that this was the p-value. So `binomontest`is actually being quite helpful here. It reminds us of what we asked it to test, and helpfully tells us what the results refer to. The main point I want to make here is that Python packages contain a whole lot of functions corresponding to different kinds of hypothesis tests, and while I'll usually spend quite a lot of time explaining the logic behind how the tests are built, every time I discuss a hypothesis test the discussion will end with me showing you a fairly simple Python command that you can use to run the test in practice.
@@ -489,10 +511,15 @@ def power(theta):
     """The probability of 40 or fewer, or 60 or more, correct out of 100."""
     return binom.cdf(40, 100, theta) + binom.sf(59, 100, theta)
 
+
 theta = np.linspace(0.01, 0.99, 197)
 ax = sns.lineplot(x=theta, y=power(theta))
-ax.plot(0.5, power(0.5), 'o', color='black')
-ax.set(xlabel=r'true value of $\theta$', ylabel='probability of rejecting the null', ylim=(0, 1.02))
+ax.plot(0.5, power(0.5), "o", color="black")
+ax.set(
+    xlabel=r"true value of $\theta$",
+    ylabel="probability of rejecting the null",
+    ylim=(0, 1.02),
+)
 
 plt.show()
 ```
@@ -529,17 +556,18 @@ Unfortunately, it's often the case that even with the best of experimental desig
 #|   The power of our test, plotted as a function of the sample size $N$. In this case, the true value of $\theta$ is 0.7, but the null hypothesis is that $\theta = 0.5$. Overall, larger $N$ means greater power. (The small zig-zags in this function occur because of some odd interactions between $\theta$, $\alpha$ and the fact that the binomial distribution is discrete; it doesn't matter for any serious purpose)
 import seaborn as sns
 from scipy.stats import binom
-size = list(range(1,100))
+
+size = list(range(1, 100))
 theta = 0.7
 
 power = []
 for n in size:
-    critlo = binom.ppf(0.025,n,.5)-1
-    crithi = binom.ppf(0.975,n,.5)
-    power.append(binom.cdf(critlo,n,theta) + 1-binom.cdf(crithi,n,theta))
+    critlo = binom.ppf(0.025, n, 0.5) - 1
+    crithi = binom.ppf(0.975, n, 0.5)
+    power.append(binom.cdf(critlo, n, theta) + 1 - binom.cdf(crithi, n, theta))
 
-ax = sns.lineplot(x = size, y = power)
-ax.set(xlabel = 'Sample Size, N', ylabel = 'Probability of rejecting the Null')
+ax = sns.lineplot(x=size, y=power)
+ax.set(xlabel="Sample Size, N", ylabel="Probability of rejecting the Null")
 
 sns.despine()
 ```
