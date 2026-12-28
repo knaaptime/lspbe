@@ -20,9 +20,15 @@ pingouin = "*"
 bambi = "*"
 arviz = "*"
 ruff = ">=0.17"
+geopandas = ">=1.2.1,<2"
+esda = ">=2.10.0,<3"
+libpysal = ">=4.15.1,<5"
+scikit-sparse = ">=0.5.1,<0.6"
+polyagamma = ">=2.0.2,<3"
 
 [pypi-dependencies]
 bayesplain = { version = "~=0.5.0", extras = ["plot", "data"] }
+neighbayes = { git = "https://github.com/knaaptime/neighbayes", rev = "aa8a36bfcefa745757f9fadd4d7aa5a0c2e1b2d1" }
 
 [tasks]
 render = "quarto render"

@@ -62,7 +62,7 @@ book:
         - comparing-two-means.qmd
         - comparing-several-means.qmd
         - linear-regression.qmd
-        - factorial-anova.qmd
+        - spatial-models.qmd
     - part: "Prospects"
       chapters:
         - epilogue.qmd

@@ -5,7 +5,8 @@ Weed's Python adaptation of Danielle Navarro's *Learning Statistics with R*
 (<https://learningstatisticswithr.com>). We teach each analysis through its
 posterior and report the frequentist test beside the posterior, using
 [`bayesplain`](https://knaaptime.com/bayesplain/stable/) and, for the models
-that need a sampler, [Bambi](https://bambinos.github.io/bambi/).
+that need a sampler, [Bambi](https://bambinos.github.io/bambi/) and, in the
+spatial chapter, [`neighbayes`](https://github.com/knaaptime/neighbayes).
 
 All of the core of this book is the work of Danielle Navarro and Ethan Weed. My
 meager contribution is the Bayesian addition. The Bayesian edition was made
@@ -21,10 +22,12 @@ Other Stories* [@gelmanRegressionOtherStories2020] and *Bayesian Data Analysis*
 [@gelmanBayesianData].
 
 The first two chapters are new, and the first draws on Navarro's own chapter on
-Bayesian statistics. The rest of the first three parts keeps the text of
+Bayesian statistics. The last of the statistical tools, on spatial models, is
+also new; it replaces *Factorial ANOVA*, which remains in Navarro's and Weed's
+own editions. The rest of the first three parts keeps the text of
 *Learning Statistics with Python*, with its code brought up to date and a worked
-example on planning data added to each chapter. The parts on statistical theory
-and statistical tools start each analysis from its posterior, then teach
+example on planning data added to each chapter. The other chapters on statistical
+theory and statistical tools start each analysis from its posterior, then teach
 Navarro's test in full. Where Navarro
 has since extended or corrected *Learning Statistics with R*, the text follows
 its current edition. The "I" in these older chapters is Navarro, or Weed where

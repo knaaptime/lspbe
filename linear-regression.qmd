@@ -716,7 +716,7 @@ One more thing that you might want to do is to calculate "standardised" regressi
 
 The basic idea is quite simple: the standardised coefficients are the coefficients that you would have obtained if you'd converted all the variables to [standard scores](descriptive-statistics.qmd#sec-zcores) $z$-scores before running the regression.[^noteregressors]  The idea here is that, by converting all the predictors to $z$-scores, they all go into the regression on the same scale, thereby removing the problem of having variables on different scales. Regardless of what the original variables were, a $\beta$ value of 1 means that an increase in the predictor of 1 standard deviation will produce a corresponding 1 standard deviation increase in the outcome variable. Therefore, if variable A has a larger absolute value of $\beta$ than variable B, it is deemed to have a stronger relationship with the outcome. Or at least that's the idea: it's worth being a little cautious here, since this does rely very heavily on the assumption that "a 1 standard deviation change" is fundamentally the same kind of thing for all variables. It's not always obvious that this is true. 
 
-[^noteregressors]: Strictly, you standardise all the *regressors*: that is, every "thing" that has a regression coefficient associated with it in the model. For the regression models that I've talked about so far, each predictor variable maps onto exactly one regressor, and vice versa. However, that's not actually true in general: we'll see some examples of this when we learn about [factorial ANOVA](factorial-anova.qmd#sec-anova2). But for now, we don't need to care too much about this distinction.
+[^noteregressors]: Strictly, you standardise all the *regressors*: that is, every "thing" that has a regression coefficient associated with it in the model. For the regression models that I've talked about so far, each predictor variable maps onto exactly one regressor, and vice versa. However, that's not actually true in general: we'll see an example of this when we learn about [interactions](#sec-interactions). But for now, we don't need to care too much about this distinction.
 
 Still, let's give it a try on the `parenthood` data.
 
@@ -747,7 +747,7 @@ The linear regression model that I've been discussing relies on several assumpti
 - *Linearity*. A pretty fundamental assumption of the linear regression model is that the relationship between $X$ and $Y$ actually be linear! Regardless of whether it's a simple regression or a multiple regression, we assume that the relationships involved are linear. See [Checking the linearity of the relationship](#sec-regressionlinearity).
 - *Homogeneity of variance*. Strictly speaking, the regression model assumes that each residual $\epsilon_i$ is generated from a normal distribution with mean 0, and (more importantly for the current purposes) with a standard deviation $\sigma$ that is the same for every single residual. In practice, it's impossible to test the assumption that every residual is identically distributed. Instead, what we care about is that the standard deviation of the residual is the same for all values of $\hat{Y}$, and (if we're being especially paranoid) all values of every predictor $X$ in the model. See [Checking the homogeneity of variance](#sec-regressionhomogeneity).
 - *Uncorrelated predictors*. The idea here is that, in a multiple regression model, you don't want your predictors to be too strongly correlated with each other. This isn't  "technically" an assumption of the regression model, but in practice it's required. Predictors that are too strongly correlated with each other (referred to as "collinearity") can cause problems when evaluating the model. See [Checking for collinearity](#sec-regressioncollinearity).
-- *Residuals are independent of each other*. This is really just a "catch all" assumption, to the effect that "there's nothing else funny going on in the residuals". If there is something weird (e.g., the residuals all depend heavily on some other unmeasured variable) going on, it might screw things up.
+- *Residuals are independent of each other*. This is really just a "catch all" assumption, to the effect that "there's nothing else funny going on in the residuals". If there is something weird (e.g., the residuals all depend heavily on some other unmeasured variable) going on, it might screw things up. See [Spatial models](spatial-models.qmd#sec-spatial-models), where neighboring places share such variables.
 - *No "bad" outliers*. Again, not actually a technical assumption of the model (or rather, it's sort of implied by all the others), but there is an implicit assumption that your regression model isn't being too strongly influenced by one or two anomalous data points; since this raises questions about the adequacy of the model, and the trustworthiness of the data in some cases. See [Three kinds of anomalous data](#sec-regressionoutliers).
 
 ## Model checking {#sec-regressiondiagnostics}
@@ -1501,6 +1501,97 @@ az.compare(fits)
 
 The column `elpd`, the expected log predictive density, measures each model's predictive accuracy, higher being better, and `elpd_diff` gives each model's difference from the model with the highest `elpd`. Adding the baby's sleep makes the predictions worse by 1.1, with a standard error of 0.17. The difference is more than six standard errors from zero but below 4, the size under which ArviZ flags a difference as negligible, so the one-predictor model predicts at least as well and receives all the `weight`. The backward elimination above also drops the baby's sleep: its two models' AIC values, 580.95 and 578.95, differ by 2.0, which is 1.0 on the scale of `elpd`.
 
+## Interactions {#sec-interactions}
+
+In a regression with two predictors, each weight holds at every value of the other predictor: the weight on Danielle's sleep is the same however long the baby slept. When the difference that goes with one predictor depends on another predictor, the model needs an *interaction*, a term that multiplies the two:
+
+$$
+Y_i = b_0 + b_1 X_{i1} + b_2 X_{i2} + b_3 X_{i1} X_{i2} + \epsilon_i
+$$
+
+A one-unit difference in $X_1$ now goes with a difference of $b_1 + b_3 X_2$ in the outcome, so $b_3$ measures the change in the weight on $X_1$ as $X_2$ changes. In a Bambi formula, `x1 * x2` adds both predictors and their product. When a predictor is a category with several values, each value after the first enters as its own 0/1 predictor with its own product.
+
+### Rowhouses and construction in Baltimore {#sec-rowhouse-values}
+
+How do Baltimore's assessed values for rowhouses compare with those for detached houses built the same way? The parcels data from `bayesplain` record each residential parcel's construction type and whether it is a rowhouse, two categorical predictors whose twelve combinations hold very unequal numbers of houses:
+
+```{python}
+parcels = bp.datasets.load_parcels()
+parcels["value_k"] = parcels["assessed_value"] / 1000
+pd.crosstab(parcels["construction"], parcels["rowhouse"])
+```
+
+Rowhouses make up nine of every ten brick houses and 3 of the 140 wood-shingle houses. Because we ask about dollars, and later average differences in dollars, we model mean assessed values in dollars, not the logarithms we compared with `log=True` in [the chapter on two means](comparing-two-means.qmd#sec-construction-values). Assessed values spread much more widely for some of the twelve groups than for others, so a second formula for `sigma` gives each group its own spread, like the second formula of the [robust model](comparing-two-means.qmd#sec-robust-model):
+
+```{python}
+parcel_model = bmb.Model(
+    bmb.Formula(
+        "value_k ~ construction * rowhouse", "sigma ~ construction * rowhouse"
+    ),
+    parcels,
+)
+parcel_fit = parcel_model.fit(**settings)
+```
+
+The fitted model's `predict()` method returns posterior draws of the mean for any combination of the predictors, and `az.extract()` stacks the sampler's chains into one long set of draws. We ask for the mean of each combination in the data, one column for each group:
+
+```{python}
+parcel_groups = (
+    parcels[["construction", "rowhouse"]]
+    .drop_duplicates()
+    .sort_values(["construction", "rowhouse"])
+    .reset_index(drop=True)
+)
+means = parcel_model.predict(
+    parcel_fit, data=parcel_groups, kind="response_params", inplace=False
+)
+parcel_draws = pd.DataFrame(
+    az.extract(means, var_names="mu").values.T,
+    columns=parcel_groups.astype(str).agg(", ".join, axis=1),
+)
+```
+
+Each row is one draw of the groups' means from their posterior, so subtracting one column from another gives the posterior of a difference. For each kind of construction, we subtract the mean of the detached houses from the mean of the rowhouses, and a short function reports each posterior's mean and 95% credible interval:
+
+```{python}
+def summarize(draws):
+    table = draws.describe(percentiles=[0.025, 0.975]).T
+    return table[["mean", "2.5%", "97.5%"]].round(2)
+
+
+types = sorted(parcels["construction"].unique())
+rowhouse_gap = pd.DataFrame(
+    {
+        kind: parcel_draws[kind + ", True"] - parcel_draws[kind + ", False"]
+        for kind in types
+    }
+)
+summarize(rowhouse_gap)
+```
+
+The table is in thousands of dollars. Siding rowhouses are assessed \$75,600 above detached siding houses, with a 95% credible interval from \$57,000 to \$94,100, and stucco rowhouses \$77,200 below detached stucco houses, from \$124,000 to \$29,500 below. The brick difference, from 5,802 houses, is close to zero, and the wood-shingle difference, from three rowhouses, is uncertain by hundreds of thousands of dollars. A normal model of skewed values is least trustworthy for the groups with 3 and 12 rowhouses, so their intervals are rough. The difference changes with the construction, and that change is the interaction: a model without the products would report one difference for all six kinds of construction. The frequentist twin compares the models with and without the products, as in [the comparison of two regression models](#comparing-two-regression-models):
+
+```{python}
+additive = smf.ols("value_k ~ construction + rowhouse", data=parcels).fit()
+interaction = smf.ols("value_k ~ construction * rowhouse", data=parcels).fit()
+anova_lm(additive, interaction)
+```
+
+The test rejects the model without the products, $F(5, 7857) = 17.4$, $p < .001$, under the assumption that all twelve groups share one spread. Because the difference between rowhouses and detached houses depends on construction, reporting one number for these houses requires a choice of how much each kind of construction counts:
+
+```{python}
+weights = parcels["construction"].value_counts(normalize=True)
+averages = pd.DataFrame(
+    {
+        "equal weights": rowhouse_gap.mean(axis=1),
+        "weighted by houses": (rowhouse_gap * weights).sum(axis=1),
+    }
+)
+summarize(averages)
+```
+
+The two averages point in opposite directions, though neither interval excludes zero. With each kind of construction weighted by its share of the houses in the data, a rowhouse is assessed about \$5,100 above a detached house of the same construction, with an interval from \$5,800 below to \$16,400 above. With each kind weighted equally, a rowhouse is assessed about \$13,100 below, with an interval from \$54,200 below to \$23,600 above, because the equal average counts three wood-shingle rowhouses as heavily as 5,206 brick rowhouses. A planner summarizing these houses would use the weighted average, while the equal average fits a question about construction types rather than houses. The houses in the data differ in location and size as well as type, so these comparisons describe the houses themselves, not the change in value that would follow from building a rowhouse in place of a detached house.
+
 ## Rent and income across Los Angeles County tracts {#sec-rent-income}
 
 How much higher is the median rent in a tract with a higher median income? The two correlate at 0.78 across Los Angeles County tracts, as [the unit of analysis](why-statistics.qmd#sec-unit-of-analysis) showed; a regression estimates the dollars of rent that go with each thousand dollars of income:
@@ -1513,7 +1604,7 @@ tracts["income_k"] = tracts["median_income"] / 1000
 bp.regression("income_k", "median_rent", data=tracts).summary()
 ```
 
-Across the 2,412 tracts, each \$1,000 of median household income goes with \$12.0 more in median monthly contract rent, with a 95% credible interval from \$11.6 to \$12.4. A planner estimating how rents might differ in neighborhoods with different incomes can use the slope with its interval; as the summary's note says, it describes how rent moves with income across tracts, not what would happen to rents if incomes rose. Forty tracts report rents top-coded at \$3,501, the survey's highest published value, so their true rents may be higher still.
+Across the 2,412 tracts, each \$1,000 of median household income goes with \$12.0 more in median monthly contract rent, with a 95% credible interval from \$11.6 to \$12.4. A planner estimating how rents might differ in neighborhoods with different incomes can use the slope with its interval. The slope describes the association of rent with income across tracts, not the change in rents that would follow if incomes rose. Forty tracts report rents top-coded at \$3,501, the survey's highest published value, so their true rents may be higher still. The regression also treats the tracts as independent of one another, an assumption that we check on a map in [the next chapter](spatial-models.qmd#sec-spatial-models).
 
 ## Epilogue: model selection after stepwise regression {#sec-stepwise-epilogue}
 
@@ -1534,3 +1625,4 @@ Regularisation has a Bayesian interpretation. With independent normal priors of 
 - The [assumptions of regression](#sec-regressionassumptions) and [how to check them](#sec-regressiondiagnostics)
 - [Selecting a regression model](#sec-modelselreg), [comparing models by prediction](#sec-loo), and [what has replaced stepwise selection](#sec-stepwise-epilogue)
 - [The posterior for a regression line](#sec-regression-posterior) with `bp.regression()`, [for several predictors](#sec-multiple-posterior) with Bambi, and [for a correlation](#sec-correlation-posterior) with `bp.correlation()`, and [a Bayes factor for a slope](#sec-regression-bayes-factor); [rent and income across tracts](#sec-rent-income)
+- [Interactions](#sec-interactions), for a difference that depends on another predictor, with Baltimore's [rowhouses and construction](#sec-rowhouse-values)

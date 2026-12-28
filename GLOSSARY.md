@@ -56,3 +56,26 @@ _Avoid_: using it as a credible interval
 
 **$p$-value**:
 The probability, computed as if the null hypothesis were true, of data at least as extreme as those observed. It is neither the probability that the null hypothesis is true nor a measure of an effect's size.
+
+**Spatial graph**:
+The record of which places are neighbors, here tracts whose boundaries touch at an edge or a corner. It is an assumption of the model, chosen before any test.
+_Avoid_: weights matrix, W (the packages' name for the argument stays in code)
+
+**Spatial lag**:
+The average of a quantity among a place's neighbors. A *spatial lag model* is a regression in which the outcome depends on the neighbors' average outcome; its coefficient is the *lag coefficient*, $\rho$, never "a lag of 0.59".
+_Avoid_: neighborhood effect, spillover
+
+**Spatial dependence**:
+The resemblance between neighbors that a model's predictors leave unexplained. Its three sources are unmeasured causes that neighbors share (*spatial error* dependence, with the *error coefficient* $\lambda$), neighboring outcomes (*spatial lag* dependence), and neighboring predictors.
+_Avoid_: spatial effects (which suggests a cause)
+
+**Moran's $I$**:
+The slope of the line through each place's value and its neighbors' average value, positive when neighbors resemble one another.
+
+**Lagrange multiplier (LM) test**:
+A test that starts from a fitted model and estimates a term the model leaves out. In `neighbayes` it gives an approximate posterior for the omitted coefficient.
+_Avoid_: score test (keep one name)
+
+**Direct effect, indirect effect, total effect**:
+In a spatial model, the average difference in a place's own outcome that goes with a one-unit difference in its predictor, the difference in all other places' outcomes added together, and the sum of the two. The words describe the model and claim no cause.
+_Avoid_: marginal effect, spillover

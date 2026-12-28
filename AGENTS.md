@@ -15,13 +15,14 @@ decisions behind it are recorded in Eli's wiki at
 - **The byline is Navarro, Weed, Knaap, in that order.** The preface's note
   credits the core to the first two and the Bayesian addition, with any errors,
   to Knaap; it is signed, because its "my" is his and the chapters' "I" is not.
-- **Chapters 1 and 2 are new, and neither says "I"** outside the Bayes' rule
-  footnote, whose wording is Knaap's own and stays as he wrote it.
+- **Chapters 1 and 2 and *Spatial models* are new, and none says "I"** outside the Bayes' rule
+  footnote in Chapter 2, whose wording is Knaap's own and stays as he wrote it.
 - **The text descends from Weed's notebooks, converted from Jupyter Book.** The
   conversion turned glue figures into labeled cells (`#| label: fig-…`),
   section targets into `{#sec-…}` ids, and `{cite}` roles into `[@key]`.
-- **The book runs on `bayesplain` 0.5** (`pixi.toml` pins `~=0.5.0`). Multiple regression, factorial designs, and the robust
-  alternative to the rank tests use Bambi.
+- **The book runs on `bayesplain` 0.5** (`pixi.toml` pins `~=0.5.0`). Multiple regression, interactions, and the robust
+  alternative to the rank tests use Bambi, and the spatial chapter uses
+  `neighbayes`.
 - **No `print()` in book code.** A cell ends on the result it shows; labeled
   values are a pandas Series or DataFrame, which Quarto displays natively, so a
   table needs no Styler or markdown conversion. A captioned one is labeled

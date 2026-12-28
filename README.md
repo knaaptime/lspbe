@@ -3,9 +3,10 @@
 A Bayesian edition of *Learning Statistics with Python*, Ethan Weed's Python
 adaptation of Danielle Navarro's
 [*Learning Statistics with R*](https://learningstatisticswithr.com). Each
-analysis is taught through its posterior, with the classical test reported
+analysis is taught through its posterior, with the frequentist test reported
 beside it, using [`bayesplain`](https://github.com/knaaptime/bayesplain).
-Chapters beyond what `bayesplain` covers use [Bambi](https://bambinos.github.io/bambi/).
+Chapters beyond what `bayesplain` covers use [Bambi](https://bambinos.github.io/bambi/)
+and, for spatial models, [`neighbayes`](https://github.com/knaaptime/neighbayes).
 
 Read it at <https://knaaptime.com/lspbe/>. The text descends from
 [`ethanweed/pythonbook`](https://github.com/ethanweed/pythonbook)
