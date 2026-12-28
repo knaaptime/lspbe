@@ -6,12 +6,24 @@ New prose uses these terms. Ported text from *Learning Statistics with Python* i
 
 ## Terms
 
+**Frequentist statistics, Bayesian statistics**:
+The two traditions the book teaches. A frequentist treats a probability as a long-run frequency and asks how often data like these would occur if a hypothesis were true. A Bayesian treats a probability as a degree of belief and asks how probable the hypothesis is, given these data.
+_Avoid_: classical, orthodox, traditional (for the tradition; Gelman, Hill, and Vehtari's quoted "classical" stays)
+
+**Counterpart**:
+A frequentist concept and the Bayesian concept that does the same job in an analysis, such as the confidence interval and the credible interval. Counterparts answer different questions. The frequentist *results* reported beside a posterior are its frequentist twin, below.
+_Avoid_: equivalent, translation
+
 **Prior**:
 The probability distribution stating what is assumed about a quantity before the data are seen. It is one of the assumptions every inference rests on, stated openly.
 _Avoid_: bias (for the prior itself), belief alone without the distribution
 
+**Likelihood**:
+The probability of the observed data at each possible value of the unknown quantity. Bayes' rule combines it with the prior.
+_Avoid_: likelihood as a synonym for probability
+
 **Bayes' rule**:
-The rule that turns a prior and data into a posterior, $P(h \mid d) = P(d \mid h) P(h) / P(d)$. Spelled with the bare apostrophe, the conventional form, though the standard rule for possessives gives *Bayes's*; a footnote at the term's first use in the book (case-for-a-bayesian-edition.qmd) says so.
+The rule that turns a prior and data into a posterior, $P(h \mid d) = P(d \mid h) P(h) / P(d)$. Spelled with the bare apostrophe, the conventional form, though the standard rule for possessives gives *Bayes's*; a footnote at the term's first use in the book (bayesian-and-frequentist-statistics.qmd) says so.
 _Avoid_: Bayes's rule, Bayes rule, Bayes' theorem (keep one name)
 
 **Posterior**:
@@ -35,7 +47,7 @@ The prior on the size of the effect under the alternative hypothesis, which a Ba
 _Avoid_: the prior (unqualified, when the estimate's prior could be meant)
 
 **Frequentist twin**:
-The frequentist result reported beside a posterior: the test statistic, *p*-value, and confidence interval for the same question, as `bayesplain` prints them.
+The frequentist result reported beside a posterior: the test statistic, *p*-value, and confidence interval from the same data, as `bayesplain` prints them.
 _Avoid_: orthodox, classical, traditional (for the tradition or its results)
 
 **Confidence interval**:

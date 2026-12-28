@@ -8,6 +8,7 @@ platforms = ["osx-arm64", "linux-64"]
 python = "3.12.*"
 quarto = ">=1.6"
 jupyter = "*"
+jupyter-cache = "*"
 ipykernel = "*"
 numpy = "*"
 scipy = "*"

@@ -21,7 +21,9 @@ pixi run check     # look for missing figures, dead links, and missing alt text
 ```
 
 Chapters execute when rendered, and `freeze: auto` keeps the results of
-unchanged chapters in `_freeze/`, which is committed. Quarto run outside pixi
+unchanged chapters in `_freeze/`, which is committed. `cache: true` spares a
+chapter whose prose changed and whose code did not; after a package update, run
+`pixi run quarto render --cache-refresh` so that no old result is reused. Quarto run outside pixi
 stops with a message, because it would execute chapters in whichever Python is
 active.
 

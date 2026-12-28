@@ -37,6 +37,7 @@ book:
     - part: "Background"
       chapters:
         - case-for-a-bayesian-edition.qmd
+        - bayesian-and-frequentist-statistics.qmd
         - why-statistics.qmd
         - research-design.qmd
     - part: "An Introduction to Python"

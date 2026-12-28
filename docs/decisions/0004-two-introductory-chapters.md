@@ -1,0 +1,3 @@
+# The case for the Bayesian approach comes first, and the concepts second
+
+Chapter 1 argues why this edition teaches from the posterior; Chapter 2, *Bayesian and frequentist statistics*, then defines the terms, analyzes one survey both ways, and maps each frequentist concept to its Bayesian counterpart. The order puts the reason before the vocabulary, so Chapter 1 glosses the few terms it uses, and the plan of the edition closes Chapter 2, where its terms have been defined. Navarro's longer account of what probability means stays in the probability chapter. The frequentist material is kept in full throughout, because students will meet it in published work; the Bayesian analysis beside it is the approach the edition recommends.

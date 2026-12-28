@@ -1,5 +1,24 @@
 # Linear regression {#sec-regression}
 
+Everything we have covered so far is an example of a simple linear model. A *linear model* describes an outcome as a constant, plus a weight times each predictor, plus an error. Lindeløv [-@lindelov2019CommonStatistical] shows that the common frequentist tests are linear models, and the same equivalence holds for the posteriors in the earlier chapters. With no predictor, the constant is the average of the outcome, and its posterior is the result of `estimate_mean()`. With a predictor that is 0 for Anastasia's students and 1 for Bernadette's, the weight is the difference between their average grades, so `regression()` gives the same posterior as [`compare_means()`](comparing-two-means.qmd#sec-twomeans-posterior):
+
+```{python}
+import bayesplain as bp
+import pandas as pd
+
+harpo = pd.read_csv('data/harpo.csv')
+harpo['bernadette'] = (harpo['tutor'] == 'Bernadette').astype(int)
+
+pd.DataFrame({
+    'compare_means()': bp.compare_means('grade', by = 'tutor', data = harpo, equal_var = True).to_dict(),
+    'regression()': bp.regression('bernadette', 'grade', data = harpo).to_dict()
+}).loc[['point_median', 'interval_low', 'interval_high', 'probability_of_direction']]
+```
+
+With one such predictor for each drug after the first, the weights are the differences between drugs that [`compare_groups()`](comparing-several-means.qmd#sec-groups-posterior) estimates, and [partial pooling](comparing-several-means.qmd#sec-partial-pooling) draws the drugs' averages from a common distribution. The [robust model](comparing-two-means.qmd#sec-robust-model) is a linear model whose errors follow a $t$ distribution. For a table of counts, the model describes the logarithm of the expected count, and the weight on a combination of row and column is the log odds ratio that [`contingency()`](categorical-data.qmd#sec-small-table-posterior) estimates.
+
+Starting with the basics gives us a sense of the mechanics, but regression allows us to expand the toolkit to much more useful scenarios. A predictor can be a quantity, such as hours of sleep, as easily as a group. A model can also hold several predictors, so that we can compare cases that differ in one predictor and agree on the others. In our case, regression also requires a Markov chain Monte Carlo (MCMC) sampler: `bayesplain` computes an exact posterior for a single predictor, and for several predictors we fit the model in Bambi, with the sampler that we introduced for the robust model.
+
 The goal in this chapter is to introduce **_linear regression_**. Stripped to its bare essentials, linear regression models are basically a slightly fancier version of the [Pearson correlation](descriptive-statistics.qmd#sec-correlations), though as we'll see, regression models are much more powerful tools.
 
 Since the basic ideas in regression are closely tied to correlation, we'll return to the `parenthood.csv` file that we were using to illustrate how correlations work. Recall that, in this data set, we were trying to find out why Danielle is so very grumpy all the time, and our working hypothesis was that I'm not getting enough sleep. Each estimate in this chapter starts from its posterior, as in the chapters on [estimation](estimation.qmd#sec-posterior-estimate) and [hypothesis testing](hypothesis-testing.qmd#sec-threshold-probability), and reports its frequentist twin beside the posterior.

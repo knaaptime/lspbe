@@ -15,6 +15,8 @@ decisions behind it are recorded in Eli's wiki at
 - **The byline is Navarro, Weed, Knaap, in that order.** The preface's note
   credits the core to the first two and the Bayesian addition, with any errors,
   to Knaap; it is signed, because its "my" is his and the chapters' "I" is not.
+- **Chapters 1 and 2 are new, and neither says "I"** outside the Bayes' rule
+  footnote, whose wording is Knaap's own and stays as he wrote it.
 - **The text descends from Weed's notebooks, converted from Jupyter Book.** The
   conversion turned glue figures into labeled cells (`#| label: fig-…`),
   section targets into `{#sec-…}` ids, and `{cite}` roles into `[@key]`.
