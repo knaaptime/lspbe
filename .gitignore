@@ -1,0 +1,10 @@
+/_book/
+/.quarto/
+/.pixi/
+/AFL.png
+**/*.quarto_ipynb
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+/*_files/
+/*.html

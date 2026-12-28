@@ -1,0 +1,906 @@
+# Estimating unknown quantities from a sample {#sec-estimation}
+
+ 
+At the start of the last chapter I highlighted the critical distinction between *descriptive statistics* and *inferential statistics*. As discussed in the section on [descriptive statistics](descriptive-statistics.qmd#sec-descriptives), the role of descriptive statistics is to concisely summarise what we *do* know. In contrast, the purpose of inferential statistics is to "learn what we do not know from what we do". Now that we have a foundation in probability theory, we are in a good position to think about the problem of statistical inference. What kinds of things would we like to learn about? And how do we learn them? These are the questions that lie at the heart of inferential statistics, and they are traditionally divided into two "big ideas": estimation and hypothesis testing. The goal in this chapter is to introduce the first of these big ideas, estimation theory, but I'm going to witter on about sampling theory first because estimation theory doesn't make sense until you understand sampling. The chapter opens with [samples and populations](#srs), then turns to [the posterior for a population quantity](#sec-posterior-estimate), the Bayesian answer to the estimation question, and to [the priors](#sec-priors) it starts from. The sections on [the law of large numbers](#lawlargenumbers) and [sampling distributions](#sec-samplingdists) develop the sampling theory behind its frequentist twin; [estimating population parameters](#sec-pointestimates) and [confidence intervals](#sec-ci) put that theory to use; and the chapter closes on [planning a study by its precision](#sec-precision-planning) and an [epilogue on estimation over testing](#sec-estimation-epilogue).
+
+
+## Samples, populations and sampling
+[]{#srs}
+
+In the prelude to Part I discussed the riddle of induction, and highlighted the fact that *all* learning requires you to make assumptions. Accepting that this is true, our first task to come up with some fairly general assumptions about data that make sense. This is where **_sampling theory_** comes in. If probability theory is the foundation upon which all statistical theory builds, sampling theory is the frame around which you can build the rest of the house. Sampling theory plays a huge role in specifying the assumptions upon which your statistical inferences rely. And in order to talk about "making inferences" the way statisticians think about it, we need to be a bit more explicit about what it is that we're drawing inferences *from* (the sample) and what it is that we're drawing inferences *about* (the population).  
+
+In almost every situation of interest, what we have available to us as researchers is a **_sample_** of data. We might have run an experiment with some number of participants; a polling company might have phoned some number of people to ask questions about voting intentions; etc. Regardless: the data set available to us is finite, and incomplete. We can't possibly get every person in the  world to do our experiment; a polling company doesn't have the time or the money to ring up every voter in the country etc. In our earlier discussion of [descriptive statistics](descriptive-statistics.qmd#sec-descriptives), this sample was the only thing we were interested in. Our only goal was to find ways of describing, summarising and graphing that sample. This is about to change.
+
+### Defining a population
+
+A sample is a concrete thing. You can open up a data file, and there's the data from your sample. A **_population_**, on the other hand, is a more abstract idea. It refers to the set of all possible people, or all possible observations, that you want to draw conclusions about, and is generally *much* bigger than the sample. In an ideal world, the researcher would begin the study with a clear idea of what the population of interest is, since the process of designing a study and testing hypotheses about the data that it produces does depend on the population about which you want to make statements. However, that doesn't always happen in practice: usually the researcher has a fairly vague idea of what the population is and designs the study as best he/she can on that basis. 
+
+Sometimes it's easy to state the population of interest. For instance, in the "polling company" example that opened the chapter, the population consisted of all  voters enrolled at the time of the study -- millions of people. The sample was a set of 1000 people who all belong to that population. In most situations the situation is much less simple. In a typical a psychological experiment, determining the population of interest is a bit more complicated. Suppose I run an experiment using 100 undergraduate students as my participants. My goal, as a cognitive scientist, is to try to learn something about how the mind works. So, which of the following would count as "the population":
+
+- All of the undergraduate psychology students at the University of Adelaide?
+- Undergraduate psychology students in general, anywhere in the world?
+- Australians currently living?
+- Australians of similar ages to my sample?
+- Anyone currently alive?
+- Any human being, past, present or future?
+- Any biological organism with a sufficient degree of intelligence operating in a terrestrial environment?
+- Any intelligent being?
+
+Each of these defines a real group of mind-possessing entities, all of which might be of interest to me as a cognitive scientist, and it's not at all clear which one ought to be the true population of interest. As another example, consider the Wellesley-Croker game that we discussed in the prelude. The sample here is a specific sequence of 12 wins and 0 losses for Wellesley. What is the population?
+
+- All outcomes until Wellesley and Croker arrived at their destination?
+- All outcomes if Wellesley and Croker had played the game for the rest of their lives?
+- All outcomes if Wellesley and Croker lived forever and played the game until the world ran out of hills?
+- All outcomes if we created an infinite set of parallel universes and the Wellesley/Croker pair made guesses about the same 12 hills in each universe?
+
+Again, it's not obvious what the population is.
+
+### Simple random samples
+
+![Simple random sampling without replacement from a finite population](img/estimation/srs1.png){#fig-srs1-fig width="600px" fig-alt="Ten lettered chips, some black and some white, and three samples of four different chips, each a mix of colors."}
+
+Irrespective of how I define the population, the critical point is that the sample is a subset of the population, and our goal is to use our knowledge of the sample to draw inferences about the properties of the population. The relationship between the two depends on the *procedure* by which the sample was selected. This procedure is referred to as a **_sampling method_**, and it is important to understand why it matters.
+
+To keep things simple, let's imagine that we have a bag containing 10 chips. Each chip has a unique letter printed on it, so we can distinguish between the 10 chips. The chips come in two colours, black and white. This set of chips is the population of interest, and it is depicted graphically on the left of @fig-srs1-fig. As you can see from looking at the picture, there are 4 black chips and 6 white chips, but of course in real life we wouldn't know that unless we looked in the bag. Now imagine you run the following "experiment": you shake up the bag, close your eyes, and pull out 4 chips without putting any of them back into the bag. First out comes the $a$ chip (black), then the $c$ chip (white), then $j$ (white) and then finally $b$ (black). If you wanted, you could then put all the chips back in the bag and repeat the experiment, as depicted on the right hand side of @fig-srs1-fig. Each time you get different results, but the procedure is identical in each case. The fact that the same procedure can lead to different results each time, we refer to it as a *random* process. [^note1] However, because we shook the bag before pulling any chips out, it seems reasonable to think that every chip has the same chance of being selected. A procedure in which every member of the population has the same chance of being selected is called a **_simple random sample_**. The fact that we did *not* put the chips back in the bag after pulling them out means that you can't observe the same thing twice, and in such cases the observations are said to have been sampled **_without replacement_**. 
+
+To help make sure you understand the importance of the sampling procedure, consider an alternative way in which the experiment could have been run. Suppose that my 5-year old son had opened the bag, and decided to pull out four black chips without putting any of them back in the bag. This *biased* sampling scheme is depicted in @fig-brs-fig. Now consider the evidentiary value of seeing 4 black chips and 0 white chips. Clearly, it depends on the sampling scheme, does it not? If you know that the sampling scheme is biased to select only black chips, then a sample that consists of only black chips doesn't tell you very much about the population! For this reason, statisticians really like it when a data set can be considered a simple random sample, because it makes the data analysis *much* easier.  
+
+[^note1]: The proper mathematical definition of randomness is extraordinarily technical, and way beyond the scope of this book. We'll be non-technical here and say that a process has an element of randomness to it whenever it is possible to repeat the process and get different answers each time.
+
+![Biased sampling without replacement from a finite population](img/estimation/brs.png){#fig-brs-fig width="600px" fig-alt="Ten lettered chips, some black and some white, and three samples of four chips, all black."}
+
+A third procedure is worth mentioning. This time around we close our eyes, shake the bag, and pull out a chip. This time, however, we record the observation and then put the chip back in the bag. Again we close our eyes, shake the bag, and pull out a chip. We then repeat this procedure until we have 4 chips. Data sets generated in this way are still simple random samples, but because we put the chips back in the bag immediately after drawing them it is referred to as a sample **_with replacement_**. The difference between this situation and the first one is that it is possible to observe the same population member multiple times, as illustrated below.
+
+![](img/estimation/srs2.png){width="600px" fig-alt="Ten lettered chips and three samples of four; in two of the samples one chip appears twice."}
+
+In my experience, most psychology experiments tend to be sampling without replacement, because the same person is not allowed to participate in the experiment twice. However, most statistical theory is based on the assumption that the data arise from a simple random sample *with* replacement. In real life, this very rarely matters. If the population of interest is large (e.g., has more than 10 entities!) the difference between sampling with- and without- replacement is too small to be concerned with. The difference between simple random samples and biased samples, on the other hand, is not such an easy thing to dismiss.
+
+
+### Most samples are not simple random samples
+
+As you can see from looking at the list of possible populations that I showed above, it is almost impossible to obtain a simple random sample from most populations of interest. When I run experiments, I'd consider it a minor miracle if my participants turned out to be a random sampling of the undergraduate psychology students at Adelaide university, even though this is by far the narrowest population that I might want to generalise to. A thorough discussion of other types of sampling schemes is beyond the scope of this book, but to give you a sense of what's out there I'll list a few of the more important ones:
+
+ 
+- *Stratified sampling*. Suppose your population is (or can be) divided into several different subpopulations, or *strata*. Perhaps you're running a study at several different sites, for example. Instead of trying to sample randomly from the population as a whole, you instead try to collect a separate random sample from each of the strata. Stratified sampling is sometimes easier to do than simple random sampling, especially when the population is already divided into the distinct strata. It can also be more efficient that simple random sampling, especially when some of the subpopulations are rare. For instance, when studying schizophrenia it would be much better to divide the population into two^[Nothing in life is that simple: there's not an obvious division of people into binary categories like "schizophrenic" and "not schizophrenic". But this isn't a clinical psychology text, so please forgive me a few simplifications here and there.]  strata (schizophrenic and not-schizophrenic), and then sample an equal number of people from each group. If you selected people randomly, you would get so few schizophrenic people in the sample that your study would be useless. This specific kind of stratified sampling is referred to as *oversampling* because it makes a deliberate attempt to over-represent rare groups. 
+- *Snowball sampling* is a technique that is especially useful when sampling from a "hidden" or hard to access population, and is especially common in social sciences. For instance, suppose the researchers want to conduct an opinion poll among transgender people. The research team might only have contact details for a few trans folks, so the survey starts by asking them to participate (stage 1). At the end of the survey, the participants are asked to provide contact details for other people who might want to participate. In stage 2, those new contacts are surveyed. The process continues until the researchers have sufficient data. The big advantage to snowball sampling is that it gets you data in situations that might otherwise be impossible to get any. On the statistical side, the main disadvantage is that the sample is highly non-random, and non-random in ways that are difficult to address. On the real life side, the disadvantage is that the procedure can be unethical if not handled well, because hidden populations are often hidden for a reason. I chose transgender people as an example here to highlight this: if you weren't careful you might end up outing people who don't want to be outed (very, very bad form), and even if you don't make that mistake it can still be intrusive to use people's social networks to study them. It's certainly very hard to get people's informed consent *before* contacting them, yet in many cases the simple act of contacting them and saying "hey we want to study you" can be hurtful. Social networks are complex things, and just because you can use them to get data doesn't always mean you should.
+- *Convenience sampling* is more or less what it sounds like. The samples are chosen in a way that is convenient to the researcher, and not selected at random from the population of interest. Snowball sampling is one type of convenience sampling, but there are many others. A common example in psychology are studies that rely on undergraduate psychology students. These samples are generally non-random in two respects: firstly, reliance on undergraduate psychology students automatically means that your data are restricted to a single subpopulation. Secondly, the students usually get to pick which studies they participate in, so the sample is a self selected subset of psychology students not a randomly selected subset. In real life, most studies are convenience samples of one form or another. This is sometimes a severe limitation, but not always.
+
+
+### How much does it matter if you don't have a simple random sample?
+
+Okay, so real world data collection tends not to involve nice simple random samples. Does that matter? A little thought should make it clear to you that it *can* matter if your data are not a simple random sample: just think about the difference between @fig-srs1-fig and @fig-brs-fig. However, it's not quite as bad as it sounds. Some types of biased samples are entirely unproblematic. For instance, when using a stratified sampling technique you actually *know* what the bias is because you created it deliberately, often to *increase* the effectiveness of your study, and there are statistical techniques that you can use to adjust for the biases you've introduced (not covered in this book!). So in those situations it's not a problem. 
+
+More generally though, it's important to remember that random sampling is a means to an end, not the end in itself. Let's assume you've relied on a convenience sample, and as such you can assume it's biased. A bias in your sampling method is only a problem if it causes you to draw the wrong conclusions. When viewed from that perspective, I'd argue that we don't need the sample to be randomly generated in *every* respect: we only need it to be random with respect to the psychologically-relevant phenomenon of interest. Suppose I'm doing a study looking at working memory capacity. In study 1, I actually have the ability to sample randomly from all human beings currently alive, with one exception: I can only sample people born on a Monday. In study 2, I am able to sample randomly from the Australian population. I want to generalise my results to the population of all living humans. Which study is better? The answer, obviously, is study 1. Why? Because we have no reason to think that being "born on a Monday" has any interesting relationship to working memory capacity. In contrast, I can think of several reasons why "being Australian" might matter. Australia is a wealthy, industrialised country with a very well-developed education system. People growing up in that system will have had life experiences much more similar to the experiences of the people who designed the tests for working memory capacity. This shared experience might easily translate into similar beliefs about how to "take a test", a shared assumption about how psychological experimentation works, and so on. These things might actually matter. For instance, "test taking" style might have taught the Australian participants how to direct their attention exclusively on fairly abstract test materials relative to people that haven't grown up in a similar environment; leading to a misleading picture of what working memory capacity is. 
+
+There are two points hidden in this discussion. Firstly, when designing your own studies, it's important to think about what population you care about, and try hard to sample in a way that is appropriate to that population. In practice, you're usually forced to put up with a "sample of convenience" (e.g., psychology lecturers sample psychology students because that's the least expensive way to collect data, and our coffers aren't exactly overflowing with gold), but if so you should at least spend some time thinking about what the dangers of this practice might be.
+
+Secondly, if you're going to criticise someone else's study because they've used a sample of convenience rather than laboriously sampling randomly from the entire human population, at least have the courtesy to offer a specific theory as to *how* this might have distorted the results. Remember, everyone in science is aware of this issue, and does what they can to alleviate it. Merely pointing out that "the study only included people from group BLAH" is entirely unhelpful, and borders on being insulting to the researchers, who are *of course* aware of the issue. They just don't happen to be in possession of the infinite supply of time and money required to construct the perfect sample. In short, if you want to offer a responsible critique of the sampling process, then be *helpful*. Rehashing the blindingly obvious truisms that I've been rambling on about in this section isn't helpful.
+
+### Population parameters and sample statistics
+
+Okay. Setting aside the thorny methodological issues associated with obtaining a random sample and my rather unfortunate tendency to rant about lazy methodological criticism, let's consider a slightly different issue. Up to this point we have been talking about populations the way a scientist might. To a psychologist, a population might be a group of people. To an ecologist, a population might be a group of bears. In most cases the populations that scientists care about are concrete things that actually exist in the real world. Statisticians, however, are a funny lot. On the one hand, they *are* interested in real world data and real science in the same way that scientists are. On the other hand, they also operate in the realm of pure abstraction in the way that mathematicians do. As a consequence, statistical theory tends to be a bit abstract in how a population is defined. In much the same way that psychological researchers operationalise our abstract theoretical ideas in terms of [concrete measurements](research-design.qmd#sec-studydesign), statisticians operationalise the concept of a "population" in terms of mathematical objects that they know how to work with. You've already come across these objects in the chapter on [probability](probability.qmd#sec-probability)): they're called probability distributions.
+
+The idea is quite simple. Let's say we're talking about IQ scores. To a psychologist, the population of interest is a group of actual humans who have IQ scores. A statistician "simplifies" this by operationally defining the population as the probability distribution depicted in @fig-iq. IQ tests are designed so that the average IQ is 100, the standard deviation of IQ scores is 15, and the distribution of IQ scores is normal. These values are referred to as the **_population parameters_** because they are characteristics of the entire population. That is, we say that the population mean $\mu$ is 100, and the population standard deviation $\sigma$ is 15.
+
+```{python}
+#| fig-alt: "A bell curve centered on 100, an uneven histogram of 100 scores, and a smooth, bell-shaped histogram of 10,000 scores."
+#| label: fig-iq
+#| code-fold: true
+#| fig-cap: |
+#|   The population distribution of IQ scores (panel A) and two samples drawn randomly from it. In panel B we have a sample of 100 observations, and panel C we have a sample of 10,000 observations.
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import scipy.stats as stats
+from matplotlib import pyplot as plt
+
+rng = np.random.default_rng(42)
+x = np.linspace(40, 160, 200)
+
+fig, axes = plt.subplots(1, 3, figsize=(10, 3), sharex=True)
+sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=axes[0])
+sns.histplot(rng.normal(100, 15, 100), binwidth=5, ax=axes[1])
+sns.histplot(rng.normal(100, 15, 10000), binwidth=5, ax=axes[2])
+
+for ax, title in zip(axes, ['A: population', 'B: 100 observations', 'C: 10,000 observations']):
+    ax.set(title=title, xlabel='IQ score', ylabel='', yticks=[])
+
+plt.show()
+```
+
+Now suppose I run an experiment. I select 100 people at random and administer an IQ test, giving me a simple random sample from the population. My sample would consist of a collection of numbers like this:
+```
+                          106 101 98 80 74 ... 107 72 100
+```
+Each of these IQ scores is sampled from a normal distribution with mean 100 and standard deviation 15. So if I  plot a histogram of the sample, I get something like the one shown in @fig-iq panel B. As you can see, the histogram is *roughly* the right shape, but it's a very crude approximation to the true population distribution shown in @fig-iq panel A. When I calculate the mean of my sample, I get a number that is fairly close to the population mean 100 but not identical. In this case, it turns out that the people in my sample have a mean IQ of 98.5, and the standard deviation of their IQ scores is 15.9. These **_sample statistics_** are properties of my data set, and although they are fairly similar to the true population values, they are not the same. In general, sample statistics are the things you can calculate from your data set, and the population parameters are the things you want to learn about. Later on in this chapter I'll talk about how you can [estimate population parameters](#sec-pointestimates) using your sample statistics and how to work out [how confident you are in your estimates](#sec-ci) but before we get to that there's a few more ideas you need to know about: [the posterior for a population quantity](#sec-posterior-estimate) and some more sampling theory. 
+
+
+## The posterior for a population quantity {#sec-posterior-estimate}
+
+A sample statistic estimates a population parameter. Bayes' rule turns the estimate into a statement about the parameter itself: the posterior distribution describes how probable each range of values for the parameter is, given the sample and the prior. In [the probability chapter](probability.qmd#sec-grid-posterior) we computed such a posterior for a proportion on a grid, and `bayesplain` computes the posterior exactly. Of the 12,000 traffic collisions in the package's sample from Los Angeles and San Diego counties, 1,046 involved alcohol:
+
+```{python}
+import bayesplain as bp
+
+collisions = bp.datasets.load_collisions()
+alcohol = bp.estimate_proportion(int(collisions['alcohol_involved'].sum()), len(collisions))
+alcohol.summary()
+```
+
+The posterior median, 8.72 percent, is the estimate, and the 95% highest-density interval ranges from 8.22 to 9.23 percent: given these collisions and a flat prior, the share of collisions involving alcohol lies in that interval with probability 0.95. Any interval that contains a quantity with a stated posterior probability is a *credible interval*, and the highest-density interval, `bayesplain`'s default, is the credible interval that contains the most probable values. The row beneath the posterior is its frequentist twin, the sample proportion with its Wilson confidence interval, which with 12,000 collisions nearly coincides with the credible interval.
+
+A posterior for a population mean works the same way. We draw a sample of 20 scores from the IQ population of the previous section, whose mean is 100 and standard deviation 15, and pass `threshold = 100`, the population's true mean, so that the summary also reports the probability that the mean exceeds 100:
+
+```{python}
+import numpy as np
+
+rng = np.random.default_rng(5)
+iq = np.round(rng.normal(100, 15, 20))
+iq_mean = bp.estimate_mean(iq, threshold = 100)
+iq_mean.summary()
+```
+
+The sample's mean is 97.2 and its standard deviation 14.3. The posterior median is 97.2, with a 95% credible interval from 90.5 to 103.9, and the posterior probability that the population mean exceeds 100 is 0.20. Under `bayesplain`'s reference prior for a mean, flat over the mean, the frequentist twin, Student's *t* interval, is the same interval.
+
+Because a prior is an assumption, we refit the posterior under other priors to see how far they would move the result: the flat prior, two normal priors centered on 100 with standard deviations of 8 and 2, and a normal prior centered on 110 with a standard deviation of 4. The last column is the probability that the mean exceeds 100:
+
+```{python}
+iq_mean.sensitivity(priors = ['reference', (100, 8), (100, 2), (110, 4)])[
+    ['interval_low', 'interval_high', 'probability_above_reference']]
+```
+
+The priors centered on 100 narrow the interval, the prior with a standard deviation of 2 to 95.9 to 102.6, and raise the probability that the mean exceeds 100 to at most 0.32. The prior centered on 110 moves the interval to 97.2 to 108.3 and the probability to 0.84, which reverses the conclusion. The check thus answers the charge that priors make a result subjective: it shows the assumptions on which a conclusion depends, so an analyst who reports the check lets a reader judge those assumptions.
+
+## Priors {#sec-priors}
+
+Every posterior starts from a prior, a probability distribution over an unknown quantity, stated before the data are seen. [Bayes' rule](probability.qmd#sec-bayes-rule) multiplies the prior by the likelihood, the probability of the observed data at each value of the quantity, and divides by $P(d)$ so that the probabilities sum to 1. Because $P(d)$ is the same for every value of the quantity, the posterior is proportional to the product of the likelihood and the prior:
+
+$$
+p(\theta \mid y) \propto p(y \mid \theta) \, p(\theta),
+$$
+
+where $\theta$ is the quantity and $y$ the data, the $h$ and $d$ of Bayes' rule; the lowercase $p$ marks densities over a continuous range of values.
+
+For a proportion the prior is a Beta distribution, one of a family of distributions on 0 to 1 whose shape is set by two positive numbers, $a$ and $b$. With $s$ successes in $n$ trials, a Beta($a$, $b$) prior gives the posterior
+
+$$
+\theta \mid s \sim \text{Beta}(a + s, \; b + n - s).
+$$
+
+A prior is called *conjugate* when the posterior belongs to the same family, so that the posterior has a formula. In this formula, $a$ and $b$ act like successes and failures counted before the data arrive, so a Beta($a$, $b$) prior counts like $a + b$ observations. The flat Beta(1, 1) counts like the one burdened and one unburdened renter of [the probability chapter](probability.qmd#sec-grid-posterior). Under that prior, the 1,046 alcohol-involved collisions among 12,000 above give the posterior Beta(1,047, 10,955). The priors for a rate and for a contingency table are conjugate too, while the other analyses in `bayesplain`, such as a correlation or an average under a normal prior, compute their posterior on a fine grid of values.
+
+### The presets for each kind of quantity
+
+`bayesplain` names a few priors for each kind of quantity, and `prior =` accepts the name. For a proportion the four presets are Beta distributions (@fig-prior-proportions). The default, `uninformed`, Beta(1, 1), makes every proportion from 0 to 1 equally plausible. `jeffreys`, Beta(0.5, 0.5), counts like a single observation and rises toward proportions of 0 and 1. `gentle`, Beta(2, 2), counts like four observations, so even a sample of nothing but successes leaves the posterior's peak short of 1. `skeptical`, Beta(10, 10), is the centered prior of [the probability chapter](probability.qmd#sec-prior-assumption), proportional to $p^9(1-p)^9$, and counts like 20 observations, so only a sample far larger than 20 overrides the prior. Jeffreys's rule gives `jeffreys` for a proportion, and applied to the odds or the log odds it gives the same prior re-expressed on that scale, whereas a prior flat on the proportion changes shape on the odds [@Jeffreys1961].
+
+```{python}
+#| fig-alt: "Prior densities over a proportion: a flat line, a U shape that climbs at 0 and 1, a low hump, and a tall hump centered on 0.5."
+#| label: fig-prior-proportions
+#| code-fold: true
+#| fig-cap: |
+#|   The four presets for a proportion. `jeffreys` rises without limit at 0 and 1, so the vertical axis is cut at 5.
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from bayesplain import priors
+
+share = np.linspace(0.001, 0.999, 500)
+curves = pd.DataFrame({f'{name}, Beta({prior.a:g}, {prior.b:g})': prior.dist().pdf(share)
+                       for name, prior in priors.PROPORTION_PRIORS.items()}, index=share)
+ax = sns.lineplot(data=curves)
+ax.set(xlabel='proportion', ylabel='prior density', ylim=(0, 5))
+
+plt.show()
+```
+
+For the tables of [the categorical data chapter](categorical-data.qmd#sec-association-posterior), the cells take Dirichlet priors, the extension of the Beta to more than two categories, under the same four names. Their concentrations of 1, 0.5, 2, and 10 in every cell act like the Beta's $a$ and $b$, as counts made before the data.
+
+A rate, events per unit of exposure, takes a Gamma prior, one of a family of distributions over positive values set by two numbers, $a$ and $b$, which $y$ events in $t$ units of exposure update the way successes update a Beta:
+
+$$
+\lambda \mid y \sim \text{Gamma}(a + y, \; b + t),
+$$
+
+where $\lambda$ is the rate, $a$ acts like events, and $b$ acts like exposure counted before the data. The default, `jeffreys`, has $a$ of 0.5, and `uninformed` has $a$ of 1; both have $b$ of 0, no exposure at all. Without exposure, the area under either curve is infinite, so each is an *improper* prior, a weighting of values rather than a probability distribution. Under `jeffreys` the weight falls as $\lambda^{-1/2}$, and under `uninformed` the weight stays flat (@fig-prior-rates). Any observed exposure makes the posterior a proper distribution.
+
+```{python}
+#| fig-alt: "Relative plausibility over a rate: a flat line for uninformed, and for jeffreys a curve that falls steeply from very high values near 0."
+#| label: fig-prior-rates
+#| code-fold: true
+#| fig-cap: |
+#|   The two presets for a rate, $\lambda$, each drawn relative to its height at a rate of 1, since the area under each is infinite. `jeffreys` rises without limit at 0, so the vertical axis is cut at 3.
+rate = np.linspace(0.05, 5, 500)
+curves = pd.DataFrame({f'{name}, $a$ = {prior.shape:g}': rate ** (prior.shape - 1)
+                       for name, prior in priors.RATE_PRIORS.items()}, index=rate)
+ax = sns.lineplot(data=curves)
+ax.set(xlabel='rate', ylabel='relative plausibility', ylim=(0, 3))
+
+plt.show()
+```
+
+By default, an average or a slope takes the reference prior, flat over every value (@fig-prior-means). Like the rate presets, the reference prior is improper. Under the reference prior, the mean IQ's credible interval above matched Student's *t* interval.
+
+```{python}
+#| fig-alt: "Prior densities for mean IQ: a wide and a narrow bell curve centered on 100, a third centered on 110, and a flat dashed line near zero."
+#| label: fig-prior-means
+#| code-fold: true
+#| fig-cap: |
+#|   The reference prior and the three normal priors on the mean IQ from the sensitivity check above. The reference prior is flat over every value, so its height is arbitrary; the dashed line marks its level.
+from scipy import stats
+
+iq_scale = np.linspace(60, 140, 500)
+curves = pd.DataFrame({f'prior = ({mean}, {sd})': stats.norm(mean, sd).pdf(iq_scale)
+                       for mean, sd in [(100, 8), (100, 2), (110, 4)]}, index=iq_scale)
+ax = sns.lineplot(data=curves, dashes=False)
+ax.axhline(0.005, color='gray', linestyle='--', label='reference, flat')
+ax.set(xlabel='mean IQ', ylabel='prior density')
+ax.legend()
+
+plt.show()
+```
+
+A correlation takes a stretched Beta prior, a Beta distribution stretched from 0 to 1 onto the correlation's range from $-1$ to 1, whose width sets how much weight lies near the ends of that range (@fig-prior-correlations). `uninformed`, width 1, is flat; `concentrated`, 0.3, and `modest`, 0.5, favor weak relationships; and `generous`, 1.5, favors strong relationships.
+
+```{python}
+#| fig-alt: "Prior densities over a correlation: two humps centered on 0, a flat line, and a U shape that climbs at -1 and 1."
+#| label: fig-prior-correlations
+#| code-fold: true
+#| fig-cap: |
+#|   The four presets for a correlation, stretched Beta distributions over $-1$ to 1. `generous` rises without limit at $-1$ and 1, so the vertical axis is cut at 2.
+rho = np.linspace(-0.999, 0.999, 500)
+curves = pd.DataFrame({f'{name}, width {prior.kappa:g}': prior.dist().pdf(rho)
+                       for name, prior in priors.CORRELATION_PRIORS.items()}, index=rho)
+ax = sns.lineplot(data=curves)
+ax.set(xlabel='correlation', ylabel='prior density', ylim=(0, 2))
+
+plt.show()
+```
+
+### Stating a prior of your own
+
+We can also state a prior in the data's own units. For a proportion, `prior = (a, b)` takes the Beta's two counts directly, and `bp.priors.from_previous_study()` turns an earlier study's $s$ successes in $n$ trials into Beta($1 + s$, $1 + n - s$), the flat prior updated by that study, as in [planning a study by its precision](#sec-precision-planning). For a rate, `bp.priors.from_previous_period()` turns an earlier period's events and exposure into the `jeffreys` prior updated by that period. For an average or a slope, `prior = (mean, sd)` gives a normal prior its center and standard deviation. Whatever the prior, `.sensitivity()` measures how far other priors would move a result, as in the IQ example, and `plot('prior_posterior')` draws a result's prior beside its posterior.
+
+### The prior and the sample size
+
+Data swamp a Beta prior once they far outnumber its $a + b$ observations. @fig-prior-posterior shows the `skeptical` prior, which counts like 20 observations, and the posteriors that the skeptical and the flat priors give for the share of collisions involving alcohol, after 20 and after 2,000 collisions drawn at random from the sample.
+
+```{python}
+#| fig-alt: "Two panels. After 20 collisions, the posterior under the skeptical prior peaks near 0.3, between that prior and the flat-prior posterior near 0.1. After 2,000, the two posteriors overlap near 0.09."
+#| label: fig-prior-posterior
+#| code-fold: true
+#| fig-cap: |
+#|   The `skeptical` prior, Beta(10, 10), and the posteriors that the skeptical and the flat priors give for the share of collisions involving alcohol, after the first 20 (left) and the first 2,000 (right) collisions in a random order. After 2,000 collisions the two posteriors nearly coincide near 0.09, far from the prior's center at 0.5.
+shuffled = collisions['alcohol_involved'].sample(frac=1, random_state=2).reset_index(drop=True)
+skeptical = priors.PROPORTION_PRIORS['skeptical']
+share = np.linspace(0.001, 0.999, 1000)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+for ax, n in zip(axes, [20, 2000]):
+    s = int(shuffled[:n].sum())
+    curves = pd.DataFrame(
+        {'skeptical prior': skeptical.dist().pdf(share),
+         'posterior, skeptical prior': stats.beta(skeptical.a + s, skeptical.b + n - s).pdf(share),
+         'posterior, flat prior': stats.beta(1 + s, 1 + n - s).pdf(share)}, index=share)
+    sns.lineplot(data=curves, legend=(n == 2000), ax=ax)
+    ax.set(title=f'{s} of {n:,} collisions', xlabel='share involving alcohol', ylabel='density')
+
+plt.show()
+```
+
+After 20 collisions, 2 of them involving alcohol, the posterior median is 29.7 percent under the skeptical prior and 12.5 percent under the flat prior, with 95% credible intervals from 16.4 to 44.1 and from 1.8 to 27.7 percent. After 2,000 collisions, 173 of them involving alcohol, the skeptical prior moves the median only from 8.7 to 9.0 percent and the interval from 7.5–9.9 to 7.8–10.3 percent, because its 20 observations make up 1 percent of the 2,020 behind the posterior, Beta(183, 1,837).
+
+## The law of large numbers
+[]{#lawlargenumbers}
+
+Earlier in this chapter I showed you the results of one fictitious IQ experiment with a sample size of $N=100$. The results were somewhat encouraging: the true population mean is 100, and the sample mean of 98.5 is a pretty reasonable approximation to it. In many scientific studies that level of precision is perfectly acceptable, but in other situations you need to be a lot more precise. If we want our sample statistics to be much closer to the population parameters, what can we do about it?
+
+The obvious answer is to collect more data. Suppose that we ran a much larger experiment, this time measuring the IQs of 10,000 people. We can simulate the results of this experiment using Python. To create the simulated data in plotted in @fig-iq panel B, I used the ``numpy`` package to sample from a normal distribution with a mean of 100 and a standard deviation of 15. By altering the size of the sample drawn and plotting histograms of the frequencies of the values in the samples, it is easy to create simulated data that illustrate the effect of increasing the sampling size. The histogram of this much larger sample is shown in @fig-iq panel C. Even a moment's inspections makes clear that the larger sample is a much better approximation to the true population distribution than the smaller one. 
+
+Let's take a look at how close our estimates of the true population distribution are, if we simply change the sampling size. Below, I have created three samples from a normal distribution with a mean of 100, and a standard deviation of 15. The only thing that changes is the number of samples drawn. Because these are random samples from the normal distribution, the exact values of the estimated mean and standard deviation may change slightly each time the code is run, but the overall tendency will always be for larger samples to give a better estimate of the true parameters of the population distribution:
+
+```{python}
+import numpy as np
+import statistics
+
+IQ_10 = np.random.normal(loc=100,scale=15,size=10)
+IQ_100 = np.random.normal(loc=100,scale=15,size=100)
+IQ_10000 = np.random.normal(loc=100,scale=15,size=10000)
+
+import pandas as pd
+
+pd.DataFrame({"mean": [statistics.mean(x) for x in (IQ_10, IQ_100, IQ_10000)],
+              "standard deviation": [statistics.stdev(x) for x in (IQ_10, IQ_100, IQ_10000)]},
+             index = ["10 samples", "100 samples", "10,000 samples"])
+```
+
+I feel a bit silly saying this, but the thing I want you to take away from this is that large samples generally give you better information. I feel silly saying it because it's so bloody obvious that it shouldn't need to be said. In fact, it's such an obvious point that when Jacob Bernoulli -- one of the founders of probability theory -- formalised this idea back in 1713, he was kind of a jerk about it. Here's how he described the fact that we all share this intuition [@Stigler1986]:
+
+> *For even the most stupid of men, by some instinct of nature, by himself and without any instruction (which is a remarkable thing), is convinced that the more observations have been made, the less danger there is of wandering from one's goal* 
+
+Okay, so the passage comes across as a bit condescending, but his main point is correct: it really does feel obvious that more data will give you better answers. The question is, why is this so? Not surprisingly, this intuition that we all share turns out to be correct, and statisticians refer to it as the **_law of large numbers_**. The law of large numbers is a mathematical law that applies to many different sample statistics, but the simplest way to think about it is as a law about averages. The sample mean is the most obvious example of a statistic that relies on averaging (because that's what the mean is... an average), so let's look at that. When applied to the sample mean, what the law of large numbers states is that as the sample gets larger, the sample mean tends to get closer to the true population mean. Or, to say it a little bit more precisely, as the sample size "approaches" infinity (written as $N \rightarrow \infty$) the sample mean approaches the population mean ($\bar{X} \rightarrow \mu$).[^notelawlargenumbers]
+
+I don't intend to subject you to a proof that the law of large numbers is true, but it's one of the most important tools for statistical theory. The law of large numbers is the thing we can use to justify our belief that collecting more and more data will eventually lead us to the truth. For any particular data set, the sample statistics that we calculate from it **_will be wrong_**, but the law of large numbers tells us that if we keep collecting more data those sample statistics will tend to get closer and closer to the true population parameters.
+
+The law of large numbers starts from the population: given the population, the law describes what samples will tend to show. The posterior starts from the sample and narrows around the population's value as data accumulate. To show the narrowing, we update the posterior for the share of collisions involving alcohol after every 100 of 2,000 collisions drawn at random from the sample (@fig-sequential):
+
+```{python}
+#| fig-alt: "The estimated share stays near 0.09 as observations accumulate from 100 to 2,000, while the credible band around it narrows from about 0.04-0.15 to 0.075-0.10."
+#| label: fig-sequential
+#| fig-cap: |
+#|   The posterior for the share of collisions involving alcohol, updated after every 100 of 2,000 collisions drawn at random from the sample, with its 95% equal-tailed credible interval. The dashed line marks the share among all 12,000 collisions.
+import bayesplain as bp
+from bayesplain import teach
+
+collisions = bp.datasets.load_collisions()
+shuffled = collisions['alcohol_involved'].sample(frac = 1, random_state = 2).reset_index(drop = True)
+updates = teach.sequential(shuffled[:2000], step = 100, label = 'share involving alcohol')
+ax = updates.plot()
+ax.axhline(collisions['alcohol_involved'].mean(), linestyle = '--', color = 'gray')
+```
+
+The 95% credible interval narrows from 10.9 percentage points after 100 collisions to 2.5 points after 2,000, when the interval contains the share among all 12,000 collisions. Taking the law of large numbers for a statement about the population, given the sample, is the confusion Clayton calls Bernoulli's Fallacy, after the same Bernoulli [@Clayton2021], which the [opening chapter](case-for-a-bayesian-edition.qmd#sec-bernoullis-fallacy) describes.
+
+[^notelawlargenumbers]: Technically, the law of large numbers pertains to any sample statistic that can be described as an average of independent quantities. That's certainly true for the sample mean. However, it's also possible to write many other sample statistics as averages of one form or another. The variance of a sample, for instance, can be rewritten as a kind of average and so is subject to the law of large numbers. The minimum value of a sample, however, cannot be written as an average of anything and is therefore not governed by the law of large numbers.
+
+## Sampling distributions and the central limit theorem {#sec-samplingdists}
+
+The law of large numbers is a very powerful tool, but it's not going to be good enough to answer all our questions. Among other things, all it gives us is a "long run guarantee". In the long run, if we were somehow able to collect an infinite amount of data, then the law of large numbers guarantees that our sample statistics will be correct. But as John Maynard Keynes famously argued in economics, a long run guarantee is of little use in real life:
+
+> *[The] long run is a misleading guide to current affairs. In the long run we are all dead. Economists set themselves too easy, too useless a task, if in tempestuous seasons they can only tell us, that when the storm is long past, the ocean is flat again.* [@Keynes1923]
+
+As in economics, so too in psychology and statistics. It is not enough to know that we will *eventually* arrive at the right answer when calculating the sample mean. Knowing that an infinitely large data set will tell me the exact value of the population mean is cold comfort when my *actual* data set has a sample size of $N=100$. In real life, then, we must know something about the behaviour of the sample mean when it is calculated from a more modest data set! The frequentist twin of each posterior rests on exactly that behavior: how an estimate would vary over many repeated samples from the same population.
+
+### Sampling distribution of the mean
+
+
+With this in mind, let's abandon the idea that our studies will have sample sizes of 10000, and consider a very modest experiment indeed. This time around we'll sample $N=5$ people and measure their IQ scores. As before, I can simulate this experiment in Python using numpy's `random.normal()` function. We can convert these to integers with `astype(int)`
+
+```{python}
+import numpy as np
+import statistics
+
+IQ_1 = np.random.normal(loc=100,scale=15,size=5).astype(int)
+import pandas as pd
+
+pd.Series({"simulated data": IQ_1, "mean of simulated data": statistics.mean(IQ_1)})
+```
+
+Because we are sampling at random from the normal distribution, the mean of the simulated data will change every time we run the code. In fact, this number will likely change every time I update this book, since the code will run again, and pick five new values from the normal distribution. Depending on the luck of the draw, the mean may be closer or further from the true mean of 100. Now imagine that I decided to **_replicate_** the experiment. That is, I repeat the procedure as closely as possible: I randomly sample 5 new people and measure their IQ. Again, Python allows me to simulate the results of this procedure:
+
+```{python}
+IQ_2 = np.random.normal(loc=100,scale=15,size=5).astype(int)
+pd.Series({"simulated data": IQ_2, "mean of simulated data": statistics.mean(IQ_2)})
+```
+
+If I repeat the experiment 10 times, I can generate a whole series of simulated experiments, each showing the results of five "people" participating in my "experiment", like so:
+
+```{python}
+#| code-fold: true
+import pandas as pd
+df = pd.DataFrame(
+    {'Person 1': np.random.normal(loc=100,scale=15,size=10).astype(int),
+     'Person 2': np.random.normal(loc=100,scale=15,size=10).astype(int),
+     'Person 3': np.random.normal(loc=100,scale=15,size=10).astype(int),
+     'Person 4': np.random.normal(loc=100,scale=15,size=10).astype(int),
+     'Person 5': np.random.normal(loc=100,scale=15,size=10).astype(int),
+    }) 
+
+df['Sample Mean']=df.mean(axis=1)
+df.index=['Replication '+str(i+1) for i in range(df.shape[0])]
+df
+```
+
+Now suppose that I decided to keep going in this fashion, replicating this "five IQ scores" experiment over and over again. Every time I replicate the experiment I write down the sample mean. Over time, I'd be amassing a new data set, in which every experiment generates a single data point. The first 10 observations from my data set are the sample means listed in the table below, so my data set starts out like this:
+
+```{python}
+list(df['Sample Mean'])
+```
+
+What if I continued like this for 10,000 replications, and then drew a histogram? Using the magical powers of Python that's exactly what I did, and you can see the results in @fig-iq_samp_dist. As this picture illustrates, the average of 5 IQ scores is usually between 90 and 110. But more importantly, what it highlights is that if we replicate an experiment over and over again, what we end up with is a *distribution* of sample means! This distribution has a special name in statistics: it's called the **_sampling distribution of the mean_**.
+
+```{python}
+#| fig-alt: "A histogram of sample means between about 80 and 120, much narrower and taller than the population curve behind it."
+#| label: fig-iq_samp_dist
+#| code-fold: true
+#| fig-cap: |
+#|   The sampling distribution of the mean for the \"five IQ scores experiment\". If you sample 5 people at random and calculate their *average* IQ, you'll almost certainly get a number between 80 and 120, even though there are quite a lot of individuals who have IQs above 120 or below 80. For comparison, the black line plots the population distribution of IQ scores.
+rng = np.random.default_rng(42)
+x = np.linspace(40, 160, 200)
+
+# the mean of each of 10,000 samples of 5 people
+sample_means = rng.normal(100, 15, size=(10000, 5)).mean(axis=1)
+
+ax = sns.histplot(sample_means, stat='density')
+sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=ax)
+ax.set(xlabel='IQ score', ylabel='', yticks=[])
+
+plt.show()
+```
+
+Sampling distributions are another important theoretical idea in statistics, and they're crucial for understanding the behaviour of small samples. For instance, when I ran the very first "five IQ scores" experiment, the sample mean turned out to be 95. What the sampling distribution in @fig-iq_samp_dist tells us, though, is that the "five IQ scores" experiment is not very accurate. If I repeat the experiment, the sampling distribution tells me that I can expect to see a sample mean anywhere between 80 and 120.
+
+### Sampling distributions exist for any sample statistic!
+
+One thing to keep in mind when thinking about sampling distributions is that *any* sample statistic you might care to calculate has a sampling distribution. For example, suppose that each time I replicated the "five IQ scores" experiment I wrote down the largest IQ score in the experiment. This might give me a data set that started out like this:
+```
+                      110 117 122 119 113 ... 
+```
+Doing this over and over again would give me a very different sampling distribution, namely the *sampling distribution of the maximum*. The sampling distribution of the maximum of 5 IQ scores is shown in @fig-iq_max. Not surprisingly, if you pick 5 people at random and then find the person with the highest IQ score, they're going to have an above average IQ. Most of the time you'll end up with someone whose IQ is measured in the 100 to 140 range.
+
+```{python}
+#| fig-alt: "A histogram of sample maximums centered near 117, to the right of the population curve centered on 100."
+#| label: fig-iq_max
+#| code-fold: true
+#| fig-cap: |
+#|   The sampling distribution of the *maximum* for the \"five IQ scores experiment\". If you sample 5 people at random and select the one with the highest IQ score, you'll probably see someone with an IQ between 100 and 140.
+# the highest score in each of 10,000 samples of 5 people
+sample_maxes = rng.normal(100, 15, size=(10000, 5)).max(axis=1)
+
+ax = sns.histplot(sample_maxes, stat='density')
+sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=ax)
+ax.set(xlabel='IQ score', ylabel='', yticks=[])
+
+plt.show()
+```
+
+### The central limit theorem {#sec-clt}
+
+At this point I hope you have a pretty good sense of what sampling distributions are, and in particular what the sampling distribution of the mean is. In this section I want to talk about how the sampling distribution of the mean changes as a function of sample size. Intuitively, you already know part of the answer: if you only have a few observations, the sample mean is likely to be quite inaccurate: if you replicate a small experiment and recalculate the mean you'll get a very different answer. In other words, the sampling distribution is quite wide. If you replicate a large experiment and recalculate the sample mean you'll probably get the same answer you got last time, so the sampling distribution will be very narrow. You can see this visually in @fig-iq-clm: the bigger the sample size, the narrower the sampling distribution gets. We can quantify this effect by calculating the standard deviation of the sampling distribution, which is referred to as the **_standard error_**. The standard error of a statistic is often denoted SE, and since we're usually interested in the standard error of the sample *mean*, we often use the acronym SEM. As you can see just by looking at the picture, as the sample size $N$ increases, the SEM decreases.
+
+```{python}
+#| fig-alt: "Three histograms of sample means against the same population curve: the first matches the curve, the second is narrower, and the third is much narrower."
+#| label: fig-iq-clm
+#| code-fold: true
+#| fig-cap: |
+#|   An illustration of how the sampling distribution of the mean depends on sample size. In each panel, I generated 10,000 samples of IQ data, and calculated the mean IQ observed within each of these data sets. The histograms in these plots show the distribution of these means (i.e., the sampling distribution of the mean). Each individual IQ score was drawn from a normal distribution with mean 100 and standard deviation 15, which is shown as the solid black line. In panel A, each data set contained only a single observation, so the mean of each sample is just one person’s IQ score. As a consequence, the sampling distribution of the mean is of course identical to the population distribution of IQ scores. However, when we raise the sample size to 2, the mean of any one sample tends to be closer to the population mean than one person’s IQ score, and so the histogram (i.e., the sampling distribution) is a bit narrower than the population distribution (panel B). By the time we raise the sample size to 10 (panel C), we can see that the distribution of sample means tend to be fairly tightly clustered around the true population mean.
+fig, axes = plt.subplots(1, 3, figsize=(10, 3), sharex=True, sharey=True)
+for ax, panel, n in zip(axes, 'ABC', [1, 2, 10]):
+    sample_means = rng.normal(100, 15, size=(10000, n)).mean(axis=1)
+    sns.histplot(sample_means, stat='density', binwidth=3, ax=ax)
+    sns.lineplot(x=x, y=stats.norm.pdf(x, 100, 15), color='black', ax=ax)
+    ax.set(title=f'{panel}: N = {n}', xlabel='IQ score', ylabel='', yticks=[])
+
+plt.show()
+```
+
+Okay, so that's one part of the story. However, there's something I've been glossing over so far. All my examples up to this point have been based on the "IQ scores" experiments, and because IQ scores are roughly normally distributed, I've assumed that the population distribution is normal. What if it isn't normal? What happens to the sampling distribution of the mean? The remarkable thing is this: no matter what shape your population distribution is, as $N$ increases the sampling distribution of the mean starts to look more like a normal distribution. To give you a sense of this, I ran some simulations using Python. To do this, I wrote a function called `plotSamples` that produces the "ramped" beta distribution shown in the first histogram below when $N=1$. You can use the "click to show" button to take a look at the code, if you want to see how it works. The important thing for our purposes is that, as you can see by comparing the triangular shaped histogram to the bell curve plotted by the black line, the population distribution doesn't look very much like a normal distribution at all. Then I provided the function with increasingly larger numbers of "participants" for each simulated experiment. As the size of $N$ increases, the sampling distribution of the mean looks increasingly normal, and by the time we reach a sample size of $N=8$ it's almost perfectly normal. In other words, as long as your sample size isn't tiny, the sampling distribution of the mean will be approximately normal no matter what your population distribution looks like!
+
+```{python}
+#| code-fold: true
+def plotSamples(n):
+    # the mean of each of 50,000 samples of size n from a "ramped" beta distribution
+    rng = np.random.default_rng(n)
+    sample_means = rng.beta(2, 1, size=(50000, n)).mean(axis=1)
+
+    # the normal curve with the same mean and standard deviation
+    mean, sd = stats.beta(2, 1).mean(), stats.beta(2, 1).std() / np.sqrt(n)
+    x = np.linspace(0, 1.3, 200)
+
+    ax = sns.histplot(sample_means, stat='density', bins=60)
+    sns.lineplot(x=x, y=stats.norm.pdf(x, mean, sd), color='black', ax=ax)
+    ax.set(title=f'Sample size = {n}', xlim=(0, 1.3), ylabel='', yticks=[])
+
+plt.show()
+```
+
+```{python}
+#| fig-alt: "A ramp-shaped histogram that climbs to 1 and stops, unlike the bell curve drawn over it."
+plotSamples(1)
+```
+
+```{python}
+#| fig-alt: "A lopsided hump, closer to the bell curve but still leaning right."
+plotSamples(2)
+```
+
+```{python}
+#| fig-alt: "A nearly symmetric hump that almost matches the bell curve."
+plotSamples(4)
+```
+
+```{python}
+#| fig-alt: "A symmetric hump that matches the bell curve."
+plotSamples(8)
+```
+
+On the basis of these figures, it seems like we have evidence for all of the following claims about the sampling distribution of the mean:
+
+- The mean of the sampling distribution is the same as the mean of the population
+- The standard deviation of the sampling distribution (i.e., the standard error) gets smaller as the sample size increases
+- The shape of the sampling distribution becomes normal as the sample size increases
+
+As it happens, not only are all of these statements true, there is a very famous theorem in statistics that proves all three of them, known as the **_central limit theorem_**. Among other things, the central limit theorem tells us that if the population distribution has mean $\mu$ and standard deviation $\sigma$, then the sampling distribution of the mean also has mean $\mu$, and the standard error of the mean is 
+
+$$
+\mbox{SEM} = \frac{\sigma}{ \sqrt{N} }
+$$
+
+Because we divide the population standard deviation $\sigma$ by the square root of the sample size $N$, the SEM gets smaller as the sample size increases. It also tells us that the shape of the sampling distribution becomes normal. [^note_clm] 
+
+This result is useful for all sorts of things. It tells us why large experiments are more reliable than small ones, and because it gives us an explicit formula for the standard error it tells us *how much* more reliable a large experiment is. It tells us why the normal distribution is, well, *normal*. In real experiments, many of the things that we want to measure are actually averages of lots of different quantities (e.g., arguably, "general" intelligence as measured by IQ is an average of a large number of "specific" skills and abilities), and when that happens, the averaged quantity should follow a normal distribution. Because of this mathematical law, the normal distribution pops up over and over again in real data.
+
+[^note_clm]: As usual, I'm being a bit sloppy here. The central limit theorem is a bit more general than this section implies. Like most introductory stats texts, I've discussed one situation where the central limit theorem holds: when you're taking an average across lots of independent events drawn from the same distribution. However, the central limit theorem is much broader than this. There's a whole class of things called "$U$-statistics" for instance, all of which satisfy the central limit theorem and therefore become normally distributed for large sample sizes. The mean is one such statistic, but it's not the only one.
+
+## Estimating population parameters {#sec-pointestimates}
+
+In all the IQ examples in the previous sections, we actually knew the population parameters ahead of time. As every undergraduate gets taught in their very first lecture on the measurement of intelligence, IQ scores are *defined* to have mean 100 and standard deviation 15. However, this is a bit of a lie. How do we know that IQ scores have a true population mean of 100? Well, we know this because the people who designed the tests have administered them to very large samples, and have then "rigged" the scoring rules so that their sample has mean 100. That's not a bad thing of course: it's an important part of designing a psychological measurement. However, it's important to keep in mind that this theoretical mean of 100 only attaches to the population that the test designers used to design the tests. Good test designers will actually go to some lengths to provide "test norms" that can apply to lots of different populations (e.g., different age groups, nationalities etc). 
+
+This is very handy, but of course almost every research project of interest involves looking at a different population of people to those used in the test norms. For instance, suppose you wanted to measure the effect of low level lead poisoning on cognitive functioning in Port Pirie, a South Australian industrial town with a lead smelter. Perhaps you decide that you want to compare IQ scores among people in Port Pirie to a comparable sample in Whyalla, a South Australian industrial town with a steel refinery. [^note_hard] Regardless of which town you're thinking about, it doesn't make a lot of sense simply to *assume* that the true population mean IQ is 100. No-one has, to my knowledge, produced sensible norming data that can automatically be applied to South Australian industrial towns. We're going to have to **_estimate_** the population parameters from a sample of data. So how do we do this?
+
+[^note_hard]: Please note that if you were *actually* interested in this question, you would need to be a *lot* more careful than I'm being here. You *can't* just compare IQ scores in Whyalla to Port Pirie and assume that any differences are due to lead poisoning. Even if it were true that the only differences between the two towns corresponded to the different refineries (and it isn't, not by a long shot), you need to account for the fact that people already *believe* that lead pollution causes cognitive deficits: if you recall back to the chapter on [study design](research-design.qmd#sec-studydesign), this means that there are different demand effects for the Port Pirie sample than for the Whyalla sample. In other words, you might end up with an illusory group difference in your data, caused by the fact that people *think* that there is a real difference. I find it pretty implausible to think that the locals wouldn't be well aware of what you were trying to do if a bunch of researchers turned up in Port Pirie with lab coats and IQ tests, and even less plausible to think that a lot of people wouldn't be pretty resentful of you for doing it. Those people won't be as co-operative in the tests. Other people in Port Pirie might be *more* motivated to do well because they don't want their home town to look bad. The motivational effects that would apply in Whyalla are likely to be weaker, because people don't have any concept of "iron ore poisoning" in the same way that they have a concept for "lead poisoning". Psychology is *hard*.
+
+### Estimating the population mean
+
+Suppose we go to Port Pirie and 100 of the locals are kind enough to sit through an IQ test. The average IQ score among these people turns out to be $\bar{X}=98.5$. So what is the true mean IQ for the entire population of Port Pirie? Obviously, we don't know the answer to that question. It could be $97.2$, but it could also be $103.5$. Our sampling isn't exhaustive so we cannot give a definitive answer. Nevertheless if I was forced at gunpoint to give a "best guess" I'd have to say $98.5$. That's the essence of statistical estimation: giving a best guess. 
+
+In this example, estimating the unknown population parameter is straightforward. I calculate the sample mean, and I use that as my **_estimate of the population mean_**. It's pretty simple, and in the next section I'll explain the statistical justification for this intuitive answer. However, for the moment what I want to do is make sure you recognise that the sample statistic and the estimate of the population parameter are conceptually different things. A sample statistic is a description of your data, whereas the estimate is a guess about the population. With that in mind, statisticians often use different notation to refer to them. For instance, if true population mean is denoted $\mu$, then we would use $\hat\mu$ to refer to our estimate of the population mean. In contrast, the sample mean is denoted $\bar{X}$ or sometimes $m$. However, in simple random samples, the estimate of the population mean is identical to the sample mean: if I observe a sample mean of $\bar{X} = 98.5$, then my estimate of the population mean is also $\hat\mu = 98.5$. To help keep the notation clear, here's a handy table:
+
+|Symbol      |What it's called                |Do we know what it is?            |
+|:-----------|:-------------------------------|:---------------------------------|
+|$\bar{X}$   |Sample mean                     |Yes - Calculated from the raw data |
+|$\mu$       |True population mean            |Almost never known for sure       |
+|$\hat{\mu}$ |Estimate of the population mean |Yes - Identical to the sample mean |
+
+### Estimating the population standard deviation
+
+So far, estimation seems pretty simple, and you might be wondering why I forced you to read through all that stuff about sampling theory. In the case of the mean, our estimate of the population parameter (i.e. $\hat\mu$) turned out to be identical to the corresponding sample statistic (i.e. $\bar{X}$). However, that's not always true. To see this, let's have a think about how to construct an **_estimate of the population standard deviation_**, which we'll denote  $\hat\sigma$. What shall we use as our estimate in this case? Your first thought might be that we could do the same thing we did when estimating the mean, and just use the sample statistic as our estimate. That's almost the right thing to do, but not quite. 
+
+Here's why. Suppose I have a sample that contains a single observation. For this example, it helps to consider a sample where you have no intuitions at all about what the true population values might be, so let's use something completely fictitious. Suppose the observation in question measures the *cromulence* of my shoes. It turns out that my shoes have a cromulence of 20. So here's my sample:
+
+```
+20
+```
+
+This is a perfectly legitimate sample, even if it does have a sample size of $N=1$. It has a sample mean of 20, and because every observation in this sample is equal to the sample mean (obviously!) It has a sample standard deviation of 0. As a description of the *sample* this seems quite right: the sample contains a single observation and therefore there is no variation observed within the sample. A sample standard deviation of $s = 0$ is the right answer here. But as an estimate of the *population* standard deviation, it feels completely insane, right? Admittedly, you and I don't know anything at all about what "cromulence" is, but we know something about data: the only reason that we don't see any variability in the *sample* is that the sample is too small to display any variation! So, if you have a sample size of $N=1$, it *feels* like the right answer is just to say "no idea at all". 
+
+Notice that you *don't* have the same intuition when it comes to the sample mean and the population mean. If forced to make a best guess about the population mean, it doesn't feel completely insane to guess that the population mean is 20. Sure, you probably wouldn't feel very confident in that guess, because you have only the one observation to work with, but it's still the best guess you can make. 
+
+Let's extend this example a little. Suppose I now make a second observation. My data set now has $N=2$ observations of the cromulence of shoes, and the complete sample now looks like this:
+```
+20, 22
+```
+This time around, our sample is *just* large enough for us to be able to observe some variability: two observations is the bare minimum number needed for any variability to be observed! For our new data set, the sample mean is $\bar{X}=21$, and the sample standard deviation is $s=1$. What intuitions do we have about the population? Again, as far as the population mean goes, the best guess we can possibly make is the sample mean: if forced to guess, we'd probably guess that the population mean cromulence is 21. What about the standard deviation? This is a little more complicated. The sample standard deviation is only based on two observations, and if you're at all like me you probably have the intuition that, with only two observations, we haven't given the population "enough of a chance" to reveal its true variability to us. It's not just that we suspect that the estimate is *wrong*: after all, with only two observations we expect it to be wrong to some degree. The worry is that the error is *systematic*. Specifically, we suspect that the sample standard deviation is likely to be smaller than the population standard deviation.
+
+```{python}
+#| fig-alt: "A histogram of sample standard deviations that is highest near 0 and falls to the right, with most of it left of a dashed line at 15."
+#| label: fig-sampdistsd
+#| code-fold: true
+#| fig-cap: |
+#|   The sampling distribution of the sample standard deviation for a \"two IQ scores\" experiment. The true population standard deviation is 15 (dashed line), but as you can see from the histogram, the vast majority of experiments will produce a much smaller sample standard deviation than this. On average, this experiment would produce a sample standard deviation of only about 12, well below the true value! In other words, the sample standard deviation is a *biased* estimate of the population standard deviation.
+# the sample standard deviation in each of 10,000 studies of two people
+sample_sds = rng.normal(100, 15, size=(10000, 2)).std(axis=1, ddof=1)
+
+ax = sns.histplot(sample_sds, binwidth=3)
+ax.axvline(15, color='black', linestyle='dashed')
+ax.set(xlabel='sample standard deviation', ylabel='', yticks=[])
+
+plt.show()
+```
+
+This intuition feels right, but it would be nice to demonstrate this somehow. There are in fact mathematical proofs that confirm this intuition, but unless you have the right mathematical background they don't help very much. Instead, what I'll do is use Python to simulate the results of some experiments. With that in mind, let's return to our IQ studies. Suppose the true population mean IQ is 100 and the standard deviation is 15. I can use the `np.random.normal()` function to generate the results of an experiment in which I measure $N=2$ IQ scores, and calculate the sample standard deviation. If I do this over and over again, and plot a histogram of these sample standard deviations, what I have is the *sampling distribution of the standard deviation*. I've plotted this distribution in @fig-sampdistsd. Even though the true population standard deviation is 15, the average of the *sample* standard deviations is only about 12. Notice that this is a very different result to what we found in @fig-iq-clm when we plotted the sampling distribution of the mean. If you look at that sampling distribution, what you see is that the population mean is 100, and the average of the sample means is also 100.
+
+Now let's extend the simulation. Instead of restricting ourselves to the situation where we have a sample size of $N=2$, let's repeat the exercise for sample sizes from 1 to 10. If we plot the average sample mean and average sample standard deviation as a function of sample size, you get the results shown in @fig-estimatorbias. On the left hand side (panel a), I've plotted the average sample mean and on the right hand side (panel b), I've plotted the average standard deviation. The two plots are quite different: *on average*, the average sample mean is equal to the population mean. It is an **_unbiased estimator_**, which is essentially the reason why your best estimate for the population mean is the sample mean. [^notebias] The plot on the right is quite different: on average, the sample standard deviation $s$ is *smaller* than the population standard deviation $\sigma$. It is a **_biased estimator_**. In other words, if we want to make a "best guess" $\hat\sigma$ about the value of the population standard deviation $\sigma$, we should make sure our guess is a little bit larger than the sample standard deviation $s$. 
+
+[^notebias]: I should note that I'm hiding something here. Unbiasedness is a desirable characteristic for an estimator, but there are other things that matter besides bias. However, it's beyond the scope of this book to discuss this in any detail. I just want to draw your attention to the fact that there's some hidden complexity here.
+
+```{python}
+#| fig-alt: "Two line plots against sample size: the average sample mean stays on the dashed line at 100, while the average sample standard deviation climbs from 0 toward the dashed line at 15 without reaching it."
+#| label: fig-estimatorbias
+#| code-fold: true
+#| fig-cap: |
+#|   An illustration of the fact that the sample mean is an unbiased estimator of the population mean (panel a), but the sample standard deviation is a biased estimator of the population standard deviation (panel b). To generate the figure, I generated 10,000 simulated data sets with 1 observation each, 10,000 more with 2 observations, and so on up to a sample size of 10. Each data set consisted of fake IQ data: that is, the data were normally distributed with a true population mean of 100 and standard deviation 15. *On average*, the sample means turn out to be 100, regardless of sample size (panel a). However, the sample standard deviations turn out to be systematically too small (panel b), especially for small sample sizes.
+# average the sample mean and the sample standard deviation over 10,000 data sets
+# of each size; with one observation, the sample standard deviation is 0
+rows = []
+for n in range(1, 11):
+    scores = rng.normal(100, 15, size=(10000, n))
+    rows.append({'N': n, 'mean': scores.mean(axis=1).mean(),
+                 'sd': scores.std(axis=1, ddof=min(n - 1, 1)).mean()})
+averages = pd.DataFrame(rows)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+sns.lineplot(data=averages, x='N', y='mean', marker='o', ax=axes[0])
+sns.lineplot(data=averages, x='N', y='sd', marker='o', ax=axes[1])
+axes[0].axhline(100, color='black', linestyle='dashed')
+axes[1].axhline(15, color='black', linestyle='dashed')
+axes[0].set(title='A: sample means', ylabel='average sample mean', ylim=(0, 120))
+axes[1].set(title='B: sample standard deviations', ylabel='average sample sd', ylim=(0, 17))
+
+plt.show()
+```
+
+The fix to this systematic bias turns out to be very simple. Here's how it works. Before tackling the standard deviation, let's look at the variance. If you recall from the section on [measures of variability](descriptive-statistics.qmd#sec-variability), the sample variance is defined to be the average of the squared deviations from the sample mean. That is:
+
+$$
+s^2 = \frac{1}{N} \sum_{i=1}^N (X_i - \bar{X})^2
+$$  
+
+The sample variance $s^2$ is a biased estimator of the population variance $\sigma^2$. But as it turns out, we only need to make a tiny tweak to transform this into an unbiased estimator. All we have to do is divide by $N-1$ rather than by $N$. If we do that, we obtain the following formula:
+
+$$
+\hat\sigma^2 = \frac{1}{N-1} \sum_{i=1}^N (X_i - \bar{X})^2 
+$$
+
+This is an unbiased estimator of the population variance $\sigma$. Moreover, this finally answers the question we raised [before](descriptive-statistics.qmd#sec-variability). Why did Python give us slightly different answers when we used the `statistics.variance()` function? Because `statistics.variance()` calculates $\hat\sigma^2$ not $s^2$, that's why. A similar story applies for the standard deviation. If we divide by $N-1$ rather than $N$, our estimate of the population standard deviation becomes:
+
+$$
+\hat\sigma = \sqrt{\frac{1}{N-1} \sum_{i=1}^N (X_i - \bar{X})^2} 
+$$
+
+
+One final point: in practice, a lot of people tend to refer to $\hat{\sigma}$ (i.e., the formula where we divide by $N-1$) as the *sample* standard deviation. Technically, this is incorrect: the *sample* standard deviation should be equal to $s$ (i.e., the formula where we divide by $N$). These aren't the same thing, either conceptually or numerically. One is a property of the sample, the other is an estimated characteristic of the population. However, in almost every real life application, what we actually care about is the estimate of the population parameter, and so people always report $\hat\sigma$ rather than $s$. This is the right number to report, of course, it's just that people tend to get a little bit imprecise about terminology when they write it up, because "sample standard deviation" is shorter than "estimated population standard deviation". It's no big deal, and in practice I do the same thing everyone else does. Nevertheless, I think it's important to keep the two *concepts* separate: it's never a good idea to confuse "known properties of your sample" with "guesses about the population from which it came". The moment you start thinking that $s$ and $\hat\sigma$ are the same thing, you start doing exactly that. 
+
+To finish this section off, here's another couple of tables to help keep things clear:
+
+|Symbol           |What it's called                              |Do we know what it is?                                   |
+|:----------------|:---------------------------------------------|:-------------------------------------------------------|
+|$s$              |Sample standard deviation                     |Yes - calculated from the raw data                      |
+|$\sigma$         |Population standard deviation                 |Almost never known for sure                             |
+|$\hat{\sigma}$   |Estimate of the population standard deviation |Yes - but not the same as the sample standard deviation |
+|$s^2$            |Sample variance                               |Yes - calculated from the raw data                      |
+|$\sigma^2$       |Population variance                           |Almost never known for sure                             |
+|$\hat{\sigma}^2$ |Estimate of the population variance           |Yes -  but not the same as the sample variance          |
+
+## Estimating a confidence interval {#sec-ci}
+
+> *Statistics means never having to say you're certain* -- Unknown origin [^notestatsquote]
+
+Up to this point in this chapter, I've outlined the basics of sampling theory which statisticians rely on to make guesses about population parameters on the basis of a sample of data. As this discussion illustrates, one of the reasons we need all this sampling theory is that every data set leaves us with some degree of uncertainty, so our estimates are never going to be perfectly accurate. The sampling theory above has not yet given us a way to *quantify* the uncertainty that attaches to our estimate. It's not enough to be able to guess that, say, the mean IQ of undergraduate psychology students is 115 (yes, I just made that number up). We also want to be able to say something that expresses the degree of certainty that we have in our guess. A [credible interval](#sec-posterior-estimate) makes a statement of that kind, such as a 95\% chance that the true mean lies between 109 and 121. The frequentist measure of the same uncertainty is a **_confidence interval_** for the mean.
+
+Armed with an understanding of sampling distributions, constructing a confidence interval for the mean is actually pretty easy. Here's how it works. Suppose the true population mean is $\mu$ and the standard deviation is $\sigma$. I've just finished running my study that has $N$ participants, and the mean IQ among those participants is $\bar{X}$. We know from our discussion of the [central limit theorem](#sec-clt) that the sampling distribution of the mean is approximately normal. We also know from our [discussion of the normal distribution](probability.qmd#sec-normal) that there is a 95\% chance that a normally-distributed quantity will fall within two standard deviations of the true mean. To be more precise, we can use the `norm.ppf()` function from `scipy.stats` to compute the 2.5th and 97.5th percentiles of the normal distribution.
+
+[^notestatsquote]: This quote appears on a great many t-shirts and websites, and even gets a mention in a few academic papers (e.g., <https://doi.org/10.1080/10691898.2002.11910681>), but I've never found the original source.
+
+```{python}
+from scipy.stats import norm
+list(norm.ppf([.025, 0.975]))
+```
+
+Okay, so I lied earlier on. The more correct answer is that there is a 95\% chance that a normally-distributed quantity will fall within 1.96 standard deviations of the true mean. Next, recall that the standard deviation of the sampling distribution is referred to as the standard error, and the standard error of the mean is written as SEM. When we put all these pieces together, we learn that there is a 95\% probability that the sample mean $\bar{X}$ that we have actually observed lies within 1.96 standard errors of the population mean. Mathematically, we write this as:
+
+$$
+\mu - \left( 1.96 \times \mbox{SEM} \right) \ \leq \  \bar{X}\  \leq \  \mu + \left( 1.96 \times \mbox{SEM} \right) 
+$$
+
+where the SEM is equal to $\sigma / \sqrt{N}$, and we can be 95\% confident that this is true. However, that's not answering the question that we're actually interested in. The equation above tells us what we should expect about the sample mean, given that we know what the population parameters are. What we *want* is to have this work the other way around: we want to know what we should believe about the population parameters, given that we have observed a particular sample. However, it's not too difficult to do this. Using a little high school algebra, a sneaky way to rewrite our equation is like this:
+
+$$
+\bar{X} -  \left( 1.96 \times \mbox{SEM} \right) \ \leq \ \mu  \ \leq  \ \bar{X} +  \left( 1.96 \times \mbox{SEM}\right)
+$$
+
+What this is telling us is that a range constructed this way contains the population mean $\mu$ in 95\% of samples, a distinction we take up [below](#sec-coverage). We refer to this range as a **_95\% confidence interval_**, denoted $\mbox{CI}_{95}$. In short, as long as $N$ is sufficiently large  -- large enough for us to believe that the sampling distribution of the mean is normal -- then we can write this as our formula for the 95\% confidence interval:
+
+$$
+\mbox{CI}_{95} = \bar{X} \pm \left( 1.96 \times \frac{\sigma}{\sqrt{N}} \right)
+$$
+
+Of course, there's nothing special about the number 1.96: it just happens to be the multiplier you need to use if you want a 95\% confidence interval. If I'd wanted a 70\% confidence interval, I could have used the `norm.ppf` function to calculate the 15th and 85th quantiles:
+
+```{python}
+list(norm.ppf([.15, .85]))
+```
+
+and so the formula for $\mbox{CI}_{70}$ would be the same as the formula for $\mbox{CI}_{95}$ except that we'd use 1.04 as our magic number rather than 1.96.
+
+### A slight mistake in the formula
+
+As usual, I lied. The formula that I've given above for the 95\% confidence interval is approximately correct, but I glossed over an important detail in the discussion. Notice my formula requires you to use the standard error of the mean, SEM, which in turn requires you to use the true population standard deviation $\sigma$. Yet, in the section on [estimating population parameters](#sec-pointestimates) I stressed the fact that we don't actually *know* the true population parameters. Because we don't know the true value of $\sigma$, we have to use an estimate of the population standard deviation $\hat{\sigma}$ instead. This is pretty straightforward to do, but this has the consequence that we need to use the quantiles of the $t$-distribution rather than the normal distribution to calculate our magic number; and the answer depends on the sample size. When $N$ is very large, we get pretty much the same value using `t.ppf()` that we would if we used `norm.ppf()`...
+
+```{python}
+from scipy.stats import t
+N = 10000   # suppose our sample size is 10,000
+list(t.ppf([.025, 0.975], df = N-1))
+```
+
+But when $N$ is small, we get a much bigger number when we use the $t$ distribution:
+
+```{python}
+from scipy.stats import t
+N = 10   # suppose our sample size is 10
+list(t.ppf([.025, 0.975], df = N-1))
+```
+
+There's nothing too mysterious about what's happening here. Bigger values mean that the confidence interval is wider, indicating that we're more uncertain about what the true value of $\mu$ actually is. When we use the $t$ distribution instead of the normal distribution, we get bigger numbers, indicating that we have more uncertainty. And why do we have that extra uncertainty? Well, because our estimate of the population standard deviation $\hat\sigma$ might be wrong! If it's wrong, it implies that we're a bit less sure about what our sampling distribution of the mean actually looks like... and this uncertainty ends up getting reflected in a wider confidence interval.  
+
+
+### Interpreting a confidence interval
+
+The hardest thing about confidence intervals is understanding what they *mean*. Whenever people first encounter confidence intervals, the first instinct is almost always to say that "there is a 95\% probability that the true mean lies inside the confidence interval". It's simple, and it seems to capture the common sense idea of what it means to say that I am "95\% confident". Unfortunately, it's not quite right. The intuitive definition relies very heavily on your own personal *beliefs* about the value of the population mean. I say that I am 95\% confident because those are my beliefs. In everyday life that's perfectly okay, but if you remember back to the section on [the meaning of probability](probability.qmd#sec-probmeaning), you'll notice that talking about personal belief and confidence is a Bayesian idea. Personally (speaking as a Bayesian) I have no problem with the idea that the phrase "95\% probability" is allowed to refer to a personal belief. However, confidence intervals are *not* Bayesian tools. Like the sampling distributions they rest on, confidence intervals are *frequentist* tools, and if you are going to use frequentist methods then it's not appropriate to attach a Bayesian interpretation to them. If you use frequentist methods, you must adopt frequentist interpretations!
+
+Okay, so if that's not the right answer, what is? Remember what we said about frequentist probability: the only way we are allowed to make "probability statements" is to talk about a sequence of events, and to count up the *frequencies* of different kinds of events. From that perspective, the interpretation of a 95\% confidence interval must have something to do with replication. Specifically: if we replicated the experiment over and over again and computed a 95\% confidence interval for each replication, then 95\% of those *intervals* would contain the true mean. More generally, 95\% of all confidence intervals constructed using this procedure should contain the true population mean. This idea is illustrated in @fig-cirep, which shows 50 confidence intervals constructed for a "measure 10 IQ scores" experiment (Panel A) and another 50 confidence intervals for a "measure 25 IQ scores" experiment (Panel B).
+
+```{python}
+#| fig-alt: "Fifty vertical intervals per panel around a dashed line at 100. The intervals for 25 people are shorter than those for 10, and in each panel a few, in orange, miss the line."
+#| label: fig-cirep
+#| code-fold: true
+#| fig-cap: |
+#|   95% confidence intervals. Panel A shows 50 simulated replications of an experiment in which we measure the IQs of 10 people. The points mark the sample means, and the lines show the 95% confidence interval around each mean. The dashed line in the middle shows the true population mean, which is 100. Panel B shows a similar simulation, but this time we simulate replications of an experiment that measures the IQs of 25 people. Confidence intervals which are colored orange indicate experiments in which the confidence interval around the sample mean did not capture the population mean.
+from scipy.stats import t, sem
+
+rng = np.random.default_rng(42)
+
+# 50 replications of a study of 10 people, and 50 of a study of 25
+studies = []
+for n in [10, 25]:
+    scores = rng.normal(100, 15, size=(50, n))
+    margin = sem(scores, axis=1) * t.ppf(0.975, n - 1)
+    studies.append(pd.DataFrame({'sample size': n, 'replication': range(50),
+                                 'mean': scores.mean(axis=1), 'margin': margin}))
+studies = pd.concat(studies)
+studies['captured'] = (studies['mean'] - 100).abs() <= studies['margin']
+
+grid = sns.FacetGrid(studies, col='sample size', hue='captured', hue_order=[True, False], height=3.2, aspect=1.5)
+grid.map(plt.errorbar, 'replication', 'mean', 'margin', fmt='o', markersize=3)
+grid.refline(y=100)
+grid.set(xticks=[], ylabel='IQ score')
+for ax, title in zip(grid.axes.flat, ['A: 10 people', 'B: 25 people']):
+    ax.set_title(title)
+
+plt.show()
+```
+
+The critical difference here is that the Bayesian claim makes a probability statement about the population mean (i.e., it refers to our uncertainty about the population mean), which is not allowed under the frequentist interpretation of probability because you can't "replicate" a population! In the frequentist claim, the population mean is fixed and no probabilistic claims can be made about it. Confidence intervals, however, are repeatable so we can replicate experiments. Therefore a frequentist is allowed to talk about the probability that the *confidence interval* (a random variable) contains the true mean; but is not allowed to talk about the probability that the *true population mean* (not a repeatable event) falls within the confidence interval. 
+
+I know that this seems a little pedantic, but it does matter. It matters because the difference in interpretation leads to a difference in the mathematics. [Credible intervals](#sec-posterior-estimate) are the Bayesian alternative to confidence intervals. In most situations credible intervals are quite similar to confidence intervals, but in other cases they are drastically different.
+
+
+### Coverage of credible and confidence intervals {#sec-coverage}
+
+A 95% confidence interval comes from a procedure that contains the true value in 95 percent of repeated samples, and a 95% credible interval contains the value with probability 0.95, given this sample and the prior. A simulation holds both intervals to the confidence interval's standard. We draw 1,000 samples of 10 IQ scores from the population with a mean of 100, compute each kind of interval for each sample, and count how often each contains 100:
+
+```{python}
+import numpy as np
+import pandas as pd
+import bayesplain as bp
+
+rng = np.random.default_rng(2027)
+priors = {
+    "credible interval, flat prior": "reference",
+    "credible interval, prior centered on 100": (100, 5),
+    "credible interval, prior centered on 115": (115, 5),
+}
+contains = dict.fromkeys(["confidence interval", *priors], 0)
+for _ in range(1000):
+    sample = rng.normal(100, 15, 10)
+    for name, prior in priors.items():
+        result = bp.estimate_mean(sample, prior = prior).to_dict()
+        contains[name] += result['interval_low'] <= 100 <= result['interval_high']
+        if prior == "reference":
+            contains["confidence interval"] += result['ci_low'] <= 100 <= result['ci_high']
+
+pd.Series(contains) / 1000
+```
+
+Under the flat prior the credible interval and the confidence interval are the same interval, so they contain the true mean equally often, in 93.8 percent of these 1,000 samples, close to the nominal 95 percent. The numbers coincide, but the statements differ: the confidence interval's 95 percent describes the procedure over repeated samples, and the credible interval's 95 percent describes the mean, given this sample and the prior. A reader who says that the mean lies in the interval with probability 0.95 is making a statement that belongs to the credible interval alone, even when the two intervals coincide.
+
+With an informative prior the two intervals differ: a normal prior centered on the true mean with a standard deviation of 5 produces credible intervals that contain 100 in 98.3 percent of the samples, while a normal prior with the same standard deviation centered on 115 produces intervals that contain 100 in only 43.0 percent. A credible interval uses the prior, so its frequency of containing the truth over repeated samples depends on whether the prior was right. For the first five of the [20 IQ scores](#sec-posterior-estimate) above, a single small sample, the credible interval under the prior centered on 100 ranges from 91.2 to 106.9, and the confidence interval from 79.3 to 115.5:
+
+```{python}
+small = bp.estimate_mean(iq[:5], prior = (100, 5), threshold = 100)
+small.summary()
+```
+
+### Calculating confidence intervals in Python
+
+
+To produce the confidence intervals for the plots of simulated IQ data above, I used the ``t``, ``sem``, and ``mean`` functions available in the ``scipy.stats`` package. Another option is to use the ``tconfint_mean`` function from the ``statsmodels`` package. As you can see, both methods give nearly identical results. Method 1 is good insofar is at requires you to explicitly specify the desired confidence interval, the degrees of freedom, and the standard error of the mean. Method 2 takes care of all of this for us, which makes it easier, but is a bit more of a black box.
+
+```{python}
+# Sample data:
+data = range(1,25)
+
+# Method 1:
+import numpy as np
+import scipy.stats as st
+ci_1 = t.interval(confidence=0.95, 
+                  df=len(data)-1, 
+                  loc=np.mean(data), 
+                  scale=sem(data))
+
+
+# Method 2:
+import statsmodels.stats.api as sms
+ci_2 = sms.DescrStatsW(data).tconfint_mean()
+
+# Compare the methods
+import pandas as pd
+
+pd.Series({"Method 1": ci_1, "Method 2": ci_2})
+```
+
+### Plotting confidence intervals in Python
+
+There are many different ways you can draw graphs that show confidence intervals as error bars, and the method you select will depend on what you are trying to achieve. However, ``seaborn`` offers some good, off-the-shelf methods for plotting confidence intervals, which should cover most of the common cases. More in-depth information about these can be found in the seaborn documentation, but here are a few common cases, using seaborn's built-in "tips" dataset.
+
+```{python}
+import seaborn as sns
+tips = sns.load_dataset("tips")
+tips.head()
+```
+
+To compare the mean total bill for lunches and dinners for smokers and non-smokers, we can use ``sns.pointplot``. Notice that you can specify the size of desired confidence interval. By convention, people tend to use a 95% confidence interval, and this is the default in seaborn, but it is possible to specify a different one. Just make sure you report what size confidence interval you are showing! In the figure to the right, below, I have used a 40% confidence interval, but I probably wouldn't do that in a paper, because it is likely to confuse or mislead readers who expect a 95% CI.
+
+```{python}
+#| fig-alt: "Mean total bill at lunch and dinner for smokers and nonsmokers, with long 95% intervals on the left and short 40% intervals on the right."
+#| code-fold: true
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
+sns.pointplot(data=tips, x="time", y="total_bill", hue="smoker", ax=axes[0])
+sns.pointplot(data=tips, x="time", y="total_bill", hue="smoker", errorbar=('ci', 40), ax=axes[1])
+axes[0].set_title("95% confidence interval")
+axes[1].set_title("40% confidence interval")
+
+plt.show()
+```
+
+For regression plots, seaborn computes a confidence interval for regression line by default. This can be turned off with ``ci=None``, but I think it is good practice to include it, because it gives a nice visual indication of the strength of the model.
+
+```{python}
+#| fig-alt: "Tip against total bill with a rising regression line, inside a shaded band on the left and without the band on the right."
+#| code-fold: true
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+sns.regplot(data=tips, x="total_bill", y="tip", ax=axes[0])
+sns.regplot(data=tips, x="total_bill", y="tip", ci=None, ax=axes[1])
+
+plt.show()
+```
+
+For regression plots with discrete variables on the x-axis, seaborn has options for either showing all datapoints, or showing only the mean with error-bars indicating the confidence interval. There are many more details and options to be found in the seaborn documentation. For more complex or custom figures, like the one in @fig-cirep showing confidence intervals for simulated IQ data, you will need to dive into ``matplotlib``, which allows much more customization than is available simply using ``seaborn``.
+
+```{python}
+#| fig-alt: "Tip against party size with a rising regression line: every tip as a point on the left, and one mean with an interval for each size on the right."
+#| code-fold: true
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+sns.regplot(data=tips, x="size", y="tip", ax=axes[0])
+sns.regplot(data=tips, x="size", y="tip", x_estimator=np.mean, ax=axes[1])
+
+plt.show()
+```
+
+## Planning a study by its precision {#sec-precision-planning}
+
+The size a study needs follows from the precision its estimate must reach. Suppose a city wants a 95% credible interval 10 percentage points wide for the share of its renters who are cost burdened, and expects the share to be near 15 percent. The function `precision_planning()` finds the number of renters to survey:
+
+```{python}
+bp.precision_planning(target_width = 0.10, expected_rate = 0.15)
+```
+
+Under a flat prior the survey needs about 195 renters, close to the frequentist twin's answer, the sample size at which a 95% confidence interval for a share near 15 percent is 10 points wide: $1.96^2 \times 0.15 \times 0.85 / 0.05^2 \approx 196$. A prior changes that number, according to whether the prior agrees with the expected share and how much information the prior holds:
+
+```{python}
+plans = {
+    "flat prior": "uninformed",
+    "agrees with 15 percent, worth 20 renters": (3, 17),
+    "agrees with 15 percent, worth 100 renters": bp.priors.from_previous_study(successes = 15, n = 100),
+    "centered on 0.5, worth 20 renters": (10, 10),
+}
+pd.Series({name: bp.precision_planning(target_width = 0.10, expected_rate = 0.15,
+                                       prior = prior).required_n
+           for name, prior in plans.items()})
+```
+
+A prior shortens the survey only when the prior agrees with what the data will show, and then by about the number of renters the prior is worth: about 21 renters for the prior worth 20, and about 100 for the prior from an earlier survey of 100 renters, 15 of them burdened. The prior centered on 0.5 from [the probability chapter](probability.qmd#sec-prior-assumption), also worth 20 renters, lengthens the survey to about 207 renters, because that prior pulls the posterior toward the middle of the range, where a share is hardest to pin down. The saving also depends on the prior being right, as the 43.0 percent coverage of the misplaced prior in [the previous section](#sec-coverage) showed.
+
+## Epilogue: estimation over testing? {#sec-estimation-epilogue}
+
+The confidence interval this chapter sets beside the posterior is not just a historical curiosity: it's the centrepiece of an argument, still very much alive, about how psychologists should report their results at all. In an influential 2014 paper unambiguously titled "The New Statistics: Why and How," @Cumming2014 argued that psychology should shift away from null hypothesis significance testing and towards routinely reporting effect sizes, confidence intervals, and meta-analytic thinking instead -- treating estimation, not testing, as the primary goal of data analysis. It's a proposal that dovetails neatly with [the epilogue to hypothesis testing](hypothesis-testing.qmd#sec-beyond-p05): if $p < .05$ dichotomies are the problem, reporting "how big, and how uncertain" instead of "significant or not" looks like an obvious fix.
+
+The trouble is that confidence intervals don't automatically deliver on what "the new statistics" wants them to do. @Hoekstra2014 found that a large majority of researchers and students -- and even some methods instructors -- misread confidence intervals in exactly the way [the section on confidence intervals](#sec-ci) warned you not to, treating them as a statement about the probability that the population parameter lies in the interval, which is the reading that belongs to the credible interval, not to the confidence interval. More pointedly, @Morey2016 argued that this isn't merely a widespread misunderstanding to be fixed with better teaching: several of the properties casually claimed for confidence intervals -- that a narrower CI means a more precise estimate, that values inside the interval are somehow "more plausible" than values outside it -- don't actually follow from the frequentist theory of confidence intervals at all, and can be shown to fail in perfectly ordinary examples. On their reading, getting a confidence interval to behave the way researchers *want* it to behave requires quietly importing the same kind of Bayesian assumptions that confidence intervals were invented to avoid in the first place.
+
+None of this means confidence intervals are useless, and it doesn't retract anything said earlier in this chapter about how to construct or correctly interpret one. But it's a useful corrective to the idea that switching from $p$-values to confidence intervals is a free lunch: the "estimation, not testing" recommendation trades one well-known set of interpretive traps for a different, less widely appreciated one, and a good deal of the applied literature still writes about confidence intervals as though the traps aren't there.
+
+The credible interval this chapter leads with imports those assumptions openly, as a prior, so its coverage depends on the prior: in [the coverage comparison](#sec-coverage), a prior centered 15 points too high gave intervals that contained the true mean in only 43.0 percent of samples.
+
+## Summary
+
+In this chapter I've covered two main topics: the posterior for a population quantity, and the sampling theory behind its frequentist twin, which I then use to construct estimates of population parameters and to plan a study's size. The section breakdown looks like this:
+
+- [Basic ideas](#srs) about samples, sampling and populations 
+- [The posterior for a population quantity](#sec-posterior-estimate), with credible intervals and a sensitivity check
+- [Priors](#sec-priors): the conjugate update, the presets for each kind of quantity, and how quickly data swamp a prior
+- Statistical theory of sampling: the [law of large numbers](#lawlargenumbers), [sampling distributions and the central limit theorem](#sec-samplingdists).
+- [Estimating means and standard deviations](#sec-pointestimates)
+- [Estimating a confidence interval](#sec-ci), and [the coverage of credible and confidence intervals](#sec-coverage)
+- [Planning a study by its precision](#sec-precision-planning)
+- [The argument over estimation and testing](#sec-estimation-epilogue), and the traps in interpreting a confidence interval
+
+As always, there's a lot of topics related to sampling and estimation that aren't covered in this chapter, but for an introductory psychology class this is fairly comprehensive I think. For most applied research, you won't need much more theory than this. One big question that I haven't touched on in this chapter is what you do when you don't have a simple random sample. There is a lot of statistical theory you can draw on to handle this situation, but it's well beyond the scope of this book.

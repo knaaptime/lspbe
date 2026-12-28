@@ -1,0 +1,23 @@
+/* Dark values for book.scss, from _brand-dark.yml and the lab site. */
+
+/*-- scss:defaults --*/
+$ssus-ground: #101821;
+$ssus-ink: #E6EBEA;
+$ssus-muted: #8FA1AB;
+$ssus-rule: #25313B;
+$ssus-accent: #7FAFD4;
+$ssus-tint: #1C2731;
+
+$ssus-code-keyword: #7FAFD4;
+$ssus-code-string: #C58ABF;
+$ssus-code-number: #D0A738;
+$ssus-code-comment: #8FA1AB;
+
+/*-- scss:rules --*/
+
+/* Figures are drawn on white, so they keep a white mat on the night ground. */
+main img {
+  background: #fff;
+  padding: 0.6rem;
+  border-radius: 4px;
+}

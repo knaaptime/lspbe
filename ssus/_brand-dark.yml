@@ -1,0 +1,67 @@
+# SSUS brand: Spatial Science and Urban Systems, UC Irvine.
+# Dark companion to _brand.yml: same palette and type, reading colors for
+# a dark page. The ground is a near-black blue, not blueprint, so long text
+# stays comfortable; blueprint remains the ground for the reversed lockups.
+
+meta:
+  name:
+    short: SSUS
+    full: Spatial Science and Urban Systems
+  link:
+    github: https://github.com/ssus-lab
+
+color:
+  palette:
+    blueprint: "#0F3B5E"
+    survey-ink: "#16232E"
+    plan-white: "#F8F9F7"
+    graticule: "#8FA1AB"
+    slate: "#5C6B74"
+    sky: "#9DBBD6"
+    night: "#101821"
+    haze: "#E6EBEA"
+    sky-link: "#7FAFD4"
+    signal: "#E8813D"   # data accent only: a flagged unit, one end of a diverging ramp
+  background: night
+  foreground: haze
+  primary: sky-link
+  secondary: graticule
+  light: plan-white
+  dark: survey-ink
+
+typography:
+  fonts:
+    - family: IBM Plex Serif
+      source: google
+      weight: [400, 600]
+      style: [normal, italic]
+    - family: Libre Franklin
+      source: google
+      weight: [400, 600, 800]
+      style: [normal, italic]
+    - family: IBM Plex Mono
+      source: google
+      weight: [400, 600]
+  base:
+    family: IBM Plex Serif   # the book is read at length; the lab's own file keeps Libre Franklin
+    weight: 400
+    line-height: 1.5
+  headings:
+    family: Libre Franklin
+    weight: 800
+    color: haze
+  monospace:
+    family: IBM Plex Mono
+  link:
+    color: sky-link
+    decoration: underline
+
+logo:
+  # Night variants: their open corner places are filled with the night ground.
+  images:
+    mark-night: ssus-mark-night.svg
+    horizontal-night: ssus-horizontal-night.svg
+    stacked-night: ssus-stacked-night.svg
+  small: mark-night
+  medium: horizontal-night
+  large: stacked-night

@@ -1,0 +1,45 @@
+[workspace]
+name = "lspbe"
+description = "Learning Statistics with Python: A Bayesian Edition"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+quarto = ">=1.6"
+jupyter = "*"
+ipykernel = "*"
+numpy = "*"
+scipy = "*"
+pandas = "*"
+matplotlib = "*"
+seaborn = "*"
+statsmodels = "*"
+pingouin = "*"
+bambi = "*"
+arviz = "*"
+
+[pypi-dependencies]
+bayesplain = { version = "~=0.5.0", extras = ["plot", "data"] }
+
+[tasks]
+render = "quarto render"
+preview = "quarto preview"
+check = "python tools/check_site.py"
+
+[activation.env]
+# Quarto takes the first Python kernel on Jupyter's paths, and the user's
+# kernels come first; prefer the environment's own.
+JUPYTER_PREFER_ENV_PATH = "1"
+
+# Quarto alone, to build the site from the results committed in _freeze/. It
+# has no Python, so a chapter whose results are stale fails instead of running.
+[feature.site.dependencies]
+quarto = ">=1.6"
+
+[feature.site.tasks]
+site = "quarto render"
+
+[environments]
+default = { solve-group = "book" }
+site = { features = ["site"], no-default-feature = true, solve-group = "book" }

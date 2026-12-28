@@ -1,0 +1,92 @@
+project:
+  type: book
+  output-dir: _book
+  render:
+    - "*.qmd"
+  pre-render: tools/require-pixi.ts
+
+book:
+  title: "Learning Statistics with Python"
+  subtitle: "A Bayesian Edition"
+  author:
+    - "Danielle Navarro"
+    - "Ethan Weed"
+    - "Elijah Knaap"
+  description: "An open introductory statistics textbook in Python that teaches each analysis through its posterior, with the frequentist test reported beside it."
+  site-url: https://knaaptime.com/lspbe/
+  repo-url: https://github.com/knaaptime/lspbe
+  repo-actions: [source, issue]
+  favicon: ssus/favicon.png
+  open-graph:
+    image: ssus/ssus-avatar-512.png
+  sidebar:
+    title: "Learning Statistics with Python: A Bayesian Edition"
+    logo:
+      light: ssus/ssus-horizontal-light.svg
+      dark: ssus/ssus-horizontal-night.svg
+    logo-alt: "Spatial Science and Urban Systems, UC Irvine"
+    logo-href: https://spatialscience.org
+  page-footer:
+    left: >-
+      A Bayesian edition, by Elijah Knaap, of [*Learning Statistics with
+      Python*](https://ethanweed.github.io/pythonbook/) by Danielle Navarro and
+      Ethan Weed.
+    right: "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)"
+  chapters:
+    - index.qmd
+    - part: "Background"
+      chapters:
+        - case-for-a-bayesian-edition.qmd
+        - why-statistics.qmd
+        - research-design.qmd
+    - part: "An Introduction to Python"
+      chapters:
+        - getting-started-with-python.qmd
+        - more-python-concepts.qmd
+    - part: "Working With Data"
+      chapters:
+        - descriptive-statistics.qmd
+        - drawing-graphs.qmd
+        - data-wrangling.qmd
+        - basic-programming.qmd
+    - part: "Statistical Theory"
+      chapters:
+        - statistical-theory.qmd
+        - probability.qmd
+        - estimation.qmd
+        - hypothesis-testing.qmd
+    - part: "Statistical Tools"
+      chapters:
+        - categorical-data.qmd
+        - comparing-two-means.qmd
+        - comparing-several-means.qmd
+        - linear-regression.qmd
+        - factorial-anova.qmd
+    - part: "Prospects"
+      chapters:
+        - epilogue.qmd
+    - references.qmd
+
+bibliography: references.bib
+license: "CC BY-SA"
+
+jupyter: python3
+
+google-analytics: "G-0PG1JNLCXB"
+
+execute: 
+  freeze: auto
+  cache: true
+
+brand:
+  light: ssus/_brand.yml
+  dark: ssus/_brand-dark.yml
+
+format:
+  html:
+    theme:
+      light: [cosmo, brand, ssus/book.scss]
+      dark: [cosmo, brand, ssus/book.scss, ssus/book-dark.scss]
+    respect-user-color-scheme: true
+    highlight-style: arrow
+    code-overflow: wrap

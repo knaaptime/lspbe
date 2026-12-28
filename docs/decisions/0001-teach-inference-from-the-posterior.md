@@ -1,0 +1,3 @@
+# Part 4 teaches inference from the posterior
+
+A posterior distribution answers the question an analyst brings to data, how large a quantity probably is and how probably it clears a threshold that matters, so Part 4 teaches inference from the posterior. The sampling distribution, the confidence interval, and the *p*-value are taught in full, as the frequentist answers to a different question that every reader must still be able to read. This reverses the order of *Learning Statistics with Python*, which teaches the frequentist tools as the theory of inference and saves Bayesian statistics for Part 6. The reader is a social science, planning, or policy student in a first statistics course, who will meet *p*-values in nearly every paper.

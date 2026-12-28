@@ -1,0 +1,24 @@
+# The book's figure style. Chapters run from this folder, so matplotlib and
+# seaborn read it without any styling code in a cell. Colors and weights follow
+# ssus-lab-brand/matplotlib/ssus.mplstyle.
+axes.prop_cycle: cycler('color', ['0467A8', 'E0691E', '14938D', 'AC8205', '914A8C', '58994A'])
+axes.spines.top: False
+axes.spines.right: False
+axes.edgecolor: 5C6B74
+axes.linewidth: 0.8
+axes.titlesize: 11
+axes.titleweight: bold
+axes.labelsize: 10
+xtick.labelsize: 9
+ytick.labelsize: 9
+xtick.color: 5C6B74
+ytick.color: 5C6B74
+xtick.labelcolor: 16232E
+ytick.labelcolor: 16232E
+text.color: 16232E
+axes.labelcolor: 16232E
+legend.frameon: False
+legend.fontsize: 9
+patch.edgecolor: white
+font.family: sans-serif
+font.sans-serif: Helvetica Neue, Arial, DejaVu Sans

@@ -1,0 +1,70 @@
+# SSUS brand: Spatial Science and Urban Systems, UC Irvine.
+# Light theme. _brand-dark.yml is its dark companion; a document opts into
+# both with
+#   brand:
+#     light: _brand.yml
+#     dark: _brand-dark.yml
+# The palette is the source of truth for the matplotlib style and the
+# lockup SVGs as well.
+
+meta:
+  name:
+    short: SSUS
+    full: Spatial Science and Urban Systems
+  link:
+    github: https://github.com/ssus-lab
+
+color:
+  palette:
+    blueprint: "#0F3B5E"
+    survey-ink: "#16232E"
+    plan-white: "#F8F9F7"
+    graticule: "#8FA1AB"
+    slate: "#5C6B74"
+    sky: "#9DBBD6"
+    signal: "#E0691E"   # data accent only: a flagged unit, one end of a diverging ramp
+  background: plan-white
+  foreground: survey-ink
+  primary: blueprint
+  secondary: slate
+  light: plan-white
+  dark: survey-ink
+
+typography:
+  fonts:
+    - family: IBM Plex Serif
+      source: google
+      weight: [400, 600]
+      style: [normal, italic]
+    - family: Libre Franklin
+      source: google
+      weight: [400, 600, 800]
+      style: [normal, italic]
+    - family: IBM Plex Mono
+      source: google
+      weight: [400, 600]
+  base:
+    family: IBM Plex Serif   # the book is read at length; the lab's own file keeps Libre Franklin
+    weight: 400
+    line-height: 1.5
+  headings:
+    family: Libre Franklin
+    weight: 800
+    color: survey-ink
+  monospace:
+    family: IBM Plex Mono
+  link:
+    color: blueprint
+    decoration: underline
+
+logo:
+  images:
+    mark-light: ssus-mark-light.svg
+    mark-dark: ssus-mark-dark.svg
+    horizontal-light: ssus-horizontal-light.svg
+    horizontal-dark: ssus-horizontal-dark.svg
+    stacked-light: ssus-stacked-light.svg
+    stacked-dark: ssus-stacked-dark.svg
+  small: mark-light
+  medium: horizontal-light
+  large: stacked-light
