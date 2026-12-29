@@ -99,6 +99,8 @@ How far do people's choices depart from an even split, and which suits do they f
 ```{python}
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 suits = bp.categories(observed)
 suits.summary()
 ```
@@ -500,6 +502,14 @@ Name the Bayes-factor prior too, because [another prior gives another Bayes fact
 
 The test itself takes one clause, short and sweet. The estimate and its interval take the rest and come first, because they tell the reader how strong the association is. I've rounded 8.61 to 9, because there's not really any important difference between 8.61:1 and 9:1. I spelled out "Bayes factor" rather than truncating it to "BF" because not everyone knows the abbreviation. I indicated exactly what the effect is (i.e., "a relationship between species and choice") and how strong the evidence was. I *didn't* bother indicating whether this was "positive" evidence or "strong" evidence, because the odds themselves tell you! There's nothing stopping you from including that information, and I've done so myself on occasions, but you don't strictly need it. Similarly, I didn't bother to indicate that I ran the "independent multinomial" sampling plan, because I'm assuming that the method section of my write up would make clear how the experiment was designed. (I might change my mind about that if the method section was ambiguous.) Neither did I bother indicating that this was a *Bayesian* test of association: if your reader can't work that out from the fact that you're reporting a Bayes factor and the fact that you're citing the `bayesplain` package for all your analyses, then there's no chance they'll understand anything you've written. Besides, if you keep writing the word "Bayes" over and over again it starts to look stupid. Bayes Bayes Bayes Bayes Bayes. See?
 
+A Bayes factor of 9 says how far the data should move a reader's beliefs, not where those beliefs end, which depends on where they began. Kruschke's guide [-@kruschke2021BayesianAnalysis] therefore asks for the posterior probabilities of the two hypotheses over a range of prior probabilities, and `.model_probabilities()` gives them:
+
+```{python}
+association.model_probabilities()
+```
+
+A reader who thought an association as likely as not before the study ends at a posterior probability of 0.90. To end at 0.95, a reader must have started at 0.69 or higher. The write-up above could add the posterior probability in a few words: a Bayes factor of 9:1, which raises an even prior probability of an association to a posterior probability of 0.90.
+
 [^barg]: Kruschke [-@kruschke2021BayesianAnalysis] has since written such a guide. It asks authors to "explain and justify" the prior of every model, to show how the results change under other priors, and to report the posterior probabilities of the hypotheses for a range of prior probabilities beside any Bayes factor. The details can go in an appendix.
 
 ### Constructing our hypothesis test
@@ -777,7 +787,7 @@ small.summary()
 The sign of the log odds ratio follows the table's order, in which unhappy people and people not on fire come first. A negative value here means that the odds of not being on fire are lower among unhappy people than among happy people; in plainer terms, the happy people in this sample were less often on fire. The posterior median is $-2.79$, the 95% credible interval extends from $-5.98$ to $-0.11$, and the probability that the log odds ratio is negative is 0.99. With sixteen people the prior does visible work, as the summary's note says:
 
 ```{python}
-small.sensitivity()[
+small.sensitivity(bf_priors=())[
     ["interval_low", "interval_high", "probability_of_direction"]
 ]
 ```

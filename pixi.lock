@@ -423,7 +423,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - pypi: git+https://github.com/knaaptime/neighbayes?rev=aa8a36bfcefa745757f9fadd4d7aa5a0c2e1b2d1#aa8a36bfcefa745757f9fadd4d7aa5a0c2e1b2d1
-      - pypi: https://files.pythonhosted.org/packages/ad/b7/39ded012c440827078e1c05e7395984a1a509249da9bd83f6f4efa39c615/bayesplain-0.5.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/88/7e/5bc83c998d3f74c954323d9855dbf69a70f8e89d959d1a7f95be93c2c8cc/bayesplain-0.6.0-py3-none-any.whl
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/adwaita-icon-theme-51.0-unix_0.conda
@@ -781,7 +781,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
       - pypi: git+https://github.com/knaaptime/neighbayes?rev=aa8a36bfcefa745757f9fadd4d7aa5a0c2e1b2d1#aa8a36bfcefa745757f9fadd4d7aa5a0c2e1b2d1
-      - pypi: https://files.pythonhosted.org/packages/ad/b7/39ded012c440827078e1c05e7395984a1a509249da9bd83f6f4efa39c615/bayesplain-0.5.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/88/7e/5bc83c998d3f74c954323d9855dbf69a70f8e89d959d1a7f95be93c2c8cc/bayesplain-0.6.0-py3-none-any.whl
   site:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -10772,10 +10772,10 @@ packages:
   - graphviz ; extra == 'viz'
   - spml ; extra == 'cv'
   requires_python: '>=3.12'
-- pypi: https://files.pythonhosted.org/packages/ad/b7/39ded012c440827078e1c05e7395984a1a509249da9bd83f6f4efa39c615/bayesplain-0.5.1-py3-none-any.whl
+- pypi: https://files.pythonhosted.org/packages/88/7e/5bc83c998d3f74c954323d9855dbf69a70f8e89d959d1a7f95be93c2c8cc/bayesplain-0.6.0-py3-none-any.whl
   name: bayesplain
-  version: 0.5.1
-  sha256: 2b60b11a408069f2ca47d0f1f4dc9370628bd143a7022306ef6dc5c0c4ced52e
+  version: 0.6.0
+  sha256: 5baccc0ec2d4b71ebf6af859b399d179fe8df39fd6b9f9b23ea1f71ca6a183c5
   requires_dist:
   - numpy
   - scipy

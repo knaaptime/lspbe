@@ -124,6 +124,8 @@ A sample statistic estimates a population parameter. Bayes' rule turns the estim
 ```{python}
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 collisions = bp.datasets.load_collisions()
 alcohol = bp.estimate_proportion(
     int(collisions["alcohol_involved"].sum()), len(collisions)
@@ -149,9 +151,9 @@ The sample's mean is 97.2 and its standard deviation 14.3. The posterior median 
 Because a prior is an assumption, we refit the posterior under other priors to see how far they would move the result: the flat prior, two normal priors centered on 100 with standard deviations of 8 and 2, and a normal prior centered on 110 with a standard deviation of 4. The last column is the probability that the mean exceeds 100:
 
 ```{python}
-iq_mean.sensitivity(priors=["reference", (100, 8), (100, 2), (110, 4)])[
-    ["interval_low", "interval_high", "probability_above_reference"]
-]
+iq_mean.sensitivity(
+    priors=["reference", (100, 8), (100, 2), (110, 4)], bf_priors=()
+)[["interval_low", "interval_high", "probability_above_reference"]]
 ```
 
 The priors centered on 100 narrow the interval, the prior with a standard deviation of 2 to 95.9 to 102.6, and raise the probability that the mean exceeds 100 to at most 0.32. The prior centered on 110 moves the interval to 97.2 to 108.3 and the probability to 0.84, which reverses the conclusion. The check thus answers the charge that priors make a result subjective: it shows the assumptions on which a conclusion depends, so an analyst who reports the check lets a reader judge those assumptions.

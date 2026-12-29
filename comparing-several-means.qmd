@@ -57,6 +57,8 @@ How large are the differences between the three drugs, and which pairs of drugs 
 ```{python}
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 drugs = bp.compare_groups("mood_gain", by="drug", data=df)
 drugs.summary()
 ```

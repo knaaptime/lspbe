@@ -6,6 +6,8 @@ Everything we have covered so far is an example of a simple linear model. A *lin
 import bayesplain as bp
 import pandas as pd
 
+bp.set_seed(12345)
+
 harpo = pd.read_csv("data/harpo.csv")
 harpo["bernadette"] = (harpo["tutor"] == "Bernadette").astype(int)
 

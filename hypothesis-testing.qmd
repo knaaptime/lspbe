@@ -67,6 +67,8 @@ The trial of the null hypothesis decides only whether the evidence proves the de
 ```{python}
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 esp = bp.estimate_proportion(62, 100, threshold=0.5)
 esp.summary()
 ```

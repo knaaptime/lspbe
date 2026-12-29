@@ -27,7 +27,7 @@ scikit-sparse = ">=0.5.1,<0.6"
 polyagamma = ">=2.0.2,<3"
 
 [pypi-dependencies]
-bayesplain = { version = "~=0.5.0", extras = ["plot", "data"] }
+bayesplain = { version = "~=0.6.0", extras = ["plot", "data"] }
 neighbayes = { git = "https://github.com/knaaptime/neighbayes", rev = "aa8a36bfcefa745757f9fadd4d7aa5a0c2e1b2d1" }
 
 [tasks]

@@ -86,6 +86,8 @@ Once rounded, the estimates and the endpoints of the intervals in @tbl-survey-tw
 #| tbl-cap: "One survey analyzed twice: 57 of 100 renters are cost burdened. The confidence interval uses Wilson's method for a proportion, and the *p*-value comes from the exact binomial test."
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 survey = bp.estimate_proportion(57, 100, threshold=0.5).to_dict()
 pd.DataFrame(
     {
