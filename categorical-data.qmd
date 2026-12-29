@@ -400,7 +400,7 @@ df.head()
 df.describe()
 ```
 
-In total there are 180 entries in the data frame, one for each person (counting both robots and humans as "people") who was asked to make a choice. Specifically, there's 93 humans and 87 robots; and overwhelmingly the preferred choice is the data file. However, these summaries don't address the question we're interested in. To do that, we need a more detailed description of the data. What we want to do is look at the `choices` broken down *by* `species`. That is, we need to [cross-tabulate]freqtables) the data. There's quite a few ways to do this, as we've seen, but since our data are stored in a data frame, it's convenient to use the `crosstab()` method from `pandas`.
+In total there are 180 entries in the data frame, one for each person (counting both robots and humans as "people") who was asked to make a choice. Specifically, there's 93 humans and 87 robots; and overwhelmingly the preferred choice is the data file. However, these summaries don't address the question we're interested in. To do that, we need a more detailed description of the data. What we want to do is look at the `choices` broken down *by* `species`. That is, we need to [cross-tabulate](data-wrangling.qmd#sec-freqtables) the data. There's quite a few ways to do this, as we've seen, but since our data are stored in a data frame, it's convenient to use the `crosstab()` method from `pandas`.
 
 ```{python}
 pd.crosstab(index=df["choice"], columns=df["species"], margins=False)
@@ -441,11 +441,70 @@ For a table larger than two by two, the summary reports Cramér's $V$, which mea
 association.bayes_factor()
 ```
 
-The Bayes factor for an association is 8.6, positive evidence on Kass and Raftery's scale. For a table, the Bayes factor also depends on the study's design, which the argument `scheme` names [@Gunel1974]. The default, the independent multinomial, fixes the number sampled in each row in advance, 93 humans and 87 robots, the same assumption the test of independence below makes. Had the 180 beings been sampled as one group, with species recorded afterward, the joint multinomial would apply and give a Bayes factor of 15.9, also positive evidence, while the posterior for $V$ stays the same under either design. The summary's last row reports the frequentist twin, the chi-square test of independence that follows, with a chi-square of 10.72 on 2 degrees of freedom and a *p*-value of 0.0047.
+The Bayes factor for an association is 8.6, positive evidence on Kass and Raftery's scale. The summary's last row reports the frequentist twin, the chi-square test of independence derived later in this section, with a chi-square of 10.72 on 2 degrees of freedom and a *p*-value of 0.0047. Other Bayes-factor priors give other answers:
+
+```{python}
+association.sensitivity()["bf10"].astype(float).round(1)
+```
+
+The Bayes factor ranges from 1.2 to 9.6, from negligible to positive evidence. The posterior for $V$ has its own prior, centered on no association, whose concentration is learned from the table, so the interval stays the same under every Bayes-factor prior.
+
+### Sampling plans and the Bayes factor {#sec-sampling-plans}
+
+The Bayes factor for a table needs one other piece of information from you: it needs to know what *sampling plan* you used to run your experiment [@Gunel1974; @jamil2017DefaultGunel]. You can specify the sampling plan using the `scheme` argument, so I should probably tell you what your options are! The `contingency()` function distinguishes between four different types of experiment:
+
+- **Fixed sample size**. Suppose that the Chapek 9 study was designed like this: the authorities deliberately set out to test 180 people, but they didn't try to control the number of humans or robots, nor did they try to control the choices those people made. In this design, the total number of observations $N$ is fixed, but everything else is random. This is referred to as "joint multinomial" sampling, and if that's what you did you should specify `scheme="joint_multinomial"`.
+- **Fixed row (or column) totals**. A different kind of design might work like this. The authorities decide ahead of time that they want 180 people, but they try to be a little more systematic about it. Specifically, they constrain it so that they get a predetermined number of humans and robots (e.g., 90 of each). In this design, *either* the row totals or the column totals are fixed, but not both. This is referred to as "independent multinomial" sampling. It is the default, `scheme="independent_multinomial"`, with the rows fixed unless you specify `fixed="columns"`.
+- **Both row and column totals fixed**. Another logical possibility is that you designed the experiment so that *both* the row totals and the column totals are fixed. This doesn't make any sense at all in the Chapek 9 example, but there are other designs that can work this way. Suppose that I show you a collection of 20 toys, and then give you 10 stickers that say `boy` and another 10 that say `girl`. I then give you 10 `blue` stickers and 10 `pink` stickers. I then ask you to put the stickers on the 20 toys such that every toy has a colour and every toy has a gender. No matter how you assign the stickers, there will be 10 pink toys and 10 blue toys, and 10 boys and 10 girls. In this design *both* the rows and columns of the contingency table are fixed. This is referred to as "hypergeometric" sampling, and if that's what you've done you should specify `scheme="hypergeometric"`, which `contingency()` accepts for two-by-two tables only.
+- **Nothing is fixed**. Finally, it might be the case that *nothing* is fixed. Not the row totals, not the column totals, and not the total sample size either. For instance, suppose the authorities had run the study for a fixed length of *time*. By chance, it turned out that they got 180 people to turn up to the study, but it could easily have been something else. This is referred to as "Poisson" sampling, and if that's what you've done you should specify `scheme="poisson"`.
+
+Because the Chapek 9 table has three columns, the hypergeometric plan is unavailable. Each of the other three plans gives the table a different Bayes factor:
+
+```{python}
+pd.Series(
+    {
+        scheme: bp.contingency(table, scheme=scheme).bayes_factor()["bf10"]
+        for scheme in [
+            "independent_multinomial",
+            "joint_multinomial",
+            "poisson",
+        ]
+    },
+    name="bf10",
+).round(1)
+```
+
+The sampling plan actually does matter. The Bayes factor in favor of an association is about 9:1 if the authorities fixed the numbers of humans and robots, 16:1 if they fixed only the total, and 28:1 if they fixed nothing. As you might expect, the answers would be different again if it were the columns of the contingency table that the experimental design fixed. The totals that a plan leaves to chance are data too, and the two hypotheses predict those totals differently, so each plan yields its own Bayes factor. The posterior for $V$ and the *p*-value of the chi-square test below are the same under every plan.
+
+A sampling plan differs from a decision to [stop early](hypothesis-testing.qmd#sec-optional-stopping). A researcher who stops because of the data already collected would have stopped at those data whichever hypothesis is true, so the decision leaves the Bayes factor unchanged. The plan, in contrast, describes how the study was run, so we report the Bayes factor for the plan that the study followed, even when another plan gives a larger value. Here the authorities found a bunch of robots and a bunch of humans, so we treat the totals of the two species, the rows of `table`, as fixed and keep the default.
+
+### Writing up a Bayesian result {#sec-bayes-writeup}
+
+When writing up the results, my experience has been that there aren't quite so many "rules" for how you "should" report Bayesian hypothesis tests. That might change in the future if Bayesian methods become standard and some task force starts writing up style guides,[^barg] but in the meantime I would suggest using some common sense. For example, I would avoid writing this:
+
+> A Bayesian test of association found a significant result (BF=8.61)
+
+To my mind, this write up is unclear. Even assuming that you've already reported the relevant descriptive statistics, there are a number of things I am unhappy with. First, the concept of "statistical significance" is pretty closely tied with $p$-values, so it reads slightly strangely. Second, the "BF=8.61" part will only make sense to people who already understand Bayesian methods, and not everyone does. Third, it is somewhat unclear exactly which test was run and what software was used to do so. We would add a fourth: the sentence leaves out the posterior, so nobody can tell how strong the association is.
+
+On the other hand, unless precision is *extremely* important, I think that this is taking things a step too far:
+
+> We ran a Bayesian test of association [see @Gunel1974] using the `bayesplain` package, with a Dirichlet prior of concentration 1 and an independent multinomial sampling plan with the numbers of humans and robots fixed. The resulting Bayes factor of 8.61 to 1 in favour of the alternative hypothesis indicates that there is positive evidence for the non-independence of species and choice.
+
+Everything about that passage is correct, of course. It's just far too wordy, and it still leaves out the posterior. In most situations you just don't need that much information about the test. My preference is usually to go for something a little briefer. First, if you're reporting multiple Bayes factor analyses in your write up, then you only need to name the software once, at the beginning of the results section. So you might have one sentence like this:
+
+> All analyses were conducted using the `bayesplain` package in Python with its default priors: for a table, a prior on the strength of the association centered on independence, and a Dirichlet prior of concentration 1 for the Bayes factor.
+
+Name the Bayes-factor prior too, because [another prior gives another Bayes factor](hypothesis-testing.qmd#sec-bf-priors). When you get to the actual test you can get away with this:
+
+> Of the 93 humans, 70% chose the data file, compared with 51% of the 87 robots. The association between species and choice was modest ($V = 0.22$, 95% credible interval from 0.06 to 0.36), and a test of association produced a Bayes factor of 9:1 in favour of a relationship between species and choice (between 1:1 and 10:1 under the other priors in `bayesplain`).
+
+The test itself takes one clause, short and sweet. The estimate and its interval take the rest and come first, because they tell the reader how strong the association is. I've rounded 8.61 to 9, because there's not really any important difference between 8.61:1 and 9:1. I spelled out "Bayes factor" rather than truncating it to "BF" because not everyone knows the abbreviation. I indicated exactly what the effect is (i.e., "a relationship between species and choice") and how strong the evidence was. I *didn't* bother indicating whether this was "positive" evidence or "strong" evidence, because the odds themselves tell you! There's nothing stopping you from including that information, and I've done so myself on occasions, but you don't strictly need it. Similarly, I didn't bother to indicate that I ran the "independent multinomial" sampling plan, because I'm assuming that the method section of my write up would make clear how the experiment was designed. (I might change my mind about that if the method section was ambiguous.) Neither did I bother indicating that this was a *Bayesian* test of association: if your reader can't work that out from the fact that you're reporting a Bayes factor and the fact that you're citing the `bayesplain` package for all your analyses, then there's no chance they'll understand anything you've written. Besides, if you keep writing the word "Bayes" over and over again it starts to look stupid. Bayes Bayes Bayes Bayes Bayes. See?
+
+[^barg]: Kruschke [-@kruschke2021BayesianAnalysis] has since written such a guide. It asks authors to "explain and justify" the prior of every model, to show how the results change under other priors, and to report the posterior probabilities of the hypotheses for a range of prior probabilities beside any Bayes factor. The details can go in an appendix.
 
 ### Constructing our hypothesis test
 
-How do we test this? Specifically, since my *research* hypothesis is that "humans and robots answer the question in different ways", how can I construct a test of the *null* hypothesis that "humans and robots answer the question the same way"? As before, we begin by establishing some notation to describe the data:
+How would a frequentist test whether humans and robots differ? Specifically, since my *research* hypothesis is that "humans and robots answer the question in different ways", how can I construct a test of the *null* hypothesis that "humans and robots answer the question the same way"? As before, we begin by establishing some notation to describe the data:
 
 |          |Robot    |Human    |Total   |
 |:---------|:--------|:--------|:-------|
@@ -454,7 +513,7 @@ How do we test this? Specifically, since my *research* hypothesis is that "human
 |Data file |$O_{31}$ |$O_{32}$ |$R_{3}$ |
 |Total     |$C_{1}$  |$C_{2}$  |$N$     |
 
-In this notation we say that $O_{ij}$ is a count (observed frequency) of the number of respondents that are of species $j$ (robots or human) who gave answer $i$ (puppy, flower or data) when asked to make a choice. The total number of observations is written $N$, as usual. Finally, I've used $R_i$ to denote the row totals (e.g., $R_1$ is the total number of people who chose the flower), and $C_j$ to denote the column totals (e.g., $C_1$ is the total number of robots).[^note7]
+In this notation we say that $O_{ij}$ is a count (observed frequency) of the number of respondents that are of species $j$ (robots or human) who gave answer $i$ (puppy, flower or data) when asked to make a choice. The total number of observations is written $N$, as usual. Finally, I've used $R_i$ to denote the row totals (e.g., $R_1$ is the total number of people who chose the puppy), and $C_j$ to denote the column totals (e.g., $C_1$ is the total number of robots).[^note7]
 
 So now let's think about what the null hypothesis says. If robots and humans are responding in the same way to the question, it means that the probability that "a robot says puppy" is the same as the probability that "a human says puppy", and so on for the other two possibilities. So, if we use $P_{ij}$ to denote "the probability that a member of species $j$ gives response $i$" then our null hypothesis is that:
 
@@ -473,7 +532,7 @@ $$
 E_{ij} = C_j \times P_i
 $$
 
-Now, this is all very well and good, but we have a problem. Unlike the situation we had with the goodness of fit test, the null hypothesis doesn't actually specify a particular value for $P_i$. It's something we have to [estimate](estimation.qmd#sec-estimation) from the data! Fortunately, this is pretty easy to do. If 28 out of 180 people selected the flowers, then a natural estimate for the probability of choosing flowers is $28/180$, which is approximately $.16$. If we phrase this in mathematical terms, what we're saying is that our estimate for the probability of choosing option $i$ is just the row total divided by the total sample size:
+Now, this is all very well and good, but we have a problem. Unlike the situation we had with the goodness of fit test, the null hypothesis doesn't actually specify a particular value for $P_i$. It's something we have to [estimate](estimation.qmd#sec-estimation) from the data! Fortunately, this is pretty easy to do. If 28 out of 180 people selected the puppy, then a natural estimate for the probability of choosing the puppy is $28/180$, which is approximately $.16$. If we phrase this in mathematical terms, what we're saying is that our estimate for the probability of choosing option $i$ is just the row total divided by the total sample size:
 
 $$
 \hat{P}_i = \frac{R_i}{N}
@@ -706,7 +765,7 @@ pd.crosstab(index=df["happy"], columns=df["on.fire"], margins=False)
 
 ### The posterior for a small table {#sec-small-table-posterior}
 
-Are happy people less often on fire? Sixteen people are too few for the chi-square test but not for the posterior, which needs no large expected frequencies. For a two-by-two table, `contingency()` reports the log odds ratio, the logarithm of the ratio of two odds, the odds of an outcome in one row divided by its odds in the other. Fisher's exact test, the frequentist answer for a table this small, fixes both margins of the table whatever the design; with `scheme="hypergeometric"` the Bayes factor fixes both margins too, and the summary's frequentist row becomes Fisher's test.
+Are happy people less often on fire? Sixteen people are too few for the chi-square test but not for the posterior, which needs no large expected frequencies. For a two-by-two table, `contingency()` reports the log odds ratio, the logarithm of the ratio of two odds, the odds of an outcome in one row divided by its odds in the other. Fisher's exact test, the frequentist twin for a table this small, treats both margins as fixed whatever the study's [sampling plan](#sec-sampling-plans). We pass `scheme="hypergeometric"`, the plan with both margins fixed, so the summary reports Fisher's test:
 
 ```{python}
 small = bp.contingency(
@@ -723,7 +782,7 @@ small.sensitivity()[
 ]
 ```
 
-Under the two more concentrated priors the interval reaches past zero, and under the most concentrated the probability that the log odds ratio is negative falls to 0.90. The Bayes factor for an association, which `small.bayes_factor()` reports, is 7.0, positive evidence. Under the joint multinomial design it would be 8.35. The summary's frequentist row is Fisher's exact test, with a *p*-value of 0.036, derived in the rest of this section.
+Under the two more concentrated priors the interval reaches past zero, and under the most concentrated prior the probability that the log odds ratio is negative falls to 0.90. With both margins fixed, the Bayes factor for an association, from `small.bayes_factor()`, is 7.0, positive evidence. The study fixed neither margin, so we would report the Bayes factor for the joint multinomial plan, 8.4. The frequentist twin is Fisher's exact test, derived in the rest of this section, with a *p*-value of 0.036.
 
 ### The exact test
 
@@ -940,7 +999,7 @@ severity = pd.crosstab(collisions["pedestrian"], collisions["severity"])[order]
 severity
 ```
 
-Of the 180 collisions that involved a pedestrian, 21 were fatal, 11.7 percent; of the other 11,820, 49 were fatal, 0.4 percent. The collisions were sampled as one group, so the design is the joint multinomial:
+Of the 180 collisions that involved a pedestrian, 21 were fatal, 11.7 percent; 49 of the other 11,820 were fatal, 0.4 percent. The collisions were sampled as one group, which fixes only the total, so we set the [sampling plan](#sec-sampling-plans) to the joint multinomial:
 
 ```{python}
 bp.contingency(severity, scheme="joint_multinomial").summary()
@@ -971,9 +1030,9 @@ The probability that the Los Angeles share is higher is 0.90, but the 95% credib
 The key ideas discussed in this chapter are:
 
 
-- The posterior describes [the shares of several categories](#sec-gof-posterior) with `bp.categories()`, [an association](#sec-association-posterior) and [a small table](#sec-small-table-posterior) with `bp.contingency()`, and [a change within people](#sec-paired-posterior) with `bp.compare_proportions(..., paired=True)`. A Bayes factor for a point hypothesis depends on its Bayes-factor prior and, for a table, on the study's sampling design.
+- The posterior describes [the shares of several categories](#sec-gof-posterior) with `bp.categories()`, [an association](#sec-association-posterior) and [a small table](#sec-small-table-posterior) with `bp.contingency()`, and [a change within people](#sec-paired-posterior) with `bp.compare_proportions(..., paired=True)`. A Bayes factor for a point hypothesis depends on its Bayes-factor prior and, for a table, on the study's [sampling plan](#sec-sampling-plans). A [report](#sec-bayes-writeup) states the estimate and its interval first, then the Bayes factor.
 - The [chi-square goodness of fit test](#sec-goftest) is used when you have a table of observed frequencies of different categories; and the null hypothesis gives you a set of "known" probabilities to compare them to. You can use the `stats.chisquare()` function from the `scipy` package to run this test. 
-- The [chi-square test of independence](#sec-chisqindependence) is used when you have a contingency table (cross-tabulation) of two categorical variables. The null hypothesis is that there is no relationship/association between the variables. You can either use the `chi2_contingency()` function from the `stats.scipy` package, or you can use   `chi2_independence()` function from `pingouin`. 
+- The [chi-square test of independence](#sec-chisqindependence) is used when you have a contingency table (cross-tabulation) of two categorical variables. The null hypothesis is that there is no relationship/association between the variables. You can either use the `chi2_contingency()` function from the `scipy.stats` package, or you can use   `chi2_independence()` function from `pingouin`. 
 - [Effect size for a contingency table](#sec-chisqeffectsize) can be measured in several ways. In particular we noted the Cramér's $V$ statistic, which `pingouin.chi2_independence()`calculates for you.
 - Both versions of the Pearson test rely on [two assumptions](#sec-chisqassumptions): that the expected frequencies are sufficiently large, and that the observations are independent. The [Fisher exact test](#sec-fisherexacttest) can be used when the expected frequencies are small. The [McNemar test](#sec-mcnemar) can be used for some kinds of violations of independence. 
 - [McNemar and independence](#sec-mcnemar-vs-independence): you can ask of the same table whether the row totals differ from the column totals (McNemar) or whether the rows and columns are related (independence).

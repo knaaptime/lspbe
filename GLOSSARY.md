@@ -42,8 +42,12 @@ _Avoid_: cutoff, criterion (for the value of the quantity; *criterion* stays for
 The ratio of how well two hypotheses predict the observed data, typically a point hypothesis, such as an effect of exactly zero, against its alternative. It answers whether at all, where the posterior answers how large.
 _Avoid_: evidence ratio, posterior odds (which equal the Bayes factor only when the prior odds are 1)
 
+**Sampling plan**:
+Which totals of a contingency table a study fixed in advance: the rows or the columns, the whole sample, both margins, or none. The Bayes factor for a table depends on it; the posterior for the strength of the association does not.
+_Avoid_: sampling scheme, sampling design (*scheme* stays for the argument in code)
+
 **Bayes-factor prior**:
-The prior on the size of the effect under the alternative hypothesis, which a Bayes factor needs and on which its value depends. It is separate from the prior behind the estimate (`bf_prior=` and `prior=` in `bayesplain`), except for a proportion, where `bayesplain` uses the prior on the rate as the Bayes-factor prior.
+The prior on the size of the effect under the alternative hypothesis, which a Bayes factor needs and on which its value depends. It is separate from the prior behind the estimate (`bf_prior=` and `prior=` in `bayesplain`), except for a proportion, where `bayesplain` uses the prior on the rate as the Bayes-factor prior, and for a regression with several predictors, where the prior on each slope in Bambi serves both.
 _Avoid_: the prior (unqualified, when the estimate's prior could be meant)
 
 **Frequentist twin**:

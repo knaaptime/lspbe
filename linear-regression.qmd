@@ -448,7 +448,7 @@ Does Danielle's sleep predict Danielle's grumpiness at all? The posteriors above
 sleep.bayes_factor()
 ```
 
-On [Kass and Raftery's scale](hypothesis-testing.qmd#sec-interpreting-bf), the Bayes factor of about $3 \times 10^{34}$ is very strong evidence against a slope of zero. The $F$-test and $t$-tests that follow test the two-predictor model `mod2`, so they are the frequentist twins of the Bambi intervals; the Bayes factor's twin is the one-predictor $t$-test, $t(98) = -20.85$, in the summary of [the posterior for a regression line](#sec-regression-posterior).
+On [Kass and Raftery's scale](hypothesis-testing.qmd#sec-interpreting-bf), the Bayes factor of about $3 \times 10^{34}$ is very strong evidence against a slope of zero. The $F$-test and $t$-tests that follow test the two-predictor model `mod2`, so they are the frequentist twins of the Bambi intervals; the Bayes factor's twin is the one-predictor $t$-test, $t(98) = -20.85$, in the summary of [the posterior for a regression line](#sec-regression-posterior). With several predictors, the [Bayes factors](#sec-model-bayes-factors) come from the Bambi fit.
 
 ### Testing the model as a whole
 
@@ -1385,7 +1385,7 @@ What does this mean in practice? Well, you could go and spend several years teac
 
 ### Comparing two regression models
 
-An alternative to using automated model selection procedures is for the researcher to explicitly select two or more regression models to compare to each other. You can do this in a few different ways, depending on what research question you're trying to answer. Suppose we want to know whether or not the amount of sleep that my son got has any relationship to my grumpiness, over and above what we might expect from the amount of sleep that I got. We also want to make sure that the day on which we took the measurement has no influence on the relationship. That is, we're interested in the relationship between `baby_sleep` and `danielle_grump`, and from that perspective `danielle_sleep` and `day` are nuisance variables or **_covariates_** that we want to control for. In this situation, what we would like to know is whether `danielle_grump ~ danielle_sleep + day + baby_sleep` (which I'll call Model 1, or `M1`) is a better regression model for these data than `danielle_grump ~ danielle_sleep + day` (which I'll call Model 0, or `M0`). There are two different ways we can compare these two models, one based on a model selection criterion like AIC, and the other based on an explicit hypothesis test. I'll show you the AIC-based approach first because it's simpler, and follows naturally from the method we used in the last section. The first thing I need to do is actually run the regressions. Since we want to calculate AIC, it will be easier to use `statsmodels` than `pigouin`. First we'll define the two models, then use our handy-dandy AIC function to get the AIC for each of them.
+An alternative to using automated model selection procedures is for the researcher to explicitly select two or more regression models to compare to each other. You can do this in a few different ways, depending on what research question you're trying to answer. Suppose we want to know whether or not the amount of sleep that my son got has any relationship to my grumpiness, over and above what we might expect from the amount of sleep that I got. We also want to make sure that the day on which we took the measurement has no influence on the relationship. That is, we're interested in the relationship between `baby_sleep` and `danielle_grump`, and from that perspective `danielle_sleep` and `day` are nuisance variables or **_covariates_** that we want to control for. In this situation, what we would like to know is whether `danielle_grump ~ danielle_sleep + day + baby_sleep` (which I'll call Model 1, or `M1`) is a better regression model for these data than `danielle_grump ~ danielle_sleep + day` (which I'll call Model 0, or `M0`). There are two different ways we can compare these two models, one based on a model selection criterion like AIC, and the other based on an explicit hypothesis test. I'll show you the AIC-based approach first because it's simpler, and follows naturally from the method we used in the last section. The first thing I need to do is actually run the regressions. Since we want to calculate AIC, it will be easier to use `statsmodels` than `pingouin`. First we'll define the two models, then use our handy-dandy AIC function to get the AIC for each of them.
 
 ```{python}
 def get_aic(model_name, model):
@@ -1446,7 +1446,7 @@ for n, model in enumerate(models):
 ics
 ```
 
-BIC is also smaller for `MO` than for `M1`, so based on both AIC and BIC, it looks like Model 0 is the better choice.
+BIC is also smaller for `M0` than for `M1`, so based on both AIC and BIC, it looks like Model 0 is the better choice.
 
 A somewhat different approach to the problem comes out of the hypothesis testing framework. Suppose you have two regression models, where one of them (Model 0) contains a *subset* of the predictors from the other one (Model 1). That is, Model 1 contains all of the predictors included in Model 0, plus one or more additional predictors. When this happens we say that Model 0 is **_nested_** within Model 1, or possibly that Model 0 is a **_submodel_** of Model 1. Regardless of the terminology, what this means is that we can think of Model 0 as a null hypothesis and Model 1 as an alternative hypothesis. And in fact we can construct an $F$ test for this in a fairly straightforward fashion. We can fit both models to the data and obtain a residual sum of squares for both models. I'll denote these as SS$_{res}^{(0)}$ and SS$_{res}^{(1)}$ respectively. The superscripting here just indicates which model we're talking about.  Then our $F$ statistic is
 
@@ -1479,14 +1479,100 @@ anova_lm(M0, M1)
 
 Since we have $p>.05$ we retain the null hypothesis (`M0`).  This approach to regression, in which we add all of our covariates into a null model, and then *add* the variables of interest into an alternative model, and then compare the two models in hypothesis testing framework, is often referred to as **_hierarchical regression_**.
 
-### Model comparison by prediction {#sec-loo}
+### Bayes factors for regression models {#sec-model-bayes-factors}
 
-Does the baby's sleep improve predictions of Danielle's grumpiness? AIC estimates how well a model would predict new data. Leave-one-out cross-validation, a Bayesian counterpart, measures how well a model fitted to all but one observation predicts the observation left out. ArviZ approximates it from a single fit, using the log-likelihood that `compute_log_likelihood()` adds to a Bambi fit, the log of the probability the model gives each observation:
+The $F$ test can only reject or retain `M0`; a [Bayes factor](hypothesis-testing.qmd#sec-bayes-factors) measures how strongly the data favor `M0` over `M1`. It can be really useful to see what happens when you try to drop each predictor from the model. The Bayes factor for dropping a predictor needs draws from both the posterior and the prior, so we fit `M1` in Bambi and sample its priors:
 
 ```{python}
 settings = dict(
     draws=2000, tune=1000, chains=4, random_seed=2027, progressbar=False
 )
+full = bmb.Model("danielle_grump ~ danielle_sleep + day + baby_sleep", df)
+full_fit = full.fit(**settings)
+full_prior = full.prior_predictive(draws=20000, random_seed=2027)["prior"]
+```
+
+`M0` is `M1` with the slope on the baby's sleep fixed at zero. For two models related in this way, the Bayes factor in favor of `M0` is the density of the slope's posterior at zero divided by the density of its prior at zero, the *Savage-Dickey ratio* [@wagenmakers2010BayesianHypothesis]. If the data make a slope of zero more plausible than it was before, the ratio exceeds 1 and favors the model without the predictor (@fig-savage-dickey).
+
+```{python}
+#| fig-alt: "Two curves over the slope on the baby's sleep. The posterior is a tall, narrow peak centered near zero; the prior is almost flat and close to the axis. At zero the posterior is far higher than the prior."
+#| label: fig-savage-dickey
+#| code-fold: true
+#| fig-cap: |
+#|   The prior and the posterior for the slope on the baby's sleep. The posterior's height at zero divided by the prior's height there, both marked by dots, is the Bayes factor for dropping the predictor.
+slope = np.linspace(-3, 3, 400)
+heights = pd.DataFrame(
+    {
+        name: stats.gaussian_kde(draws["baby_sleep"].values.ravel())(slope)
+        for name, draws in [
+            ("posterior", full_fit.posterior),
+            ("prior", full_prior),
+        ]
+    },
+    index=slope,
+)
+ax = sns.lineplot(data=heights, dashes=False)
+at_zero = [np.interp(0, slope, heights[name]) for name in heights]
+ax.scatter([0, 0], at_zero, color=["C0", "C1"], zorder=3)
+ax.set(
+    xlabel="points of grumpiness per hour of the baby's sleep", ylabel="density"
+)
+
+plt.show()
+```
+
+ArviZ computes the ratio for each predictor we name:
+
+```{python}
+az.bayes_factor(
+    full_fit, var_names=["day", "baby_sleep"], prior=full_prior
+).to_dataframe().round(2)
+```
+
+The row `BF01` gives the Bayes factor for dropping each predictor: about 55 for `day` and about 43 for `baby_sleep`, both strong evidence for dropping the predictor. The data are about 43 times as probable under `M0` as under `M1`. The $F$ test above makes the same comparison, so it is the frequentist twin of the Bayes factor for `baby_sleep`. As in the backward elimination, we would drop one predictor and refit before judging the other.
+
+We left `danielle_sleep` out of the list on purpose. The ratio needs posterior draws near zero, and the slope on Danielle's sleep has none: its posterior is centered 16 standard deviations below zero. `az.bayes_factor()` would print a number for this predictor too, but the number would mean nothing. The posterior alone is very strong evidence for keeping Danielle's sleep in the model.
+
+These Bayes factors [depend on the slope's prior](hypothesis-testing.qmd#sec-bf-priors), which in Bambi also enters the posterior. Bambi's default for the slope on the baby's sleep is a normal distribution with a standard deviation of 12 points per hour, so it allows slopes steeper than the slope on Danielle's own sleep. Suppose instead that we expect a slope within about 4 points per hour of zero, and so set the prior's standard deviation to 2:
+
+```{python}
+narrow = bmb.Model(
+    "danielle_grump ~ danielle_sleep + day + baby_sleep",
+    df,
+    priors={"baby_sleep": bmb.Prior("Normal", mu=0, sigma=2)},
+)
+narrow_fit = narrow.fit(**settings)
+narrow_prior = narrow.prior_predictive(draws=20000, random_seed=2027)["prior"]
+
+az.bayes_factor(
+    narrow_fit, var_names="baby_sleep", prior=narrow_prior
+).to_dataframe().round(2)
+```
+
+The Bayes factor for dropping the baby's sleep falls from about 43 to about 7, from strong to positive evidence. The posterior for the slope barely changes:
+
+```{python}
+pd.concat(
+    {
+        name: az.summary(fit, var_names="baby_sleep", ci_prob=0.95, round_to=2)[
+            ["mean", "eti95_lb", "eti95_ub"]
+        ]
+        for name, fit in [("default", full_fit), ("narrow", narrow_fit)]
+    }
+)
+```
+
+We therefore report the slope and its interval first, and name the prior beside the Bayes factor.
+
+Sometimes it's sensible to keep a predictor that the Bayes factor favors dropping. Usually this happens because you have a substantive theoretical reason to prefer one model over the other. In particular, a covariate that the research question requires as a control stays in the model whatever its Bayes factor.
+
+When we choose a model by a search, whether by AIC or by Bayes factors, we report [the choice among models](#sec-stepwise-epilogue) along with the winner.
+
+### Model comparison by prediction {#sec-loo}
+
+A Bayes factor compares how well two models, priors included, predicted the data we have. A different question is how well each fitted model would predict new data: does the baby's sleep improve predictions of Danielle's grumpiness? AIC estimates this accuracy, and leave-one-out cross-validation, a Bayesian counterpart, measures how well a model fitted to all but one observation predicts the observation left out. ArviZ approximates the cross-validation from a single fit, using the log-likelihood, the log of the probability that the model gives each observation, which `compute_log_likelihood()` adds to a Bambi fit:
+
+```{python}
 fits = {}
 for formula in [
     "danielle_grump ~ danielle_sleep",
@@ -1499,7 +1585,7 @@ for formula in [
 az.compare(fits)
 ```
 
-The column `elpd`, the expected log predictive density, measures each model's predictive accuracy, higher being better, and `elpd_diff` gives each model's difference from the model with the highest `elpd`. Adding the baby's sleep makes the predictions worse by 1.1, with a standard error of 0.17. The difference is more than six standard errors from zero but below 4, the size under which ArviZ flags a difference as negligible, so the one-predictor model predicts at least as well and receives all the `weight`. The backward elimination above also drops the baby's sleep: its two models' AIC values, 580.95 and 578.95, differ by 2.0, which is 1.0 on the scale of `elpd`.
+The column `elpd`, the expected log predictive density, measures each model's predictive accuracy, higher being better, and `elpd_diff` gives each model's difference from the model with the highest `elpd`. Adding the baby's sleep makes the predictions worse by 1.1, with a standard error of 0.17. The difference is more than six standard errors from zero, yet ArviZ flags any difference below 4 as negligible, so the one-predictor model predicts at least as well as the two-predictor model and receives all the `weight`. The Bayes factors above and AIC also favor dropping the baby's sleep: AIC is 578.95 for the one-predictor model and 580.95 for the two-predictor model, a difference of 2.0, or 1.0 on the scale of `elpd`.
 
 ## Interactions {#sec-interactions}
 
@@ -1623,6 +1709,6 @@ Regularisation has a Bayesian interpretation. With independent normal priors of 
 - [Hypothesis tests for regression models](#sec-regressiontests)
 - [Calculating confidence intervals](#sec-coefficient-ci) for regression coefficients, and [standardised coefficients](#sec-regressioncoefs)
 - The [assumptions of regression](#sec-regressionassumptions) and [how to check them](#sec-regressiondiagnostics)
-- [Selecting a regression model](#sec-modelselreg), [comparing models by prediction](#sec-loo), and [what has replaced stepwise selection](#sec-stepwise-epilogue)
+- [Selecting a regression model](#sec-modelselreg), [comparing models with Bayes factors](#sec-model-bayes-factors) and [by prediction](#sec-loo), and [what has replaced stepwise selection](#sec-stepwise-epilogue)
 - [The posterior for a regression line](#sec-regression-posterior) with `bp.regression()`, [for several predictors](#sec-multiple-posterior) with Bambi, and [for a correlation](#sec-correlation-posterior) with `bp.correlation()`, and [a Bayes factor for a slope](#sec-regression-bayes-factor); [rent and income across tracts](#sec-rent-income)
 - [Interactions](#sec-interactions), for a difference that depends on another predictor, with Baltimore's [rowhouses and construction](#sec-rowhouse-values)

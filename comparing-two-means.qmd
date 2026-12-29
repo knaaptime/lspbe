@@ -691,6 +691,28 @@ As always, our hypothesis test relies on some assumptions. So what are they? For
 - *Independence*. Once again, it is assumed that the observations are independently sampled. In the context of the Student test this has two aspects to it. Firstly, we assume that the observations within each sample are independent of one another (exactly the same as for the one-sample test). However, we also assume that there are no cross-sample dependencies. If, for instance, it turns out that you included some participants in both experimental conditions of your study (e.g., by accidentally allowing the same person to sign up to different conditions), then there are some cross sample dependencies that you'd need to take into account.
 - *Homogeneity of variance* (also called "homoscedasticity"). The third assumption is that the population standard deviation is the same in both groups. You can test this assumption using the Levene test, which I'll talk about later on in the book (see [Levene's test](comparing-several-means.qmd#sec-levene)). However, there's a very simple remedy for this assumption, which I'll talk about in the next section.
 
+### The Bayes factor for a difference in averages {#sec-twomeans-bayes-factor}
+
+The [posterior](#sec-twomeans-posterior) estimates the difference between the two classes; the Bayes factor tests a difference of exactly zero. The four [Bayes-factor priors](hypothesis-testing.qmd#sec-bf-priors) give four Bayes factors:
+
+```{python}
+pd.Series(
+    {
+        prior: bp.compare_means(
+            "grade", by="tutor", data=df, equal_var=True, bf_prior=prior
+        ).bayes_factor()["bf10"]
+        for prior in ["modest", "conventional", "uninformed", "generous"]
+    },
+    name="bf10",
+).round(2)
+```
+
+Before moving on, it's worth highlighting the difference between the frequentist test and the Bayes factor. According to the frequentist test, we obtained a significant result, though only barely. Nevertheless, many people would happily accept $p=.043$ as reasonably strong evidence for an effect. In contrast, notice that the Bayes factor doesn't even reach 2:1 odds in favour of an effect under any of the four priors, and would be considered negligible evidence on Kass and Raftery's scale. In my experience that's a pretty typical outcome. Bayes factors usually require more evidence before rejecting the null.
+
+The $p$-value measures only how unusual the data would be if the difference were zero. The Bayes factor also depends on how well the alternative predicts the data. An alternative spread over many sizes of difference predicts any single size weakly, so a barely significant difference can leave the Bayes factor near 1. The Bayes factors of 3:1 to 5:1 that @Johnson2013 matches to $p<.05$, described under [evidentiary standards](hypothesis-testing.qmd#sec-evidentiary-standards), are higher because Johnson chooses each alternative to make a large Bayes factor as probable as possible.
+
+The probability of 0.98 that Anastasia's students average higher, computed with one standard deviation for both classes, answers a different question: it assumes that the two averages differ, if only slightly, and gives the direction of the difference. The Bayes factor compares a difference of exactly zero with a difference of some size, and 33 grades leave that comparison close to even.
+
 ## The independent samples $t$-test (Welch test) {#sec-welchttest}
 
 The biggest problem with using the Student test in practice is the third assumption listed in the previous section: it assumes that both groups have the same standard deviation. This is rarely true in real life: if two samples don't have the same means, why should we expect them to have the same standard deviation? There's really no reason to expect this assumption to be true. We'll talk a little bit about how you can check this assumption later on because it does crop up in a few different places, not just the $t$-test. But right now I'll talk about a different form of the $t$-test [@Welch1947] that does not rely on this assumption. A graphical illustration of what the **_Welch $t$ test_** assumes about the data is shown in @fig-ttesthyp2, to provide a contrast with the Student test version in @fig-ttesthyp. I'll admit it's a bit odd to talk about the cure before talking about the diagnosis, but as it happens the Welch test is often the default $t$-test, so this is probably the best place to discuss it. 
@@ -909,6 +931,18 @@ ttest(df["grade_test2"], df["grade_test1"], paired=True)
 ```
 
 Either way, you'll get the same $t$-value, and the same $p$-value, which is strangely comforting, actually.  Not only that, but the result confirms our intuition. There’s an average improvement of 1.4% from test 1 to test 2, and this is significantly different from 0 ($t$(19) = 6.48, $p$ < .001). In fact, $p$ is quite a bit less than one, since the $p$-value has been given in scientific notation. The exact $p$-value is $3.32 \times 10^{-6}$, that is, $p$ = 0.0000033.
+
+### The Bayes factor for an improvement {#sec-paired-bayes-factor}
+
+With `paired=True`, `compare_means()` also gives the Bayes factor for the improvement:
+
+```{python}
+bp.compare_means(
+    df["grade_test1"], df["grade_test2"], paired=True
+).bayes_factor()
+```
+
+The data provide evidence of about 6000:1 in favour of the alternative. We could probably reject the null with some confidence! The change itself is small: the [average improvement](#sec-paired-means-posterior) is 1.4 points.
 
 ## One sided tests {#sec-one-sided-means}
 
@@ -1423,6 +1457,7 @@ The typical assessed value of a home with siding is 1.34 times that of a brick h
 - You can check the normality of a sample using [QQ plots](#sec-qq) and the [Shapiro-Wilk test](#sec-shapiro-wilk).
 - If your data are non-normal, you can use [Wilcoxon tests](#sec-wilcox) instead of $t$-tests.
 - The posterior for [an average](#sec-zeppo-posterior), [a difference in averages](#sec-twomeans-posterior), and [an improvement within people](#sec-paired-means-posterior) comes from `bp.estimate_mean()` and `bp.compare_means()`, which give the probability of a direction in place of a [one-sided test](#sec-one-sided-means), and [Cohen's $d$ with a credible interval](#sec-d-posterior).
+- The Bayes factor compares an average difference of exactly zero with its alternative. A [barely significant difference](#sec-twomeans-bayes-factor) can yield negligible evidence, while a [small but consistent improvement](#sec-paired-bayes-factor) can yield very strong evidence.
 - A [robust model](#sec-robust-model), fitted with Bambi's sampler, suits data with outliers, and `log=True` suits skewed positive values, as for [assessed values](#sec-construction-values).
 
 [^note1]: We won't cover multiple predictors until the chapter on [regression](linear-regression.qmd#sec-regression).

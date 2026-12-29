@@ -22,9 +22,11 @@ Other Stories* [@gelmanRegressionOtherStories2020] and *Bayesian Data Analysis*
 [@gelmanBayesianData].
 
 The first two chapters are new, and the first draws on Navarro's own chapter on
-Bayesian statistics. The last of the statistical tools, on spatial models, is
-also new; it replaces *Factorial ANOVA*, which remains in Navarro's and Weed's
-own editions. The rest of the first three parts keeps the text of
+Bayesian statistics. We convert most of the Bayesian tests in that chapter,
+written for R's `BayesFactor` package, to `bayesplain`, or to Bambi for a
+regression with several predictors, and place them beside the frequentist tests.
+The last of the statistical tools, on spatial models, is also new; it replaces
+*Factorial ANOVA*, which remains in Navarro's and Weed's own editions. The rest of the first three parts keeps the text of
 *Learning Statistics with Python*, with its code brought up to date and a worked
 example on planning data added to each chapter. The other chapters on statistical
 theory and statistical tools start each analysis from its posterior, then teach
