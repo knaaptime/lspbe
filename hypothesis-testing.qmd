@@ -87,7 +87,7 @@ esp.decide(rope=(0.45, 0.55))
 
 With about 0.08 of the posterior probability below 0.55, the interval's lower end, 0.523, falls inside that range, so whether the hit rate exceeds 0.5 by enough to matter remains open.
 
-`.plot_posterior()` draws every posterior a result contains, here without the panels for effect sizes (`effects=False`), and marks on the hit rate's posterior the split at 0.55 that `.probability()` reports and the range from 0.45 to 0.55, containing 0.081 of the posterior, that `.decide()` compares with the interval (@fig-esp-posterior).
+`.plot_posteriors()` draws every posterior a result contains, here without the panels for effect sizes (`effects=False`), and marks on the hit rate's posterior the split at 0.55 that `.probability()` reports and the range from 0.45 to 0.55, containing 0.081 of the posterior, that `.decide()` compares with the interval (@fig-esp-posterior).
 
 ```{python}
 #| fig-alt: "A bell-shaped posterior for the hit rate, peaking near 62 percent, with a dashed line at 55 percent splitting it 8.2 percent below and 91.8 percent above, a shaded band from 45 to 55 percent containing 8.1 percent, and a bar beneath marking the 95% highest-density interval from 52.3 to 71.1 percent."
@@ -95,7 +95,7 @@ With about 0.08 of the posterior probability below 0.55, the interval's lower en
 #| fig-cap: "The posterior for the ESP hit rate under a flat prior, in percent, with its 95% highest-density interval, split at 55 percent and shaded from 45 to 55 percent, the results of `.probability()` and `.decide()` above."
 from matplotlib import pyplot as plt
 
-esp.plot_posterior(threshold=0.55, rope=(0.45, 0.55), effects=False)
+esp.plot_posteriors(threshold=0.55, rope=(0.45, 0.55), effects=False)
 plt.show()
 ```
 

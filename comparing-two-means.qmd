@@ -509,13 +509,13 @@ tutors = bp.compare_means("grade", by="tutor", data=df)
 tutors.summary()
 ```
 
-Bernadette's students average 5.5 points lower, with a 95% credible interval from 11.3 points lower to 0.1 points higher, and the probability that Anastasia's students average higher is 0.97. `compare_means()` gives a posterior for more than the difference: each tutor's average and the difference measured in standard deviations, [Cohen's $d$](#sec-d-posterior), have posteriors of their own, which `.plot_posterior()` draws one to a panel (@fig-tutors-posterior).
+Bernadette's students average 5.5 points lower, with a 95% credible interval from 11.3 points lower to 0.1 points higher, and the probability that Anastasia's students average higher is 0.97. `compare_means()` gives a posterior for more than the difference: each tutor's average and the difference measured in standard deviations, [Cohen's $d$](#sec-d-posterior), have posteriors of their own, which `.plot_posteriors()` draws one to a panel (@fig-tutors-posterior).
 
 ```{python}
 #| fig-alt: "Four panels. The difference in average grade, Bernadette minus Anastasia, peaks near minus 5.5 with 97.1 percent of it below zero; Anastasia's average peaks near 74.5 and Bernadette's near 69.1; the standardized difference peaks near minus 0.7. A bar beneath each curve marks its 95% highest-density interval."
 #| label: fig-tutors-posterior
 #| fig-cap: "The posteriors that `compare_means()` gives for Dr Harpo's tutors: the difference in average grade, each tutor's average, and the standardized difference (Cohen's $d$), each with its 95% highest-density interval."
-tutors.plot_posterior(columns=2)
+tutors.plot_posteriors(columns=2)
 plt.show()
 ```
 
@@ -1342,13 +1342,13 @@ skewed_mean = bp.estimate_mean(skewed)
 skewed_mean.predictive_check()
 ```
 
-The middle columns give the median and the central 95 percent of the replicated values, and the last column, the *posterior predictive p-value*, gives the share of replicated values above the observed value, half of any ties included. It is a *p*-value in form, a tail probability computed from the model's posterior rather than under a null hypothesis. A value near 0 or 1 marks a feature of the data that the model does not produce. Here each observed value lies above all 1,000 replicates, so each posterior predictive *p*-value is 0. The replicates fall below zero, mostly stay below about 2.4, and are symmetric, while the sample never falls below zero, reaches 3.2, and is strongly skewed. The check computes the skewness, 2.25, by dividing by the number of observations throughout; `.skew()` in pandas, the source of the 2.28 in @fig-qqskew, adjusts that estimate for the sample's size. `.plot("predictive_check")` draws the comparison, the observed data's cumulative distribution with those of 50 replicated data sets (@fig-skewed-check).
+The middle columns give the median and the central 95 percent of the replicated values, and the last column, the *posterior predictive p-value*, gives the share of replicated values above the observed value, half of any ties included. It is a *p*-value in form, a tail probability computed from the model's posterior rather than under a null hypothesis. A value near 0 or 1 marks a feature of the data that the model does not produce. Here each observed value lies above all 1,000 replicates, so each posterior predictive *p*-value is 0. The replicates fall below zero, mostly stay below about 2.4, and are symmetric, while the sample never falls below zero, reaches 3.2, and is strongly skewed. The check computes the skewness, 2.25, by dividing by the number of observations throughout; `.skew()` in pandas, the source of the 2.28 in @fig-qqskew, adjusts that estimate for the sample's size. `.plot_check()` draws the comparison, the observed data's cumulative distribution with those of 50 replicated data sets (@fig-skewed-check).
 
 ```{python}
 #| fig-alt: "Fifty thin curves, the cumulative distributions of replicated data sets, rise smoothly from between about minus 1.4 and minus 0.4 to between about 1.4 and 2.4; the observed sample's curve starts at zero, climbs more steeply than any replicate through the lowest two thirds of the observations, then flattens into a long tail that ends near 3.2, beyond every replicated curve."
 #| label: fig-skewed-check
 #| fig-cap: "The cumulative distribution of the skewed sample, the heavy line, with those of 50 data sets replicated from the posterior of a normal model."
-skewed_mean.plot("predictive_check")
+skewed_mean.plot_check()
 plt.show()
 ```
 

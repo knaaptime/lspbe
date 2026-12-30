@@ -174,9 +174,7 @@ In @fig-iq-prior, which shows that prior over the posterior it gives, the poster
 #| fig-alt: "A dashed curve, the prior, centered on 110, over a posterior curve centered near 103, between the prior and the sample's mean of 97, with the posterior's area above 100 shaded and labeled with its probability, 0.84, and a bar beneath the posterior marking its 95% highest-density interval from about 97 to 108."
 #| label: fig-iq-prior
 #| fig-cap: "The normal prior centered on 110 with a standard deviation of 4, dashed, and the posterior it gives for the mean IQ from the 20 scores, shaded above 100, with its 95% highest-density interval."
-bp.estimate_mean(iq, prior=(110, 4), threshold=100).plot(
-    "prior_posterior", threshold=100
-)
+bp.estimate_mean(iq, prior=(110, 4), threshold=100).plot_prior()
 plt.show()
 ```
 
@@ -309,7 +307,7 @@ plt.show()
 
 ### Stating a prior of your own
 
-We can also state a prior in the data's own units. For a proportion, `prior=(a, b)` takes the Beta's two counts directly, and `bp.priors.from_previous_study()` turns an earlier study's $s$ successes in $n$ trials into Beta($1 + s$, $1 + n - s$), the flat prior updated by that study, as in [planning a study by its precision](#sec-precision-planning). For a rate, `bp.priors.from_previous_period()` turns an earlier period's events and exposure into the `jeffreys` prior updated by that period. For an average or a slope, `prior=(mean, sd)` gives a normal prior its center and standard deviation. Whatever the prior, `.sensitivity()` measures how far other priors would move a result, as in the IQ example, and `.plot("prior_posterior")` draws a result's prior with its posterior on the same axes, as in @fig-iq-prior.
+We can also state a prior in the data's own units. For a proportion, `prior=(a, b)` takes the Beta's two counts directly, and `bp.priors.from_previous_study()` turns an earlier study's $s$ successes in $n$ trials into Beta($1 + s$, $1 + n - s$), the flat prior updated by that study, as in [planning a study by its precision](#sec-precision-planning). For a rate, `bp.priors.from_previous_period()` turns an earlier period's events and exposure into the `jeffreys` prior updated by that period. For an average or a slope, `prior=(mean, sd)` gives a normal prior its center and standard deviation. Whatever the prior, `.sensitivity()` measures how far other priors would move a result, as in the IQ example, and `.plot_prior()` draws a result's prior with its posterior on the same axes, as in @fig-iq-prior.
 
 ### The prior and the sample size
 
@@ -400,7 +398,6 @@ The law of large numbers starts from the population: given the population, the l
 #| fig-cap: |
 #|   The posterior for the share of collisions involving alcohol, updated after every 100 of 2,000 collisions drawn at random from the sample, with its 95% equal-tailed credible interval. The dashed line marks the share among all 12,000 collisions.
 import bayesplain as bp
-from bayesplain import teach
 
 collisions = bp.datasets.load_collisions()
 shuffled = (
@@ -408,10 +405,10 @@ shuffled = (
     .sample(frac=1, random_state=2)
     .reset_index(drop=True)
 )
-updates = teach.sequential(
+updates = bp.estimate_proportion(
     shuffled[:2000], step=100, label="share involving alcohol"
 )
-ax = updates.plot()
+ax = updates.plot_sequence()
 ax.axhline(collisions["alcohol_involved"].mean(), linestyle="--", color="gray")
 ```
 
@@ -985,10 +982,10 @@ plt.show()
 
 ## Planning a study by its precision {#sec-precision-planning}
 
-The size a study needs follows from the precision its estimate must reach. Suppose a city wants a 95% credible interval 10 percentage points wide for the share of its renters who are cost burdened, and expects the share to be near 15 percent. The function `precision_planning()` finds the number of renters to survey:
+The size a study needs follows from the precision its estimate must reach. Suppose a city wants a 95% credible interval 10 percentage points wide for the share of its renters who are cost burdened, and expects the share to be near 15 percent. The function `precision_planning_proportion()` finds the number of renters to survey:
 
 ```{python}
-bp.precision_planning(target_width=0.10, expected_rate=0.15)
+bp.precision_planning_proportion(target_width=0.10, expected_rate=0.15)
 ```
 
 Under a flat prior the survey needs about 195 renters, close to the frequentist twin's answer, the sample size at which a 95% confidence interval for a share near 15 percent is 10 points wide: $1.96^2 \times 0.15 \times 0.85 / 0.05^2 \approx 196$. A prior changes that number, according to whether the prior agrees with the expected share and how much information the prior holds:
@@ -1004,7 +1001,7 @@ plans = {
 }
 pd.Series(
     {
-        name: bp.precision_planning(
+        name: bp.precision_planning_proportion(
             target_width=0.10, expected_rate=0.15, prior=prior
         ).required_n
         for name, prior in plans.items()

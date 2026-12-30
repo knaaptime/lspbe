@@ -52,24 +52,24 @@ The question that we want to answer is: are these difference "real", or are they
 
 ## The posterior for several averages {#sec-groups-posterior}
 
-How large are the differences between the three drugs, and which pairs of drugs differ? The `compare_groups()` function of `bayesplain` takes each patient's mood gain and drug, and gives each drug its own average and its own standard deviation:
+How large are the differences between the three drugs, and which pairs of drugs differ? The `compare_means()` function of `bayesplain` takes each patient's mood gain and drug, and gives each drug its own average and its own standard deviation:
 
 ```{python}
 import bayesplain as bp
 
 bp.set_seed(12345)
 
-drugs = bp.compare_groups("mood_gain", by="drug", data=df)
+drugs = bp.compare_means("mood_gain", by="drug", data=df)
 drugs.summary()
 ```
 
-With three groups, the summary's headline is the spread between the highest and the lowest average, 1.05 points, with a 95% credible interval from 0.70 to 1.41. In each draw of the posterior, the spread is the difference between whichever drugs are then highest and lowest, so it cannot be negative and is slightly larger than the difference between any one fixed pair. The frequentist twin in its last row is the one-way ANOVA we build in the rest of this chapter, $F = 18.6$ with a *p*-value of 0.00009; that test assumes the drugs share one standard deviation, an assumption `compare_groups()` drops. The `.groups()` method gives each drug's average:
+With three groups, the summary's headline is the spread between the highest and the lowest average, 1.05 points, with a 95% credible interval from 0.70 to 1.41. In each draw of the posterior, the spread is the difference between whichever drugs are then highest and lowest, so it cannot be negative and is slightly larger than the difference between any one fixed pair. The frequentist twin in its last row is the one-way ANOVA we build in the rest of this chapter, $F = 18.6$ with a *p*-value of 0.00009; that test assumes the drugs share one standard deviation, an assumption `compare_means()` drops. The `.groups()` method gives each drug's average:
 
 ```{python}
 drugs.groups()
 ```
 
-Joyzepam patients gain 1.48 points on average, Anxifree patients 0.72, and placebo patients 0.45. `.plot("forest")` draws each average with its 50% and 95% [equal-tailed](estimation.qmd#sec-posterior-estimate) credible intervals, the 50% interval containing the middle half of each posterior (@fig-drug-forest). Its credible intervals are the counterparts of the confidence intervals in @fig-moodgain. Joyzepam's 95% interval lies clear of the intervals for the other two drugs, while the intervals for Anxifree and the placebo overlap.
+Joyzepam patients gain 1.48 points on average, Anxifree patients 0.72, and placebo patients 0.45. `.plot_forest()` draws each average with its 50% and 95% [equal-tailed](estimation.qmd#sec-posterior-estimate) credible intervals, the 50% interval containing the middle half of each posterior (@fig-drug-forest). Its credible intervals are the counterparts of the confidence intervals in @fig-moodgain. Joyzepam's 95% interval lies clear of the intervals for the other two drugs, while the intervals for Anxifree and the placebo overlap.
 
 ```{python}
 #| fig-alt: "Three horizontal intervals, one per drug: Joyzepam's average at 1.48, with an interval clear of the other two; Anxifree's at 0.72 and the placebo's at 0.45, whose intervals overlap each other."
@@ -77,7 +77,7 @@ Joyzepam patients gain 1.48 points on average, Anxifree patients 0.72, and place
 #| fig-cap: "Each drug's posterior average mood gain, with its 50% (thick) and 95% (thin) equal-tailed credible intervals."
 from matplotlib import pyplot as plt
 
-drugs.plot("forest")
+drugs.plot_forest()
 plt.show()
 ```
 
@@ -87,7 +87,7 @@ Overlapping intervals for two averages do not settle whether the averages differ
 drugs.pairwise()
 ```
 
-Joyzepam's average exceeds the placebo average by 1.03 points, with an interval from 0.66 to 1.40, and Anxifree's by 0.77, with an interval from 0.30 to 1.23. Anxifree's advantage over the placebo, 0.27 points, has an interval from $-0.24$ to $0.77$ and a probability of 0.87 of being positive. Each Bayes factor in the table compares one pair of drugs from that pair's own data, with a [Cauchy prior](hypothesis-testing.qmd#sec-bf-priors) of scale 0.707 on the standardized difference and one standard deviation shared by the two drugs. The Bayes factors for Joyzepam's advantages, 475 and 18, are very strong and positive evidence on [Kass and Raftery's scale](hypothesis-testing.qmd#sec-interpreting-bf); for Anxifree's advantage, 0.81 means the data are about 1.2 times more probable under no difference, negligible evidence. `compare_groups()` computes no *omnibus* Bayes factor, for whether the averages differ anywhere among the drugs, and so leaves that question to the one-way ANOVA that follows.
+Joyzepam's average exceeds the placebo average by 1.03 points, with an interval from 0.66 to 1.40, and Anxifree's by 0.77, with an interval from 0.30 to 1.23. Anxifree's advantage over the placebo, 0.27 points, has an interval from $-0.24$ to $0.77$ and a probability of 0.87 of being positive. Each Bayes factor in the table compares one pair of drugs from that pair's own data, with a [Cauchy prior](hypothesis-testing.qmd#sec-bf-priors) of scale 0.707 on the standardized difference and one standard deviation shared by the two drugs. The Bayes factors for Joyzepam's advantages, 475 and 18, are very strong and positive evidence on [Kass and Raftery's scale](hypothesis-testing.qmd#sec-interpreting-bf); for Anxifree's advantage, 0.81 means the data are about 1.2 times more probable under no difference, negligible evidence. `compare_means()` computes no *omnibus* Bayes factor, for whether the averages differ anywhere among the drugs, and so leaves that question to the one-way ANOVA that follows.
 
 ## How ANOVA works {#sec-anovaintro}
 
@@ -599,7 +599,7 @@ eta_squared
 
 And, in fact, if you look at the last column in the `pingouin` output above, you'll see that `pingouin` has already calculated $\eta^2$ for us.
 
-Whereas $\eta^2$ is a share of variance, the effect sizes `compare_groups()` reports are in the units of the outcome: the spread in its headline and the pairwise differences in [the posterior for several averages](#sec-groups-posterior), each with a credible interval.
+Whereas $\eta^2$ is a share of variance, the effect sizes `compare_means()` reports are in the units of the outcome: the spread in its headline and the pairwise differences in [the posterior for several averages](#sec-groups-posterior), each with a credible interval.
 
 ## Multiple comparisons and post hoc tests {#sec-posthoc}
 
@@ -642,7 +642,7 @@ Looking at the figure, it's tempting to conclude that Joyzepam is better than th
 The table from `.pairwise()` in [the posterior for several averages](#sec-groups-posterior) already estimates the three differences those propositions concern, one row each. Picking out the largest difference in that table misleads, though, because among groups that are really alike the largest observed difference overstates the real difference. *Partial pooling* corrects that overstatement: each group's average is pulled toward the overall average, the less precise groups further, by an amount learned from how far apart the averages lie relative to their uncertainty. With `pool=True`:
 
 ```{python}
-pooled = bp.compare_groups("mood_gain", by="drug", data=df, pool=True)
+pooled = bp.compare_means("mood_gain", by="drug", data=df, pool=True)
 pooled.pairwise()
 ```
 
@@ -841,7 +841,7 @@ pg.anova(dv="mood_gain", between="drug", data=df).round(2)
 
 Okay, so originally our ANOVA gave us the result $F(2,15) = 18.6$, whereas the Welch one-way test gave us $F(2,9.49) = 26.32$. In other words, the Welch test has reduced the within-groups degrees of freedom from 15 to 9.49, and the $F$-value has increased from 18.6 to 26.32.
 
-`compare_groups()` lets each group have its own standard deviation, the allowance Welch's test makes, so the Welch test above, $F(2, 9.49) = 26.32$, is a closer frequentist twin to it than the ordinary one-way ANOVA its summary reports.
+`compare_means()` lets each group have its own standard deviation, the allowance Welch's test makes, so the Welch test above, $F(2, 9.49) = 26.32$, is a closer frequentist twin to it than the ordinary one-way ANOVA its summary reports.
 
 ## Checking the normality assumption {#sec-anovanormality}
 
@@ -1019,7 +1019,7 @@ we get the $F$-statistic from before. Kinda cool, innit?
 
 ## Ranking Baltimore's tracts by assessed value {#sec-tract-pooling}
 
-Which census tracts in the Baltimore sample have the highest average assessed values? A planner might rank them to target a program or to compare neighborhoods, but with only a few homes an average can be far from the tract's typical value by chance alone. Given `by =`, the function `estimate_mean()` estimates an average for each of many units and, with `pool=True`, [pools](#sec-partial-pooling) them, as `compare_groups()` does for a handful of groups. Tracts with fewer than two distinct values give no standard deviation to estimate, so they are left out; the 166 that remain hold from 3 to 132 sampled homes:
+Which census tracts in the Baltimore sample have the highest average assessed values? A planner might rank them to target a program or to compare neighborhoods, but with only a few homes an average can be far from the tract's typical value by chance alone. Given `by =`, the function `estimate_mean()` estimates an average for each of many units and, with `pool=True`, [pools](#sec-partial-pooling) them, as `compare_means()` does for a handful of groups. Tracts with fewer than two distinct values give no standard deviation to estimate, so they are left out; the 166 that remain hold from 3 to 132 sampled homes:
 
 ```{python}
 import bayesplain as bp
@@ -1081,7 +1081,7 @@ bp.precision_planning_mean(target_width=0.5, sd=1, groups=2)
 There's a fair bit covered in this chapter, but there's still a lot missing. Most obviously, I haven't yet discussed any analog of the paired samples $t$-test for more than two groups. There is a way of doing this, known as *repeated measures ANOVA*, which I am happy to report, ``pingouin`` [handles](https://pingouin-stats.org/generated/pingouin.rm_anova.html) with [aplomb](https://en.wikipedia.org/wiki/Aplomb). I also haven't discussed what to do when you are interested in more than one grouping variable. A regression handles that case, with [several predictors](linear-regression.qmd#sec-multipleregression) and, where the difference that goes with one variable depends on the other, [interactions](linear-regression.qmd#sec-interactions). In terms of what we have discussed, the key topics were:
 
 
-- [The posterior for several averages](#sec-groups-posterior) with `bp.compare_groups()`, whose pairwise table gives each pair's difference with a credible interval and a Bayes factor, and [partial pooling](#sec-partial-pooling), which lets the pooled estimates be compared pair by pair without a correction.
+- [The posterior for several averages](#sec-groups-posterior) with `bp.compare_means()`, whose pairwise table gives each pair's difference with a credible interval and a Bayes factor, and [partial pooling](#sec-partial-pooling), which lets the pooled estimates be compared pair by pair without a correction.
 - The basic logic behind [how ANOVA works](#sec-anovaintro) and [how to run one in Python](#sec-introduceaov).
 - How to compute an [effect size for an ANOVA](#sec-etasquared).
 - [Post hoc analysis and corrections for multiple testing](#sec-posthoc).

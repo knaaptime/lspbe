@@ -266,9 +266,9 @@ At this point you might be thinking that this is all terribly obvious and simple
 One rule in the table above, the rule for the probability that two things are both true, rearranges into Bayes' rule, which underlies every Bayesian analysis in this book. A problem from code enforcement shows the rule at work: suppose a city screens building permits with a tool that flags permits likely to involve a code violation. The tool is 90 percent accurate in both directions, flagging 90 percent of the permits that have a violation and clearing 90 percent of the permits with no violation. Five percent of permits have a violation, the *base rate* of violations. If the tool flags a permit, how probable is it that the permit has a violation? We can answer by imagining 1,000 permits, with a table from `bayesplain`:
 
 ```{python}
-from bayesplain import teach
+import bayesplain as bp
 
-permits = teach.natural_frequencies(
+permits = bp.natural_frequencies(
     base_rate=0.05,
     sensitivity=0.9,
     specificity=0.9,
@@ -430,14 +430,13 @@ The rule applies just as well to an unknown proportion, where the hypotheses are
 
 ```{python}
 import numpy as np
-from bayesplain import teach
 
 grid = np.linspace(0, 1, 11)
 flat = np.ones_like(grid)
-survey = teach.grid_posterior(
+survey = bp.estimate_on_grid(
     grid,
+    bp.binomial_likelihood(7, 20, grid),
     prior=flat,
-    likelihood=teach.binomial_likelihood(7, 20, grid),
     label="share cost burdened",
 )
 survey.table()
@@ -451,13 +450,13 @@ As in the umbrella problem, the posterior is the prior times the likelihood, div
 #| fig-cap: |
 #|   Prior, likelihood, and posterior for the share of a neighborhood's renters who are cost burdened, after 7 of 20 surveyed renters report a cost burden, under a flat prior. With a flat prior the posterior has the likelihood's shape, so the two curves coincide.
 grid = np.linspace(0, 1, 101)
-survey = teach.grid_posterior(
+survey = bp.estimate_on_grid(
     grid,
+    bp.binomial_likelihood(7, 20, grid),
     prior=np.ones_like(grid),
-    likelihood=teach.binomial_likelihood(7, 20, grid),
     label="share cost burdened",
 )
-survey.plot()
+survey.plot_grid()
 ```
 
 ### The prior as a stated assumption {#sec-prior-assumption}
@@ -467,15 +466,15 @@ A prior, the flat prior above included, is an assumption stated in the open, and
 ```{python}
 import pandas as pd
 
-centered = teach.grid_posterior(
+centered = bp.estimate_on_grid(
     grid,
+    bp.binomial_likelihood(7, 20, grid),
     prior=grid**9 * (1 - grid) ** 9,
-    likelihood=teach.binomial_likelihood(7, 20, grid),
 )
 pd.Series(
     {
-        "flat prior": survey.mean(),
-        "prior centered on 0.5": centered.mean(),
+        "flat prior": survey.point("mean"),
+        "prior centered on 0.5": centered.point("mean"),
     }
 )
 ```

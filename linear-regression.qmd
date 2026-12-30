@@ -1,6 +1,6 @@
 # Linear regression {#sec-regression}
 
-Everything we have covered so far is an example of a simple linear model. A *linear model* describes an outcome as a constant, plus a weight times each predictor, plus an error. Lindeløv [-@lindelov2019CommonStatistical] shows that the common frequentist tests are linear models, and the same equivalence holds for the posteriors in the earlier chapters. With no predictor, the constant is the average of the outcome, and its posterior is the result of `estimate_mean()`. With a predictor that is 0 for Anastasia's students and 1 for Bernadette's, the weight is the difference between their average grades, so `regression()` gives the same posterior as [`compare_means()`](comparing-two-means.qmd#sec-twomeans-posterior):
+Everything we have covered so far is an example of a simple linear model. A *linear model* describes an outcome as a constant, plus a weight times each predictor, plus an error. Lindeløv [-@lindelov2019CommonStatistical] shows that the common frequentist tests are linear models, and the same equivalence holds for the posteriors in the earlier chapters. With no predictor, the constant is the average of the outcome, and its posterior is the result of `estimate_mean()`. With a predictor that is 0 for Anastasia's students and 1 for Bernadette's, the weight is the difference between their average grades, so `estimate_regression()` gives the same posterior as [`compare_means()`](comparing-two-means.qmd#sec-twomeans-posterior):
 
 ```{python}
 import bayesplain as bp
@@ -12,15 +12,18 @@ harpo = pd.read_csv("data/harpo.csv")
 harpo["bernadette"] = (harpo["tutor"] == "Bernadette").astype(int)
 
 means = bp.compare_means("grade", by="tutor", data=harpo, equal_var=True)
-slope = bp.regression("bernadette", "grade", data=harpo)
+slope = bp.estimate_regression("grade", "bernadette", data=harpo)
 
 posteriors = pd.DataFrame(
-    {"compare_means()": means.to_dict(), "regression()": slope.to_dict()}
+    {
+        "compare_means()": means.to_dict(),
+        "estimate_regression()": slope.to_dict(),
+    }
 )
 posteriors.loc[["point_median", "interval_low", "interval_high"]]
 ```
 
-With one such predictor for each drug after the first, the weights are the differences between drugs that [`compare_groups()`](comparing-several-means.qmd#sec-groups-posterior) estimates, and [partial pooling](comparing-several-means.qmd#sec-partial-pooling) draws the drugs' averages from a common distribution. The [robust model](comparing-two-means.qmd#sec-robust-model) is a linear model whose errors follow a $t$ distribution. For a table of counts, the model describes the logarithm of the expected count, and the weight on a combination of row and column is the log odds ratio that [`contingency()`](categorical-data.qmd#sec-small-table-posterior) estimates.
+With one such predictor for each drug after the first, the weights are the differences between drugs that [`compare_means()`](comparing-several-means.qmd#sec-groups-posterior) estimates, and [partial pooling](comparing-several-means.qmd#sec-partial-pooling) draws the drugs' averages from a common distribution. The [robust model](comparing-two-means.qmd#sec-robust-model) is a linear model whose errors follow a $t$ distribution. For a table of counts, the model describes the logarithm of the expected count, and the weight on a combination of row and column is the log odds ratio that [`compare_shares()`](categorical-data.qmd#sec-small-table-posterior) estimates.
 
 Starting with the basics gives us a sense of the mechanics, but regression allows us to expand the toolkit to much more useful scenarios. A predictor can be a quantity, such as hours of sleep, as easily as a group. A model can also hold several predictors, so that we can compare cases that differ in one predictor and agree on the others. In our case, regression also requires a Markov chain Monte Carlo (MCMC) sampler: `bayesplain` computes an exact posterior for a single predictor, and for several predictors we fit the model in Bambi, with the sampler that we introduced for the robust model.
 
@@ -173,16 +176,16 @@ plt.show()
 
 ## The posterior for a regression line {#sec-regression-posterior}
 
-How much less grumpy is Danielle on days with more sleep? The `regression()` function of `bayesplain` takes a predictor and an outcome:
+How much less grumpy is Danielle on days with more sleep? The `estimate_regression()` function of `bayesplain` takes an outcome and a predictor:
 
 ```{python}
 import bayesplain as bp
 
-sleep = bp.regression("danielle_sleep", "danielle_grump", data=df)
+sleep = bp.estimate_regression("danielle_grump", "danielle_sleep", data=df)
 sleep.summary()
 ```
 
-Each extra hour of sleep goes with grumpiness 8.94 points lower, with a 95% credible interval from 8.09 to 9.79 points. Under the flat prior that `regression()` uses, the posterior for the slope is exact and centered on the least-squares estimate defined above, so its interval matches the confidence interval of the frequentist twin in the summary's last row, the $t$-test on the slope that `pingouin` reports below. As the summary's note says, the slope describes how grumpiness moves with sleep in these data, not what more sleep would cause.
+Each extra hour of sleep goes with grumpiness 8.94 points lower, with a 95% credible interval from 8.09 to 9.79 points. Under the flat prior that `estimate_regression()` uses, the posterior for the slope is exact and centered on the least-squares estimate defined above, so its interval matches the confidence interval of the frequentist twin in the summary's last row, the $t$-test on the slope that `pingouin` reports below. As the summary's note says, the slope describes how grumpiness moves with sleep in these data, not what more sleep would cause.
 
 ## Linear regression with Python {#sec-pingouinregression}
 
@@ -239,7 +242,7 @@ As before, $\epsilon_i$ is the residual associated with the $i$-th observation, 
 
 ### Several predictors with Bambi {#sec-multiple-posterior}
 
-How does Danielle's grumpiness depend on Danielle's sleep once the baby's sleep is taken into account, and on the baby's sleep once Danielle's own sleep is taken into account? `regression()` takes one predictor; for two, Bambi's sampler, introduced with the [robust model](comparing-two-means.qmd#sec-robust-model), fits the model, here with Bambi's default normal distribution and weakly informative priors scaled to the data:
+How does Danielle's grumpiness depend on Danielle's sleep once the baby's sleep is taken into account, and on the baby's sleep once Danielle's own sleep is taken into account? `estimate_regression()` takes one predictor; for two, Bambi's sampler, introduced with the [robust model](comparing-two-means.qmd#sec-robust-model), fits the model, here with Bambi's default normal distribution and weakly informative priors scaled to the data:
 
 ```{python}
 #| include: false
@@ -625,10 +628,10 @@ we have everything we need to evaluate our model. In this case, the model perfor
 
 ### The posterior for a correlation {#sec-correlation-posterior}
 
-How strongly are Danielle's sleep and grumpiness correlated? The `correlation()` function of `bayesplain` gives the posterior for Pearson's correlation, under a prior that is flat over the correlation's whole range, from $-1$ to $1$, the summary's "uninformed — width 1":
+How strongly are Danielle's sleep and grumpiness correlated? The `estimate_correlation()` function of `bayesplain` gives the posterior for Pearson's correlation, under a prior that is flat over the correlation's whole range, from $-1$ to $1$, the summary's "uninformed — width 1":
 
 ```{python}
-bp.correlation("danielle_sleep", "danielle_grump", data=df).summary()
+bp.estimate_correlation("danielle_sleep", "danielle_grump", data=df).summary()
 ```
 
 The correlation is $-0.90$, with a 95% credible interval from $-0.93$ to $-0.86$, close to the Fisher $z$ confidence interval of the frequentist twin in the summary's last row, the Pearson test described next.
@@ -1099,7 +1102,7 @@ mod_curve_check.round(3)
 
 Since the $t$-test on the coefficients for new ``Tukey`` predictor is significant ($p$ < 0.05), this suggests that the curvature we see in @fig-resid1 is genuine, although it still bears remembering that the pattern in @fig-fitted_v_observed is pretty damn straight: in other words the deviations from linearity are fairly small, and probably not worth worrying about.
 
-We can check the line with one predictor, from [the posterior section](#sec-regression-posterior), for curvature too. The model is simpler, since `regression()` fits one predictor, but the baby's sleep adds almost nothing once Danielle's own sleep is in the model, as its coefficient of 0.01 showed. [`.predictive_check()`](comparing-two-means.qmd#sec-predictive-check) replicates Danielle's grumpiness from the line's posterior, fits a least-squares line to the observed and to each replicated data set, and measures two statistics of each fit's residuals: their skewness, and their curvature, the correlation between the residuals and the squared distance of sleep from its mean, which is near zero when a straight line fits:
+We can check the line with one predictor, from [the posterior section](#sec-regression-posterior), for curvature too. The model is simpler, since `estimate_regression()` fits one predictor, but the baby's sleep adds almost nothing once Danielle's own sleep is in the model, as its coefficient of 0.01 showed. [`.predictive_check()`](comparing-two-means.qmd#sec-predictive-check) replicates Danielle's grumpiness from the line's posterior, fits a least-squares line to the observed and to each replicated data set, and measures two statistics of each fit's residuals: their skewness, and their curvature, the correlation between the residuals and the squared distance of sleep from its mean, which is near zero when a straight line fits:
 
 ```{python}
 sleep.predictive_check()
@@ -1697,7 +1700,7 @@ import bayesplain as bp
 
 tracts = bp.datasets.load_tracts()
 tracts["income_k"] = tracts["median_income"] / 1000
-bp.regression("income_k", "median_rent", data=tracts).summary()
+bp.estimate_regression("median_rent", "income_k", data=tracts).summary()
 ```
 
 Across the 2,412 tracts, each \$1,000 of median household income goes with \$12.0 more in median monthly contract rent, with a 95% credible interval from \$11.6 to \$12.4. A planner estimating how rents might differ in neighborhoods with different incomes can use the slope with its interval. The slope describes the association of rent with income across tracts, not the change in rents that would follow if incomes rose. Forty tracts report rents top-coded at \$3,501, the survey's highest published value, so their true rents may be higher still. The regression also treats the tracts as independent of one another, an assumption that we check on a map in [the next chapter](spatial-models.qmd#sec-spatial-models).
@@ -1720,5 +1723,5 @@ Regularisation has a Bayesian interpretation. With independent normal priors of 
 - [Calculating confidence intervals](#sec-coefficient-ci) for regression coefficients, and [standardised coefficients](#sec-regressioncoefs)
 - The [assumptions of regression](#sec-regressionassumptions) and [how to check them](#sec-regressiondiagnostics), including a [posterior predictive check](comparing-two-means.qmd#sec-predictive-check) of the line's curvature
 - [Selecting a regression model](#sec-modelselreg), [comparing models with Bayes factors](#sec-model-bayes-factors) and [by prediction](#sec-loo), and [what has replaced stepwise selection](#sec-stepwise-epilogue)
-- [The posterior for a regression line](#sec-regression-posterior) with `bp.regression()`, [for several predictors](#sec-multiple-posterior) with Bambi, and [for a correlation](#sec-correlation-posterior) with `bp.correlation()`, and [a Bayes factor for a slope](#sec-regression-bayes-factor); [rent and income across tracts](#sec-rent-income)
+- [The posterior for a regression line](#sec-regression-posterior) with `bp.estimate_regression()`, [for several predictors](#sec-multiple-posterior) with Bambi, and [for a correlation](#sec-correlation-posterior) with `bp.estimate_correlation()`, and [a Bayes factor for a slope](#sec-regression-bayes-factor); [rent and income across tracts](#sec-rent-income)
 - [Interactions](#sec-interactions), for a difference that depends on another predictor, with Baltimore's [rowhouses and construction](#sec-rowhouse-values)

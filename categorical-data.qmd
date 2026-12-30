@@ -94,14 +94,14 @@ probabilities
 
 ### The posterior for the suit probabilities {#sec-gof-posterior}
 
-How far do people's choices depart from an even split, and which suits do they favor? The `categories()` function of `bayesplain` takes the count in each category and, unless told otherwise, compares the counts with equal shares:
+How far do people's choices depart from an even split, and which suits do they favor? The `estimate_shares()` function of `bayesplain` takes the count in each category and, unless told otherwise, compares the counts with equal shares:
 
 ```{python}
 import bayesplain as bp
 
 bp.set_seed(12345)
 
-suits = bp.categories(observed)
+suits = bp.estimate_shares(observed)
 suits.summary()
 ```
 
@@ -427,13 +427,13 @@ we would actually have a nice way to report the descriptive statistics for this 
 
 ### The posterior for an association {#sec-association-posterior}
 
-How strongly are species and choice associated? The `contingency()` function of `bayesplain` takes a cross-tabulation, with the groups that were sampled as its rows, and estimates the strength of the association between its rows and columns:
+How strongly are species and choice associated? The `compare_shares()` function of `bayesplain` takes a cross-tabulation, with the groups that were sampled as its rows, and estimates the strength of the association between its rows and columns:
 
 ```{python}
 import bayesplain as bp
 
 table = pd.crosstab(df["species"], df["choice"])
-association = bp.contingency(table)
+association = bp.compare_shares(table)
 association.summary()
 ```
 
@@ -453,11 +453,11 @@ The Bayes factor ranges from 1.2 to 9.6, from negligible to positive evidence. T
 
 ### Sampling plans and the Bayes factor {#sec-sampling-plans}
 
-The Bayes factor for a table needs one other piece of information from you: it needs to know what *sampling plan* you used to run your experiment [@Gunel1974; @jamil2017DefaultGunel]. You can specify the sampling plan using the `scheme` argument, so I should probably tell you what your options are! The `contingency()` function distinguishes between four different types of experiment:
+The Bayes factor for a table needs one other piece of information from you: it needs to know what *sampling plan* you used to run your experiment [@Gunel1974; @jamil2017DefaultGunel]. You can specify the sampling plan using the `scheme` argument, so I should probably tell you what your options are! The `compare_shares()` function distinguishes between four different types of experiment:
 
 - **Fixed sample size**. Suppose that the Chapek 9 study was designed like this: the authorities deliberately set out to test 180 people, but they didn't try to control the number of humans or robots, nor did they try to control the choices those people made. In this design, the total number of observations $N$ is fixed, but everything else is random. This is referred to as "joint multinomial" sampling, and if that's what you did you should specify `scheme="joint_multinomial"`.
 - **Fixed row (or column) totals**. A different kind of design might work like this. The authorities decide ahead of time that they want 180 people, but they try to be a little more systematic about it. Specifically, they constrain it so that they get a predetermined number of humans and robots (e.g., 90 of each). In this design, *either* the row totals or the column totals are fixed, but not both. This is referred to as "independent multinomial" sampling. It is the default, `scheme="independent_multinomial"`, with the rows fixed unless you specify `fixed="columns"`.
-- **Both row and column totals fixed**. Another logical possibility is that you designed the experiment so that *both* the row totals and the column totals are fixed. This doesn't make any sense at all in the Chapek 9 example, but there are other designs that can work this way. Suppose that I show you a collection of 20 toys, and then give you 10 stickers that say `boy` and another 10 that say `girl`. I then give you 10 `blue` stickers and 10 `pink` stickers. I then ask you to put the stickers on the 20 toys such that every toy has a colour and every toy has a gender. No matter how you assign the stickers, there will be 10 pink toys and 10 blue toys, and 10 boys and 10 girls. In this design *both* the rows and columns of the contingency table are fixed. This is referred to as "hypergeometric" sampling, and if that's what you've done you should specify `scheme="hypergeometric"`, which `contingency()` accepts for two-by-two tables only.
+- **Both row and column totals fixed**. Another logical possibility is that you designed the experiment so that *both* the row totals and the column totals are fixed. This doesn't make any sense at all in the Chapek 9 example, but there are other designs that can work this way. Suppose that I show you a collection of 20 toys, and then give you 10 stickers that say `boy` and another 10 that say `girl`. I then give you 10 `blue` stickers and 10 `pink` stickers. I then ask you to put the stickers on the 20 toys such that every toy has a colour and every toy has a gender. No matter how you assign the stickers, there will be 10 pink toys and 10 blue toys, and 10 boys and 10 girls. In this design *both* the rows and columns of the contingency table are fixed. This is referred to as "hypergeometric" sampling, and if that's what you've done you should specify `scheme="hypergeometric"`, which `compare_shares()` accepts for two-by-two tables only.
 - **Nothing is fixed**. Finally, it might be the case that *nothing* is fixed. Not the row totals, not the column totals, and not the total sample size either. For instance, suppose the authorities had run the study for a fixed length of *time*. By chance, it turned out that they got 180 people to turn up to the study, but it could easily have been something else. This is referred to as "Poisson" sampling, and if that's what you've done you should specify `scheme="poisson"`.
 
 Because the Chapek 9 table has three columns, the hypergeometric plan is unavailable. Each of the other three plans gives the table a different Bayes factor:
@@ -465,7 +465,7 @@ Because the Chapek 9 table has three columns, the hypergeometric plan is unavail
 ```{python}
 pd.Series(
     {
-        scheme: bp.contingency(table, scheme=scheme).bayes_factor()["bf10"]
+        scheme: bp.compare_shares(table, scheme=scheme).bayes_factor()["bf10"]
         for scheme in [
             "independent_multinomial",
             "joint_multinomial",
@@ -775,10 +775,10 @@ pd.crosstab(index=df["happy"], columns=df["on.fire"], margins=False)
 
 ### The posterior for a small table {#sec-small-table-posterior}
 
-Are happy people less often on fire? Sixteen people are too few for the chi-square test but not for the posterior, which needs no large expected frequencies. For a two-by-two table, `contingency()` reports the log odds ratio, the logarithm of the ratio of two odds, the odds of an outcome in one row divided by its odds in the other. Fisher's exact test, the frequentist twin for a table this small, treats both margins as fixed whatever the study's [sampling plan](#sec-sampling-plans). We pass `scheme="hypergeometric"`, the plan with both margins fixed, so the summary reports Fisher's test:
+Are happy people less often on fire? Sixteen people are too few for the chi-square test but not for the posterior, which needs no large expected frequencies. For a two-by-two table, `compare_shares()` reports the log odds ratio, the logarithm of the ratio of two odds, the odds of an outcome in one row divided by its odds in the other. Fisher's exact test, the frequentist twin for a table this small, treats both margins as fixed whatever the study's [sampling plan](#sec-sampling-plans). We pass `scheme="hypergeometric"`, the plan with both margins fixed, so the summary reports Fisher's test:
 
 ```{python}
-small = bp.contingency(
+small = bp.compare_shares(
     pd.crosstab(df["happy"], df["on.fire"]), scheme="hypergeometric"
 )
 small.summary()
@@ -1012,7 +1012,7 @@ severity
 Of the 180 collisions that involved a pedestrian, 21 were fatal, 11.7 percent; 49 of the other 11,820 were fatal, 0.4 percent. The collisions were sampled as one group, which fixes only the total, so we set the [sampling plan](#sec-sampling-plans) to the joint multinomial:
 
 ```{python}
-bp.contingency(severity, scheme="joint_multinomial").summary()
+bp.compare_shares(severity, scheme="joint_multinomial").summary()
 ```
 
 With 12,000 collisions the chi-square test's *p*-value is about $6 \times 10^{-155}$, yet it shows only that severity and pedestrian involvement are associated. Cramér's $V$ has a posterior median of 0.24 and a 95% credible interval from 0.20 to 0.29, between Cohen's bars for a small and a medium effect. A decision about crossings and signals turns on a narrower quantity, the risk that a collision is fatal, which `compare_proportions()` compares between the two kinds of collision:
@@ -1040,7 +1040,7 @@ The probability that the Los Angeles share is higher is 0.90, but the 95% credib
 The key ideas discussed in this chapter are:
 
 
-- The posterior describes [the shares of several categories](#sec-gof-posterior) with `bp.categories()`, [an association](#sec-association-posterior) and [a small table](#sec-small-table-posterior) with `bp.contingency()`, and [a change within people](#sec-paired-posterior) with `bp.compare_proportions(..., paired=True)`. A Bayes factor for a point hypothesis depends on its Bayes-factor prior and, for a table, on the study's [sampling plan](#sec-sampling-plans). A [report](#sec-bayes-writeup) states the estimate and its interval first, then the Bayes factor.
+- The posterior describes [the shares of several categories](#sec-gof-posterior) with `bp.estimate_shares()`, [an association](#sec-association-posterior) and [a small table](#sec-small-table-posterior) with `bp.compare_shares()`, and [a change within people](#sec-paired-posterior) with `bp.compare_proportions(..., paired=True)`. A Bayes factor for a point hypothesis depends on its Bayes-factor prior and, for a table, on the study's [sampling plan](#sec-sampling-plans). A [report](#sec-bayes-writeup) states the estimate and its interval first, then the Bayes factor.
 - The [chi-square goodness of fit test](#sec-goftest) is used when you have a table of observed frequencies of different categories; and the null hypothesis gives you a set of "known" probabilities to compare them to. You can use the `stats.chisquare()` function from the `scipy` package to run this test. 
 - The [chi-square test of independence](#sec-chisqindependence) is used when you have a contingency table (cross-tabulation) of two categorical variables. The null hypothesis is that there is no relationship/association between the variables. You can either use the `chi2_contingency()` function from the `scipy.stats` package, or you can use   `chi2_independence()` function from `pingouin`. 
 - [Effect size for a contingency table](#sec-chisqeffectsize) can be measured in several ways. In particular we noted the Cramér's $V$ statistic, which `pingouin.chi2_independence()`calculates for you.
