@@ -79,7 +79,7 @@ Under a flat prior the probability that the hit rate exceeds 0.5 is 0.992, and t
 esp.probability(">", 0.55)
 ```
 
-The probability that the hit rate exceeds 0.55 is 0.92. A decision can also depend on hit rates too close to 0.5 to matter in practice, here the range from 0.45 to 0.55, which `decide()` compares with the credible interval:
+The probability that the hit rate exceeds 0.55 is 0.92. A decision can also depend on hit rates too close to 0.5 to matter in practice, here the range from 0.45 to 0.55, which `.decide()` compares with the credible interval:
 
 ```{python}
 esp.decide(rope=(0.45, 0.55))
@@ -87,7 +87,19 @@ esp.decide(rope=(0.45, 0.55))
 
 With about 0.08 of the posterior probability below 0.55, the interval's lower end, 0.523, falls inside that range, so whether the hit rate exceeds 0.5 by enough to matter remains open.
 
-The row of the summary labeled *frequentist* holds the frequentist twin, the exact binomial test, whose two-sided *p*-value of 0.021 most researchers would call statistically significant. That *p*-value is neither the probability that the hit rate is 0.5 nor a measure of the effect's size.
+`.plot_posterior()` draws every posterior a result contains, here without the panels for effect sizes (`effects=False`), and marks on the hit rate's posterior the split at 0.55 that `.probability()` reports and the range from 0.45 to 0.55, containing 0.081 of the posterior, that `.decide()` compares with the interval (@fig-esp-posterior).
+
+```{python}
+#| fig-alt: "A bell-shaped posterior for the hit rate, peaking near 62 percent, with a dashed line at 55 percent splitting it 8.2 percent below and 91.8 percent above, a shaded band from 45 to 55 percent containing 8.1 percent, and a bar beneath marking the 95% highest-density interval from 52.3 to 71.1 percent."
+#| label: fig-esp-posterior
+#| fig-cap: "The posterior for the ESP hit rate under a flat prior, in percent, with its 95% highest-density interval, split at 55 percent and shaded from 45 to 55 percent, the results of `.probability()` and `.decide()` above."
+from matplotlib import pyplot as plt
+
+esp.plot_posterior(threshold=0.55, rope=(0.45, 0.55), effects=False)
+plt.show()
+```
+
+The row of `esp.summary()` labeled *frequentist* gives the frequentist twin, the exact binomial test, whose two-sided *p*-value of 0.021 most researchers would call statistically significant. That *p*-value is neither the probability that the hit rate is 0.5 nor a measure of the effect's size.
 
 ## Bayes factors {#sec-bayes-factors}
 

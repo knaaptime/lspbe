@@ -69,7 +69,19 @@ With three groups, the summary's headline is the spread between the highest and 
 drugs.groups()
 ```
 
-Joyzepam patients gain 1.48 points on average, Anxifree patients 0.72, and placebo patients 0.45. The `.pairwise()` method compares each pair of drugs:
+Joyzepam patients gain 1.48 points on average, Anxifree patients 0.72, and placebo patients 0.45. `.plot("forest")` draws each average with its 50% and 95% [equal-tailed](estimation.qmd#sec-posterior-estimate) credible intervals, the 50% interval containing the middle half of each posterior (@fig-drug-forest). Its credible intervals are the counterparts of the confidence intervals in @fig-moodgain. Joyzepam's 95% interval lies clear of the intervals for the other two drugs, while the intervals for Anxifree and the placebo overlap.
+
+```{python}
+#| fig-alt: "Three horizontal intervals, one per drug: Joyzepam's average at 1.48, with an interval clear of the other two; Anxifree's at 0.72 and the placebo's at 0.45, whose intervals overlap each other."
+#| label: fig-drug-forest
+#| fig-cap: "Each drug's posterior average mood gain, with its 50% (thick) and 95% (thin) equal-tailed credible intervals."
+from matplotlib import pyplot as plt
+
+drugs.plot("forest")
+plt.show()
+```
+
+Overlapping intervals for two averages do not settle whether the averages differ; that is a question about their difference, which `.pairwise()` answers for each pair of drugs:
 
 ```{python}
 drugs.pairwise()

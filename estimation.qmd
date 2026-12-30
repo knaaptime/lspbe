@@ -133,7 +133,17 @@ alcohol = bp.estimate_proportion(
 alcohol.summary()
 ```
 
-The posterior median, 8.72 percent, is the estimate, and the 95% highest-density interval ranges from 8.22 to 9.23 percent: given these collisions and a flat prior, the share of collisions involving alcohol lies in that interval with probability 0.95. Any interval that contains a quantity with a stated posterior probability is a *credible interval*, and the highest-density interval, `bayesplain`'s default, is the credible interval that contains the most probable values. The row beneath the posterior is its frequentist twin, the sample proportion with its Wilson confidence interval, which with 12,000 collisions nearly coincides with the credible interval.
+The posterior median, 8.72 percent, is the estimate, and the 95% highest-density interval ranges from 8.22 to 9.23 percent: given these collisions and a flat prior, the share of collisions involving alcohol lies in that interval with probability 0.95. Any interval that contains a quantity with a stated posterior probability is a *credible interval*, and the highest-density interval, `bayesplain`'s default, is the credible interval that contains the most probable values; an *equal-tailed* interval instead cuts the same probability from each end of the posterior. The row beneath the posterior is its frequentist twin, the sample proportion with its Wilson confidence interval, which with 12,000 collisions nearly coincides with the credible interval.
+
+`.plot()` draws the posterior, a curve over every possible share, with the credible interval marked beneath the curve (@fig-alcohol-posterior).
+
+```{python}
+#| fig-alt: "A narrow bell-shaped curve over the share of collisions involving alcohol, peaking near 8.7 percent, with a bar beneath it from about 8.2 to 9.2 percent marking the 95% highest-density interval."
+#| label: fig-alcohol-posterior
+#| fig-cap: "The posterior for the share of collisions involving alcohol under a flat prior, with its 95% highest-density interval."
+alcohol.plot()
+plt.show()
+```
 
 A posterior for a population mean works the same way. We draw a sample of 20 scores from the IQ population of the previous section, whose mean is 100 and standard deviation 15, and pass `threshold=100`, the population's true mean, so that the summary also reports the probability that the mean exceeds 100:
 
@@ -156,7 +166,21 @@ iq_mean.sensitivity(
 )[["interval_low", "interval_high", "probability_above_reference"]]
 ```
 
-The priors centered on 100 narrow the interval, the prior with a standard deviation of 2 to 95.9 to 102.6, and raise the probability that the mean exceeds 100 to at most 0.32. The prior centered on 110 moves the interval to 97.2 to 108.3 and the probability to 0.84, which reverses the conclusion. The check thus answers the charge that priors make a result subjective: it shows the assumptions on which a conclusion depends, so an analyst who reports the check lets a reader judge those assumptions.
+The priors centered on 100 narrow the interval, the prior with a standard deviation of 2 to 95.9 to 102.6, and raise the probability that the mean exceeds 100 to at most 0.32. The prior centered on 110 moves the interval to 97.2 to 108.3 and the probability to 0.84, which reverses the conclusion.
+
+In @fig-iq-prior, which shows that prior over the posterior it gives, the posterior median, 102.7, lies between the prior's center and the sample's mean of 97.2, nearer the sample, because the 20 scores, whose standard error is about 3.2, locate the mean more precisely than the prior, whose standard deviation is 4.
+
+```{python}
+#| fig-alt: "A dashed curve, the prior, centered on 110, over a posterior curve centered near 103, between the prior and the sample's mean of 97, with the posterior's area above 100 shaded and labeled with its probability, 0.84, and a bar beneath the posterior marking its 95% highest-density interval from about 97 to 108."
+#| label: fig-iq-prior
+#| fig-cap: "The normal prior centered on 110 with a standard deviation of 4, dashed, and the posterior it gives for the mean IQ from the 20 scores, shaded above 100, with its 95% highest-density interval."
+bp.estimate_mean(iq, prior=(110, 4), threshold=100).plot(
+    "prior_posterior", threshold=100
+)
+plt.show()
+```
+
+The sensitivity check thus answers the charge that priors make a result subjective: it shows the assumptions on which a conclusion depends, so an analyst who reports the check lets a reader judge those assumptions.
 
 ## Priors {#sec-priors}
 
@@ -285,7 +309,7 @@ plt.show()
 
 ### Stating a prior of your own
 
-We can also state a prior in the data's own units. For a proportion, `prior=(a, b)` takes the Beta's two counts directly, and `bp.priors.from_previous_study()` turns an earlier study's $s$ successes in $n$ trials into Beta($1 + s$, $1 + n - s$), the flat prior updated by that study, as in [planning a study by its precision](#sec-precision-planning). For a rate, `bp.priors.from_previous_period()` turns an earlier period's events and exposure into the `jeffreys` prior updated by that period. For an average or a slope, `prior=(mean, sd)` gives a normal prior its center and standard deviation. Whatever the prior, `.sensitivity()` measures how far other priors would move a result, as in the IQ example, and `plot("prior_posterior")` draws a result's prior beside its posterior.
+We can also state a prior in the data's own units. For a proportion, `prior=(a, b)` takes the Beta's two counts directly, and `bp.priors.from_previous_study()` turns an earlier study's $s$ successes in $n$ trials into Beta($1 + s$, $1 + n - s$), the flat prior updated by that study, as in [planning a study by its precision](#sec-precision-planning). For a rate, `bp.priors.from_previous_period()` turns an earlier period's events and exposure into the `jeffreys` prior updated by that period. For an average or a slope, `prior=(mean, sd)` gives a normal prior its center and standard deviation. Whatever the prior, `.sensitivity()` measures how far other priors would move a result, as in the IQ example, and `.plot("prior_posterior")` draws a result's prior with its posterior on the same axes, as in @fig-iq-prior.
 
 ### The prior and the sample size
 

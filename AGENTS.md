@@ -20,7 +20,7 @@ decisions behind it are recorded in Eli's wiki at
 - **The text descends from Weed's notebooks, converted from Jupyter Book.** The
   conversion turned glue figures into labeled cells (`#| label: fig-…`),
   section targets into `{#sec-…}` ids, and `{cite}` roles into `[@key]`.
-- **The book runs on `bayesplain` 0.5** (`pixi.toml` pins `~=0.5.0`). Multiple regression, interactions, and the robust
+- **The book runs on `bayesplain` 0.6.1** (`pixi.toml` pins `~=0.6.1`); every chapter that runs an analysis sets `bp.set_seed(12345)` in its first `bayesplain` cell. Multiple regression, interactions, and the robust
   alternative to the rank tests use Bambi, and the spatial chapter uses
   `neighbayes`.
 - **No `print()` in book code.** A cell ends on the result it shows; labeled

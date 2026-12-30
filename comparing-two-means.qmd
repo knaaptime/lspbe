@@ -505,10 +505,21 @@ How much lower, if at all, are the grades of Bernadette's students than the grad
 ```{python}
 import bayesplain as bp
 
-bp.compare_means("grade", by="tutor", data=df).summary()
+tutors = bp.compare_means("grade", by="tutor", data=df)
+tutors.summary()
 ```
 
-Bernadette's students average 5.5 points lower, with a 95% credible interval from 11.3 points lower to 0.1 points higher, and the probability that Anastasia's students average higher is 0.97. By default `compare_means()` lets the two groups have different standard deviations, the assumption of the [Welch test](#sec-welchttest), so the Welch test is the frequentist twin in the summary's last row, with a *p*-value of 0.054. With `equal_var=True` the function assumes a common standard deviation, the assumption of the Student test:
+Bernadette's students average 5.5 points lower, with a 95% credible interval from 11.3 points lower to 0.1 points higher, and the probability that Anastasia's students average higher is 0.97. `compare_means()` gives a posterior for more than the difference: each tutor's average and the difference measured in standard deviations, [Cohen's $d$](#sec-d-posterior), have posteriors of their own, which `.plot_posterior()` draws one to a panel (@fig-tutors-posterior).
+
+```{python}
+#| fig-alt: "Four panels. The difference in average grade, Bernadette minus Anastasia, peaks near minus 5.5 with 97.1 percent of it below zero; Anastasia's average peaks near 74.5 and Bernadette's near 69.1; the standardized difference peaks near minus 0.7. A bar beneath each curve marks its 95% highest-density interval."
+#| label: fig-tutors-posterior
+#| fig-cap: "The posteriors that `compare_means()` gives for Dr Harpo's tutors: the difference in average grade, each tutor's average, and the standardized difference (Cohen's $d$), each with its 95% highest-density interval."
+tutors.plot_posterior(columns=2)
+plt.show()
+```
+
+By default `compare_means()` lets the two groups have different standard deviations, the assumption of the [Welch test](#sec-welchttest), so the Welch test is the frequentist twin in the summary's last row, with a *p*-value of 0.054. With `equal_var=True` the function assumes a common standard deviation, the assumption of the Student test:
 
 ```{python}
 bp.compare_means("grade", by="tutor", data=df, equal_var=True).summary()
@@ -1232,7 +1243,7 @@ what we see is that the overall effect size is quite small, when assessed on the
 
 ## Checking the normality of a sample {#sec-shapiro}
 
-All of the tests that we have discussed so far in this chapter have assumed that the data are normally distributed. This assumption is often quite reasonable, because the [central limit theorem](estimation.qmd#sec-clt) does tend to ensure that many real world quantities are normally distributed: any time that you suspect that your variable is *actually* an average of lots of different things, there's a pretty good chance that it will be normally distributed; or at least close enough to normal that you can get away with using $t$-tests. However, life doesn't come with guarantees; and besides, there are lots of ways in which you can end up with variables that are highly non-normal. For example, any time you think that your variable is actually the minimum of lots of different things, there's a very good chance it will end up quite skewed. In psychology, response time (RT) data is a good example of this. If you suppose that there are lots of things that could trigger a response from a human participant, then the actual response will occur the first time one of these trigger events occurs.[^note13] This means that RT data are systematically non-normal.  Okay, so if normality is assumed by all the tests, and is mostly but not always satisfied (at least approximately) by real world data, how can we check the normality of a sample? In this section I discuss two methods: QQ plots, and the Shapiro-Wilk test.
+All of the tests that we have discussed so far in this chapter have assumed that the data are normally distributed. This assumption is often quite reasonable, because the [central limit theorem](estimation.qmd#sec-clt) does tend to ensure that many real world quantities are normally distributed: any time that you suspect that your variable is *actually* an average of lots of different things, there's a pretty good chance that it will be normally distributed; or at least close enough to normal that you can get away with using $t$-tests. However, life doesn't come with guarantees; and besides, there are lots of ways in which you can end up with variables that are highly non-normal. For example, any time you think that your variable is actually the minimum of lots of different things, there's a very good chance it will end up quite skewed. In psychology, response time (RT) data is a good example of this. If you suppose that there are lots of things that could trigger a response from a human participant, then the actual response will occur the first time one of these trigger events occurs.[^note13] This means that RT data are systematically non-normal.  Okay, so if normality is assumed by all the tests, and is mostly but not always satisfied (at least approximately) by real world data, how can we check the normality of a sample? In this section I discuss two methods: QQ plots, and the Shapiro-Wilk test. A third method, the posterior predictive check, compares data replicated from the fitted model with the sample.
 
 ### QQ plots {#sec-qq}
 
@@ -1278,7 +1289,7 @@ As you can see, these data form a pretty straight line; which is no surprise giv
 #| label: fig-qqskew
 #| code-fold: true
 #| fig-cap: |
-#|   The skewness of these data of 100 observations is 1.94, and is reflected in a QQ plot that curves upwards. As a consequence, the Shapiro-Wilk statistic is $W=.80$, reflecting a significant departure from normality ($p<.001$).
+#|   The skewness of these data of 100 observations is 2.28, and is reflected in a QQ plot that curves upwards. As a consequence, the Shapiro-Wilk statistic is $W=.78$, reflecting a significant departure from normality ($p<.001$).
 df = pd.read_csv("data/skewed_data.csv")
 qq_and_histogram(df["data"])
 
@@ -1290,7 +1301,7 @@ plt.show()
 #| label: fig-qqheavy
 #| code-fold: true
 #| fig-cap: |
-#|   Plots for a heavy tailed data set, again consisting of 100 observations. In this case, the heavy tails in the data produce a high kurtosis (2.80), and cause the QQ plot to flatten in the middle, and curve away sharply on either side. The resulting Shapiro-Wilk statistic is $W = .93$, again reflecting significant non-normality ($p < .001$).
+#|   Plots for a heavy-tailed sample, again consisting of 100 observations. In this case, the heavy tails in the data produce a high kurtosis (4.06, the excess kurtosis that `.kurt()` in pandas computes), and cause the QQ plot to flatten in the middle, and curve away sharply on either side. The resulting Shapiro-Wilk statistic is $W = .91$, again reflecting significant non-normality ($p < .001$).
 df = pd.read_csv("data/heavy_tailed_data.csv")
 qq_and_histogram(df["data"])
 
@@ -1321,7 +1332,35 @@ shapiro(normal_data)
 
 So, not surprisingly, we have no evidence that these data depart from normality. When reporting the results for a Shapiro-Wilk test, you should (as usual) make sure to include the test statistic $W$ and the $p$ value, though given that the sampling distribution depends so heavily on $N$ it would probably be a politeness to include $N$ as well.
 
-Like the $t$-tests, the models behind `estimate_mean()` and `compare_means()` assume normal data. For a positive, skewed quantity such as an income or a property value, `log=True` compares the logarithms instead, as in [assessed values of brick and siding homes](#sec-construction-values); for data with outliers, a robust model, described at the end of the next section, replaces the normal distribution with a heavier-tailed distribution that accommodates them.
+### Posterior predictive checks {#sec-predictive-check}
+
+Like the $t$-tests, the models behind `estimate_mean()` and `compare_means()` assume normal data. We use QQ plots and the Shapiro-Wilk test to judge whether a sample looks normal, and a *posterior predictive check* to judge whether the fitted model would produce data like the sample. If the model fits, data simulated from its posterior should resemble the data observed, so `.predictive_check()` draws 1,000 data sets of the sample's size, each from one posterior draw, and ranks the observed minimum, maximum, and skewness among those of the replicated data sets [@rubin1984BayesianlyJustifiable; @gelman1996PosteriorPredictive]. The model is fitted to the sample's mean and spread, which replicated data therefore reproduce, so the check compares the data on features the model does not fit. For the skewed sample of @fig-qqskew:
+
+```{python}
+skewed = pd.read_csv("data/skewed_data.csv")["data"]
+skewed_mean = bp.estimate_mean(skewed)
+skewed_mean.predictive_check()
+```
+
+The middle columns give the median and the central 95 percent of the replicated values, and the last column, the *posterior predictive p-value*, gives the share of replicated values above the observed value, half of any ties included. It is a *p*-value in form, a tail probability computed from the model's posterior rather than under a null hypothesis. A value near 0 or 1 marks a feature of the data that the model does not produce. Here each observed value lies above all 1,000 replicates, so each posterior predictive *p*-value is 0. The replicates fall below zero, mostly stay below about 2.4, and are symmetric, while the sample never falls below zero, reaches 3.2, and is strongly skewed. The check computes the skewness, 2.25, by dividing by the number of observations throughout; `.skew()` in pandas, the source of the 2.28 in @fig-qqskew, adjusts that estimate for the sample's size. `.plot("predictive_check")` draws the comparison, the observed data's cumulative distribution with those of 50 replicated data sets (@fig-skewed-check).
+
+```{python}
+#| fig-alt: "Fifty thin curves, the cumulative distributions of replicated data sets, rise smoothly from between about minus 1.4 and minus 0.4 to between about 1.4 and 2.4; the observed sample's curve starts at zero, climbs more steeply than any replicate through the lowest two thirds of the observations, then flattens into a long tail that ends near 3.2, beyond every replicated curve."
+#| label: fig-skewed-check
+#| fig-cap: "The cumulative distribution of the skewed sample, the heavy line, with those of 50 data sets replicated from the posterior of a normal model."
+skewed_mean.plot("predictive_check")
+plt.show()
+```
+
+For `normal_data`, by contrast:
+
+```{python}
+bp.estimate_mean(normal_data).predictive_check()
+```
+
+Each statistic lies within the central 95 percent of its replicated values. The two tables report the same replicated skewness, because a normal distribution's skewness does not depend on its mean or spread, so with the same seed and the same sample size, here 12345 and 100, every normal model replicates the same values. Since the posterior then plays no part, the share of replicated values above the observed skewness is the one-sided *p*-value of a frequentist test of normality. The minimum and maximum, which do depend on the mean and spread, are the statistics on which the check tests the posterior.
+
+The skewed sample, positive with a long right tail, is the case for `log=True`, which compares the logarithms instead, as in [assessed values of brick and siding homes](#sec-construction-values). The heavy-tailed sample of @fig-qqheavy is the case for a robust model, which replaces the normal distribution with a heavier-tailed distribution that accommodates outliers and which the next section describes at its end.
 
 ## Testing non-normal data with Wilcoxon tests {#sec-wilcox}
 
@@ -1456,7 +1495,7 @@ The typical assessed value of a home with siding is 1.34 times that of a brick h
 - An independent samples $t$-test is used to compare the means of two groups, and tests the null hypothesis that they have the same mean. It comes in two forms: the [Student test](#sec-studentttest) assumes that the groups have the same standard deviation, the [Welch test](#sec-welchttest) does not.
 - A [paired samples $t$-test](#sec-pairedsamplesttest) is used when you have two scores from each person, and you want to test the null hypothesis that the two scores have the same mean. It is equivalent to taking the difference between the two scores for each person, and then running a one sample $t$-test on the difference scores.
 - [Effect size calculations](#sec-cohensd) for the difference between means can be calculated via the Cohen's $d$ statistic.
-- You can check the normality of a sample using [QQ plots](#sec-qq) and the [Shapiro-Wilk test](#sec-shapiro-wilk).
+- You can check the normality of a sample using [QQ plots](#sec-qq) and the [Shapiro-Wilk test](#sec-shapiro-wilk), or compare data replicated from a model's posterior with the sample in a [posterior predictive check](#sec-predictive-check).
 - If your data are non-normal, you can use [Wilcoxon tests](#sec-wilcox) instead of $t$-tests.
 - The posterior for [an average](#sec-zeppo-posterior), [a difference in averages](#sec-twomeans-posterior), and [an improvement within people](#sec-paired-means-posterior) comes from `bp.estimate_mean()` and `bp.compare_means()`, which give the probability of a direction in place of a [one-sided test](#sec-one-sided-means), and [Cohen's $d$ with a credible interval](#sec-d-posterior).
 - The Bayes factor compares an average difference of exactly zero with its alternative. A [barely significant difference](#sec-twomeans-bayes-factor) can yield negligible evidence, while a [small but consistent improvement](#sec-paired-bayes-factor) can yield very strong evidence.

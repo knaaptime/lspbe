@@ -1099,6 +1099,14 @@ mod_curve_check.round(3)
 
 Since the $t$-test on the coefficients for new ``Tukey`` predictor is significant ($p$ < 0.05), this suggests that the curvature we see in @fig-resid1 is genuine, although it still bears remembering that the pattern in @fig-fitted_v_observed is pretty damn straight: in other words the deviations from linearity are fairly small, and probably not worth worrying about.
 
+We can check the line with one predictor, from [the posterior section](#sec-regression-posterior), for curvature too. The model is simpler, since `regression()` fits one predictor, but the baby's sleep adds almost nothing once Danielle's own sleep is in the model, as its coefficient of 0.01 showed. [`.predictive_check()`](comparing-two-means.qmd#sec-predictive-check) replicates Danielle's grumpiness from the line's posterior, fits a least-squares line to the observed and to each replicated data set, and measures two statistics of each fit's residuals: their skewness, and their curvature, the correlation between the residuals and the squared distance of sleep from its mean, which is near zero when a straight line fits:
+
+```{python}
+sleep.predictive_check()
+```
+
+The observed curvature, 0.21, exceeds 98.4 percent of the replicated values, so the last column, the posterior predictive *p*-value, is a one-sided 0.016. The residuals' skewness, the subject of [the normality subsection](#sec-regressionnormality), is typical of a normal model. Neither statistic's replicated values depend on the line's intercept, slope, or spread, so the posterior plays no part in either statistic, and each posterior predictive *p*-value is the one-sided *p*-value of a frequentist test on the same statistic. With one predictor, the squared fitted values that Tukey's test adds are a quadratic in sleep, so the test on the curvature is a one-sided Tukey's test. Run on the line with sleep alone, Tukey's test gives a two-sided *p*-value of 0.032, twice the check's 0.016; with the baby's sleep in the model, the table above gives 0.033. The curvature is positive, so the residuals are higher at both ends of the range of sleep, where the smoothed line in panel A of @fig-resid1 bends upward.
+
 In a lot of cases, the solution to this problem (and many others) is to transform one or more of the variables. We have already discussed the [basics of variable transformation](data-wrangling.qmd#sec-transform), but I do want to make special note of one additional possibility that I didn't mention earlier: the Box-Cox transform. The Box-Cox function is a fairly simple one, but it's very widely used 
 
 $$
@@ -1710,7 +1718,7 @@ Regularisation has a Bayesian interpretation. With independent normal priors of 
 - Measuring the [overall performance](#sec-r2) of a regression model using $R^2$
 - [Hypothesis tests for regression models](#sec-regressiontests)
 - [Calculating confidence intervals](#sec-coefficient-ci) for regression coefficients, and [standardised coefficients](#sec-regressioncoefs)
-- The [assumptions of regression](#sec-regressionassumptions) and [how to check them](#sec-regressiondiagnostics)
+- The [assumptions of regression](#sec-regressionassumptions) and [how to check them](#sec-regressiondiagnostics), including a [posterior predictive check](comparing-two-means.qmd#sec-predictive-check) of the line's curvature
 - [Selecting a regression model](#sec-modelselreg), [comparing models with Bayes factors](#sec-model-bayes-factors) and [by prediction](#sec-loo), and [what has replaced stepwise selection](#sec-stepwise-epilogue)
 - [The posterior for a regression line](#sec-regression-posterior) with `bp.regression()`, [for several predictors](#sec-multiple-posterior) with Bambi, and [for a correlation](#sec-correlation-posterior) with `bp.correlation()`, and [a Bayes factor for a slope](#sec-regression-bayes-factor); [rent and income across tracts](#sec-rent-income)
 - [Interactions](#sec-interactions), for a difference that depends on another predictor, with Baltimore's [rowhouses and construction](#sec-rowhouse-values)

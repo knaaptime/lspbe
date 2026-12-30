@@ -42,6 +42,14 @@ _Avoid_: cutoff, criterion (for the value of the quantity; *criterion* stays for
 The ratio of how well two hypotheses predict the observed data, typically a point hypothesis, such as an effect of exactly zero, against its alternative. It answers whether at all, where the posterior answers how large.
 _Avoid_: evidence ratio, posterior odds (which equal the Bayes factor only when the prior odds are 1)
 
+**Posterior predictive check**:
+A check of a fitted model against the data it was fitted to: data sets simulated from the posterior are compared with the observed data on features the model does not fit directly, such as a sample's minimum or skewness. Introduced in comparing-two-means.qmd (`#sec-predictive-check`).
+_Avoid_: goodness-of-fit test (for the check), model validation
+
+**Posterior predictive *p*-value**:
+The share of replicated values of a statistic above the observed value, half of any ties included. It is a *p*-value in form, computed from the posterior rather than under a null hypothesis; a value near 0 or 1 marks a feature of the data the model does not produce.
+_Avoid_: *p*-value alone, significance
+
 **Sampling plan**:
 Which totals of a contingency table a study fixed in advance: the rows or the columns, the whole sample, both margins, or none. The Bayes factor for a table depends on it; the posterior for the strength of the association does not.
 _Avoid_: sampling scheme, sampling design (*scheme* stays for the argument in code)
